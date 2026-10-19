@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -9,6 +9,7 @@ import {
   fetchTracks,
   getRadioSession,
   saveRadioSession,
+  saveTrackOrder,
   signIn,
   trackUrl,
   updateRadioSettings,
@@ -122,6 +123,29 @@ function AdminPage() {
       setMessage("Áudio enviado e selecionado. Ative o modo de música personalizada para colocá-lo no ar.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao enviar o arquivo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const moveTrack = async (trackId: string, direction: -1 | 1) => {
+    if (!session || loading) return;
+    const currentIndex = tracks.findIndex((track) => track.id === trackId);
+    const nextIndex = currentIndex + direction;
+    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= tracks.length) return;
+    const previousTracks = tracks;
+    const reordered = [...tracks];
+    [reordered[currentIndex], reordered[nextIndex]] = [reordered[nextIndex], reordered[currentIndex]];
+    setTracks(reordered);
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      await saveTrackOrder(reordered, session.access_token);
+      setMessage("Ordem da biblioteca salva.");
+    } catch (e) {
+      setTracks(previousTracks);
+      setError(e instanceof Error ? e.message : "Não foi possível salvar a ordem das músicas.");
     } finally {
       setLoading(false);
     }
@@ -514,7 +538,11 @@ function AdminPage() {
                     <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
                       <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                       <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex gap-1">
+                          <button type="button" onClick={() => void moveTrack(track.id, -1)} disabled={loading || tracks[0]?.id === track.id} aria-label={`Mover ${track.title} para cima`} title="Mover para cima" className="rounded-lg border p-2 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                          <button type="button" onClick={() => void moveTrack(track.id, 1)} disabled={loading || tracks[tracks.length - 1]?.id === track.id} aria-label={`Mover ${track.title} para baixo`} title="Mover para baixo" className="rounded-lg border p-2 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                        </div>
                         <button type="button" onClick={() => chooseTrack(track.id)} disabled={loading} aria-label={customMode ? `Tocar ${track.title} no site` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? (customMode ? "Selecionada para tocar" : "Selecionada") : (customMode ? "Tocar agora" : "Selecionar")}</button>
                         <button onClick={() => removeTrack(track)} disabled={loading} aria-label={`Excluir ${track.title}`} className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
                       </div>
