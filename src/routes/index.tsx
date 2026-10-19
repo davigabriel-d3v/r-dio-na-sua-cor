@@ -6,9 +6,9 @@ import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lu
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
 
-import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
-const RADIO_LOGO = radioLogoAsset.url;
+
+const RADIO_LOGO = "/radio-logo.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
