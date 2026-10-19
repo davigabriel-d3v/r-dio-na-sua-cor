@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Info, Radio, MessageCircle, Code2, Home, ListMusic, Headphones } from "lucide-react";
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
@@ -26,9 +26,9 @@ function SobrePage() {
               <p className="text-xs text-muted-foreground">Sobre o aplicativo</p>
             </div>
           </div>
-          <a href="/" className="inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold text-primary transition hover:bg-muted">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold text-primary transition hover:bg-muted">
             <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Voltar ao início</span><span className="sm:hidden">Início</span>
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -96,19 +96,19 @@ function SobrePage() {
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
         <div className="mx-auto grid max-w-4xl grid-cols-4">
-          <a href="/" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <Link to="/" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
           </a>
-          <a href="/?pedido=1" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <Link to="/" search={{ pedido: "1" } as any} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <ListMusic className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
           </a>
-          <a href="/#programacao" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <Link to="/" hash="programacao" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
           </a>
-          <a href="/sobre" aria-current="page" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-[#ffd400]/15 px-2 py-3 text-center text-[#ffd400] transition">
+          <Link to="/sobre" aria-current="page" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-[#ffd400]/15 px-2 py-3 text-center text-[#ffd400] transition">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
           </a>
@@ -116,7 +116,7 @@ function SobrePage() {
       </nav>
 \n      <footer className="bg-[#071438] px-5 py-8 pb-28 text-center text-sm text-white/70 md:pb-8">
         <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
-        <a href="/" className="mt-2 inline-block font-semibold transition hover:text-[#ffd400]">Voltar para a rádio</a>
+        <Link to="/" className="mt-2 inline-block font-semibold transition hover:text-[#ffd400]">Voltar para a rádio</Link>
       </footer>
     </main>
   );
