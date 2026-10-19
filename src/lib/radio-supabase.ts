@@ -97,16 +97,8 @@ export async function fetchTracks(token: string): Promise<RadioTrack[]> {
 
 export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
   for (let index = 0; index < tracks.length; index++) {
-    await request(`rest/v1/radio_tracks?id=eq.${tracks[index].id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ sort_order: index + 1 }),
-    }, token);
-  }
-}
-
-export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
-  for (let index = 0; index < tracks.length; index++) {
-    await request(`rest/v1/radio_tracks?id=eq.${tracks[index].id}`, {
+    const track = tracks[index]!;
+    await request(`rest/v1/radio_tracks?id=eq.${track.id}`, {
       method: "PATCH",
       body: JSON.stringify({ sort_order: index + 1 }),
     }, token);

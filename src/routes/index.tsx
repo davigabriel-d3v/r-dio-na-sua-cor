@@ -6,7 +6,9 @@ import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lu
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
 
-const RADIO_LOGO = "/radio-logo.svg";
+import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
+
+const RADIO_LOGO = radioLogoAsset.url;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -167,7 +169,7 @@ function Index() {
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-12 w-12 shrink-0 object-contain" />
+            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-sm font-extrabold uppercase tracking-wide sm:text-base">ASSEMBLÉIA DE DEUS TUCUMÃ</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Verificado" className="h-6 w-6 shrink-0">
@@ -202,7 +204,7 @@ function Index() {
           </div>
 
           <div className="rounded-3xl bg-card p-8 text-foreground shadow-glow">
-            <img src={RADIO_LOGO} alt="Logo da rádio" className="mx-auto h-40 w-40 object-contain" />
+            <img src={RADIO_LOGO} alt="Logo da rádio" className="mx-auto h-32 w-32 max-w-full object-contain sm:h-40 sm:w-40" />
             <div className="mt-6 flex items-center gap-5">
               <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105">
                 {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}

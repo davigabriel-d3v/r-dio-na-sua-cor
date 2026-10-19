@@ -135,7 +135,10 @@ function AdminPage() {
     if (currentIndex < 0 || nextIndex < 0 || nextIndex >= tracks.length) return;
     const previousTracks = tracks;
     const reordered = [...tracks];
-    [reordered[currentIndex], reordered[nextIndex]] = [reordered[nextIndex], reordered[currentIndex]];
+    const a = reordered[currentIndex]!;
+    const b = reordered[nextIndex]!;
+    reordered[currentIndex] = b;
+    reordered[nextIndex] = a;
     setTracks(reordered);
     setLoading(true);
     setError("");
