@@ -371,6 +371,64 @@ export async function deleteSponsor(sponsor: RadioSponsor, token: string): Promi
 }
 
 
+export type RadioUpdate = {
+  id: string;
+  title: string;
+  description: string;
+  image_path: string;
+  link_url: string | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+export async function fetchRadioUpdates(): Promise<RadioUpdate[]> {
+  return request<RadioUpdate[]>("rest/v1/radio_updates?select=id,title,description,image_path,link_url,is_active,created_at&is_active=eq.true&order=created_at.desc");
+}
+
+export async function fetchAdminRadioUpdates(token: string): Promise<RadioUpdate[]> {
+  return request<RadioUpdate[]>("rest/v1/radio_updates?select=id,title,description,image_path,link_url,is_active,created_at&order=created_at.desc", {}, token);
+}
+
+export async function uploadRadioUpdate(file: File, title: string, description: string, linkUrl: string, token: string, userId: string): Promise<RadioUpdate> {
+  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "novidade";
+  const extension = safeName.split(".").pop()?.toLowerCase() || "";
+  const imageMimeByExtension: Record<string, string> = {
+    jpg: "image/jpeg", jpeg: "image/jpeg", jpe: "image/jpeg", jfif: "image/jpeg", pjpeg: "image/jpeg", pjp: "image/jpeg",
+    png: "image/png", gif: "image/gif", webp: "image/webp", avif: "image/avif", bmp: "image/bmp",
+    svg: "image/svg+xml", tif: "image/tiff", tiff: "image/tiff", ico: "image/x-icon",
+    heic: "image/heic", heif: "image/heif",
+  };
+  const contentType = file.type.startsWith("image/") ? file.type : imageMimeByExtension[extension];
+  if (!contentType) throw new Error("Não consegui identificar o formato desta imagem. Tente salvar em JPG, PNG ou WEBP.");
+  const path = `updates/${crypto.randomUUID()}-${safeName}`;
+  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
+    body: file,
+  });
+  if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar a imagem da novidade.");
+  try {
+    const rows = await request<RadioUpdate[]>("rest/v1/radio_updates", {
+      method: "POST",
+      body: JSON.stringify({ title: title.trim(), description: description.trim(), image_path: path, link_url: linkUrl.trim() || null, created_by: userId }),
+    }, token);
+    if (!rows[0]) throw new Error("A imagem foi enviada, mas não foi possível cadastrar a novidade.");
+    return rows[0];
+  } catch (error) {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }).catch(() => {});
+    throw error;
+  }
+}
+
+export async function deleteRadioUpdate(update: RadioUpdate, token: string): Promise<void> {
+  await request(`rest/v1/radio_updates?id=eq.${encodeURIComponent(update.id)}`, { method: "DELETE" }, token);
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${update.image_path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok && response.status !== 404) throw new Error("Novidade removida, mas não foi possível apagar o arquivo de imagem.");
+}
+
+
 export type RadioManagedUser = {
   id: string;
   email: string;
