@@ -58,6 +58,14 @@ function Index() {
   const [activeSection, setActiveSection] = useState("inicio");
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("pedido") === "1") {
+      setRequestStatus("");
+      setRequestOpen(true);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
+
+  useEffect(() => {
     const updateActiveSection = () => {
       if (requestOpen) {
         setActiveSection("pedir-musica");
@@ -271,7 +279,7 @@ function Index() {
           </div>
           <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
-            <a href="#sobre">Sobre</a>
+            <a href="/sobre">Sobre</a>
             <a href="#contato">Contato</a>
           </nav>
           <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
