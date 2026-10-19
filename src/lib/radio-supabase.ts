@@ -11,6 +11,15 @@ export type RadioTrack = {
 export type RadioSettings = {
   custom_mode: boolean;
   selected_track_id: string | null;
+  jingles_enabled: boolean;
+  jingle_interval_minutes: number;
+};
+
+export type RadioJingle = {
+  id: string;
+  title: string;
+  storage_path: string;
+  created_at: string;
 };
 
 export type RadioSession = {
@@ -67,9 +76,9 @@ export async function signIn(email: string, password: string): Promise<RadioSess
 
 export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null }> {
   const settingsRows = await request<RadioSettings[]>(
-    "rest/v1/radio_settings?select=custom_mode,selected_track_id&id=eq.1",
+    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes&id=eq.1",
   );
-  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null };
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15 };
   let track: RadioTrack | null = null;
   if (settings.selected_track_id) {
     const tracks = await request<RadioTrack[]>(
@@ -98,6 +107,36 @@ export async function uploadTrack(file: File, title: string, token: string, user
     body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
   }, token);
   return rows[0]!;
+}
+
+
+export async function fetchJingles(token?: string): Promise<RadioJingle[]> {
+  return request<RadioJingle[]>("rest/v1/radio_jingles?select=id,title,storage_path,created_at&order=created_at.desc", {}, token);
+}
+
+export async function uploadJingle(file: File, title: string, token: string, userId: string): Promise<RadioJingle> {
+  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "vinheta";
+  const path = `jingles/${crypto.randomUUID()}-${safeName}`;
+  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
+    body: file,
+  });
+  if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar vinheta.");
+  const rows = await request<RadioJingle[]>("rest/v1/radio_jingles", {
+    method: "POST",
+    body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
+  }, token);
+  return rows[0]!;
+}
+
+export async function deleteJingle(jingle: RadioJingle, token: string): Promise<void> {
+  const storageResponse = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${jingle.storage_path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "DELETE",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  if (!storageResponse.ok && storageResponse.status !== 404) throw new Error(await storageResponse.text() || "Não foi possível excluir a vinheta.");
+  await request(`rest/v1/radio_jingles?id=eq.${jingle.id}`, { method: "DELETE" }, token);
 }
 
 export function trackUrl(path: string): string {
