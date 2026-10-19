@@ -57,6 +57,7 @@ function AdminPage() {
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [musicRequests, setMusicRequests] = useState<MusicRequest[]>([]);
+  const [requestAuthor, setRequestAuthor] = useState("");
 
   useEffect(() => {
     if (!message && !error) return;
@@ -105,6 +106,7 @@ function AdminPage() {
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
     setLiveBroadcasting(radioState.settings.live_enabled);
+    setRequestAuthor(radioState.settings.request_author || "");
   };
 
   useEffect(() => {
@@ -204,6 +206,25 @@ function AdminPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível selecionar a música.");
     }
+  };
+
+  const saveRequestAuthor = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session) return;
+    if (!selectedTrack) {
+      setError("Selecione a música que está tocando antes de cadastrar quem pediu.");
+      return;
+    }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({
+        request_author: requestAuthor.trim() || null,
+        request_author_track_id: requestAuthor.trim() ? selectedTrack : null,
+      }, session.access_token);
+      setMessage(requestAuthor.trim() ? "Autor do pedido salvo e vinculado à música selecionada." : "Autor do pedido removido.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível salvar o autor do pedido.");
+    } finally { setLoading(false); }
   };
 
   const toggleMode = async () => {
@@ -575,6 +596,18 @@ function AdminPage() {
                         {customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
                       </button>
                     </div>
+                  </section>
+
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Quem pediu a música?</h2></div>
+                    <p className="mt-1 text-sm text-muted-foreground">Informe o nome de quem pediu a música selecionada. O nome aparecerá no player público junto à faixa correspondente.</p>
+                    <form onSubmit={saveRequestAuthor} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <label className="block flex-1 text-sm font-semibold">Nome de quem pediu
+                        <input maxLength={100} value={requestAuthor} onChange={(e) => setRequestAuthor(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Irmã Maria" />
+                      </label>
+                      <button type="submit" disabled={loading || !selectedTrack} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar autor"}</button>
+                    </form>
+                    <p className="mt-3 text-xs text-muted-foreground">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. Ao selecionar outra faixa, salve novamente o nome do solicitante para vinculá-lo à nova música.</p>
                   </section>
 
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
