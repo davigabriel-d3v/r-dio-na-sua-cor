@@ -153,10 +153,26 @@ function Index() {
     }
   };
 
-  const [audioSource, setAudioSource] = useState(STREAM_URL);
+  const [audioSource, setAudioSource] = useState(() => typeof document !== "undefined" ? (document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.src || STREAM_URL : STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
+
+  // Usa o áudio mantido pela rota raiz; assim ele não é destruído ao abrir /sobre.
+  useEffect(() => {
+    const persistentAudio = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
+    if (!persistentAudio) return;
+    audio.current = persistentAudio;
+    if (persistentAudio.getAttribute("src") !== audioSource) {
+      persistentAudio.src = audioSource;
+    }
+    const onEnded = () => handleAudioEnded();
+    persistentAudio.addEventListener("ended", onEnded);
+    return () => {
+      persistentAudio.removeEventListener("ended", onEnded);
+      // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
+    };
+  }, [audioSource]);
   const activeTrackId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -308,7 +324,6 @@ function Index() {
 
   return (
     <div className="min-h-screen">
-      <audio ref={audio} src={audioSource} preload="none" onEnded={handleAudioEnded} />
       <audio ref={jingleAudio} preload="none" aria-hidden="true" />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
