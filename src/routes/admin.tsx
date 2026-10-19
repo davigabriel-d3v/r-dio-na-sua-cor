@@ -137,9 +137,8 @@ function AdminPage() {
     const reordered = [...tracks];
     const a = reordered[currentIndex]!;
     const b = reordered[nextIndex]!;
-    [a, b] = [b, a];
-    reordered[currentIndex] = a;
-    reordered[nextIndex] = b;
+    reordered[currentIndex] = b;
+    reordered[nextIndex] = a;
     setTracks(reordered);
     setLoading(true);
     setError("");
