@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { fetchRadioState, trackUrl } from "@/lib/radio-supabase";
+import { fetchJingles, fetchRadioState, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -31,6 +31,12 @@ const programas = [
 
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
+  const jingleAudio = useRef<HTMLAudioElement>(null);
+  const jinglesRef = useRef<RadioJingle[]>([]);
+  const jinglesEnabledRef = useRef(false);
+  const jingleIntervalRef = useRef(15);
+  const lastJingleAt = useRef(Date.now());
+  const nextJingleIndex = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [aviso, setAviso] = useState("");
   const [audioSource, setAudioSource] = useState(STREAM_URL);
@@ -42,8 +48,11 @@ function Index() {
     let active = true;
     const syncRadio = async () => {
       try {
-        const { settings, track } = await fetchRadioState();
+        const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
+        jinglesRef.current = jingles;
+        jinglesEnabledRef.current = settings.jingles_enabled;
+        jingleIntervalRef.current = settings.jingle_interval_minutes || 15;
         if (!settings.custom_mode) {
           endedTrackId.current = null;
           setAudioSource(STREAM_URL);
@@ -63,8 +72,21 @@ function Index() {
     };
     void syncRadio();
     const interval = window.setInterval(() => void syncRadio(), 10000);
-    return () => { active = false; window.clearInterval(interval); };
-  }, []);
+    const jingleScheduler = window.setInterval(() => {
+      const mainAudio = audio.current;
+      const overlay = jingleAudio.current;
+      if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
+      if (!overlay.paused && !overlay.ended) return;
+      if (Date.now() - lastJingleAt.current < Math.max(1, jingleIntervalRef.current) * 60000) return;
+      const list = jinglesRef.current;
+      const jingle = list[nextJingleIndex.current % list.length];
+      nextJingleIndex.current += 1;
+      overlay.src = trackUrl(jingle.storage_path);
+      overlay.currentTime = 0;
+      void overlay.play().then(() => { lastJingleAt.current = Date.now(); }).catch(() => {});
+    }, 1000);
+    return () => { active = false; window.clearInterval(interval); window.clearInterval(jingleScheduler); };
+  }, [playing]);
 
   useEffect(() => {
     if (playing && audio.current) {
@@ -85,13 +107,14 @@ function Index() {
       setAviso("Transmissão em breve!");
       return;
     }
-    if (playing) { audio.current.pause(); setPlaying(false); }
+    if (playing) { audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); setPlaying(false); }
     else { try { await audio.current.play(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
   };
 
   return (
     <div className="min-h-screen">
       <audio ref={audio} src={audioSource} preload="none" onEnded={handleAudioEnded} />
+      <audio ref={jingleAudio} preload="none" aria-hidden="true" />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <img src="/favicon.png" alt="Assembleia de Deus" className="h-12 w-auto" />
