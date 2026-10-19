@@ -78,15 +78,17 @@ function SobrePage() {
                 <p>A plataforma utiliza serviços técnicos para disponibilizar o site e a transmissão. Para solicitar informações sobre os dados enviados, entre em contato com a equipe responsável pelo canal oficial abaixo.</p>
               </div>
             </details>
+            <details className="group rounded-2xl border border-white/15 bg-white/10 p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold"><span>Direitos autorais</span><span className="text-flame-yellow transition group-open:rotate-45">＋</span></summary>
+              <div className="mt-4 space-y-3 text-sm leading-6 opacity-90">
+                <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã. Todos os direitos reservados.</p>
+                <p>A marca e os elementos visuais da rádio pertencem aos seus respectivos titulares. Músicas e demais conteúdos permanecem sob os direitos de seus autores e titulares.</p>
+              </div>
+            </details>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5">
               <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Contato oficial</h2></div>
               <p className="mt-3 text-sm leading-6 opacity-90">Para dúvidas, suporte, privacidade ou informações sobre a programação, fale diretamente com a equipe da rádio pelo WhatsApp.</p>
               <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Chamar no WhatsApp</a>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5">
-              <div className="flex items-center gap-3"><Music2 className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Direitos autorais</h2></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã. Todos os direitos reservados.</p>
-              <p className="mt-2 text-sm leading-6 opacity-90">A marca e os elementos visuais da rádio pertencem aos seus respectivos titulares. Músicas e demais conteúdos permanecem sob os direitos de seus autores e titulares.</p>
             </article>
           </div>
         </div>
