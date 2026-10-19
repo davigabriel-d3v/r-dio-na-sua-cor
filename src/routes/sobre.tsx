@@ -53,7 +53,7 @@ function SobrePage() {
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Code2 className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Desenvolvimento</h2></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Desenvolvido e mantido pela equipe responsável pela Rádio Assembleia de Deus Tucumã.</p>
+              <div className="mt-3 text-sm leading-6 opacity-90"><p>Desenvolvido e mantido pela equipe responsável pela Rádio Assembleia de Deus Tucumã.</p><p className="mt-3 text-center font-bold text-flame-yellow">by _davhz.xn</p></div>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Radio className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Atualizações recentes</h2></div>
