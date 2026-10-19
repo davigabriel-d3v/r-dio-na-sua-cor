@@ -127,10 +127,8 @@ function RootComponent() {
       window.sessionStorage.setItem("radio_visitor_id", visitorId);
     }
 
-    let lastPath = pathname;
     const sendHeartbeat = () => {
       const currentPath = window.location.pathname;
-      lastPath = currentPath;
       void recordRadioPresence(visitorId!, currentPath).catch((error: unknown) => {
         // Não deixa falhas de conexão invisíveis durante o diagnóstico.
         console.warn("[radio-presence] Não foi possível atualizar a presença:", error);
