@@ -13,6 +13,7 @@ export type RadioSettings = {
   selected_track_id: string | null;
   jingles_enabled: boolean;
   jingle_interval_minutes: number;
+  live_enabled: boolean;
 };
 
 export type RadioJingle = {
@@ -76,9 +77,9 @@ export async function signIn(email: string, password: string): Promise<RadioSess
 
 export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null }> {
   const settingsRows = await request<RadioSettings[]>(
-    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes&id=eq.1",
+    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled&id=eq.1",
   );
-  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15 };
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false };
   let track: RadioTrack | null = null;
   if (settings.selected_track_id) {
     const tracks = await request<RadioTrack[]>(
@@ -162,4 +163,15 @@ export async function deleteTrack(track: RadioTrack, token: string): Promise<voi
     throw new Error(await storageResponse.text() || "Não foi possível excluir o áudio.");
   }
   await request(`rest/v1/radio_tracks?id=eq.${track.id}`, { method: "DELETE" }, token);
+}
+
+
+export async function requestLiveKitToken(role: "broadcaster" | "listener", accessToken?: string): Promise<{ serverUrl: string; token: string }> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/livekit-token`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken || SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ role }),
+  });
+  if (!response.ok) throw new Error(await response.text() || "Não foi possível conectar à transmissão ao vivo.");
+  return response.json() as Promise<{ serverUrl: string; token: string }>;
 }
