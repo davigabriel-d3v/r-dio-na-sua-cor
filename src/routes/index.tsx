@@ -124,6 +124,7 @@ function Index() {
       if (Date.now() - lastJingleAt.current < Math.max(1, jingleIntervalRef.current) * 60000) return;
       const list = jinglesRef.current;
       const jingle = list[nextJingleIndex.current % list.length];
+      if (!jingle) return;
       nextJingleIndex.current += 1;
       overlay.src = trackUrl(jingle.storage_path);
       overlay.currentTime = 0;
