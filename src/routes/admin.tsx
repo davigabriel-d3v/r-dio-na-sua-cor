@@ -201,6 +201,8 @@ function AdminPage() {
     setError("");
     setMessage("");
     try {
+      const currentState = await fetchRadioState();
+      setRequestAuthor(currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
       await updateRadioSettings({ selected_track_id: trackId || null }, session.access_token);
       setMessage("Música selecionada.");
     } catch (e) {
@@ -224,6 +226,18 @@ function AdminPage() {
       setMessage(requestAuthor.trim() ? "Autor do pedido salvo e vinculado à música selecionada." : "Autor do pedido removido.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar o autor do pedido.");
+    } finally { setLoading(false); }
+  };
+
+  const clearRequestAuthor = async () => {
+    if (!session) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({ request_author: null, request_author_track_id: null }, session.access_token);
+      setRequestAuthor("");
+      setMessage("Nome de quem pediu foi apagado.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível apagar o nome.");
     } finally { setLoading(false); }
   };
 
@@ -606,8 +620,9 @@ function AdminPage() {
                         <input maxLength={100} value={requestAuthor} onChange={(e) => setRequestAuthor(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Irmã Maria" />
                       </label>
                       <button type="submit" disabled={loading || !selectedTrack} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar autor"}</button>
+                      <button type="button" onClick={clearRequestAuthor} disabled={loading} className="rounded-xl border px-5 py-3 font-bold disabled:opacity-50">Apagar nome</button>
                     </form>
-                    <p className="mt-3 text-xs text-muted-foreground">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. Ao selecionar outra faixa, salve novamente o nome do solicitante para vinculá-lo à nova música.</p>
+                    <p className="mt-3 text-xs text-muted-foreground">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. O nome salvo permanece após sair do painel; você pode editar e salvar outro nome ou usar “Apagar nome”. Ao trocar de música, o campo só será preenchido se houver um nome salvo para aquela faixa.</p>
                   </section>
 
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
