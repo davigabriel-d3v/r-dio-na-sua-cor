@@ -40,6 +40,7 @@ function AdminPage() {
   const [jingleFile, setJingleFile] = useState<File | null>(null);
   const [jinglesEnabled, setJinglesEnabled] = useState(false);
   const [jingleInterval, setJingleInterval] = useState(15);
+  const [jingleCountdown, setJingleCountdown] = useState(15 * 60);
   const [selectedTrack, setSelectedTrack] = useState("");
   const [customMode, setCustomMode] = useState(false);
   const [title, setTitle] = useState("");
@@ -53,6 +54,18 @@ function AdminPage() {
   const [liveMessage, setLiveMessage] = useState("");
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
+
+  useEffect(() => {
+    setJingleCountdown(Math.max(1, jingleInterval) * 60);
+  }, [jingleInterval, jinglesEnabled]);
+
+  useEffect(() => {
+    if (!jinglesEnabled || jingles.length === 0) return;
+    const timer = window.setInterval(() => {
+      setJingleCountdown((remaining) => remaining <= 1 ? Math.max(1, jingleInterval) * 60 : remaining - 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [jinglesEnabled, jingleInterval, jingles.length]);
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
@@ -544,6 +557,19 @@ function AdminPage() {
                       </button>
                     </div>
                     {jingles.length === 0 && <p className="mt-3 text-sm text-amber-700">Envie pelo menos uma vinheta para ativar a reprodução automática.</p>}
+                  </section>
+                  <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 md:p-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Cronômetro de vinhetas</p>
+                        <h2 className="mt-1 text-lg font-bold">{jinglesEnabled ? "Tempo para a próxima vinheta" : "Vinhetas automáticas desativadas"}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">{jinglesEnabled ? "Contagem regressiva conforme o intervalo configurado." : "Ative as vinhetas automáticas para iniciar a contagem."}</p>
+                      </div>
+                      <div className="flex items-center gap-3 rounded-xl border bg-card px-5 py-3">
+                        <Clock className="h-6 w-6 text-primary" />
+                        <span className="font-mono text-3xl font-extrabold tabular-nums text-primary">{String(Math.floor(jingleCountdown / 60)).padStart(2, "0")}:{String(jingleCountdown % 60).padStart(2, "0")}</span>
+                      </div>
+                    </div>
                   </section>
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
                     <h2 className="text-xl font-bold">Enviar vinheta</h2>
