@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones } from "lucide-react";
+import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -411,9 +411,9 @@ function Index() {
       )}
 
 
-      {radioUpdates.length > 0 && (
-        <section id="novidades" aria-labelledby="updates-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-          <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Fique por dentro</p><h2 id="updates-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Novidades/Atualizações</h2><p className="mt-2 text-sm text-muted-foreground">Confira as últimas notícias e atualizações da nossa rádio.</p></div>
+      <section id="novidades" aria-labelledby="updates-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+        <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Fique por dentro</p><h2 id="updates-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Novidades/Atualizações</h2><p className="mt-2 text-sm text-muted-foreground">Confira as últimas notícias e atualizações da nossa rádio.</p></div>
+        {radioUpdates.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {radioUpdates.map((update) => (
               <article key={update.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-glow">
@@ -422,8 +422,14 @@ function Index() {
               </article>
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-dashed bg-card/50 px-6 py-10 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><Newspaper className="h-6 w-6" /></div>
+            <h3 className="mt-4 font-display text-xl text-primary">Em breve, novidades!</h3>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Estamos preparando as próximas atualizações da rádio. Volte em breve para conferir.</p>
+          </div>
+        )}
+      </section>
 
       <section id="programacao" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Programação</h2>
