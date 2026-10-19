@@ -92,7 +92,9 @@ function Index() {
           liveAudioElementsRef.current = [];
           if (playing && audio.current) void audio.current.play().catch(() => {});
         }
-        if (!settings.custom_mode) {
+        if (settings.live_enabled) {
+          setTrackTitle("Transmissão ao vivo");
+        } else if (!settings.custom_mode) {
           endedTrackId.current = null;
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
