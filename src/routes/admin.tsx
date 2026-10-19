@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -18,7 +18,7 @@ import {
   uploadTrack,
   uploadJingle,
   requestLiveKitToken,
-  type RadioJingle,
+  type MusicRequest,\n  type RadioJingle,
   type RadioSession,
   type RadioTrack,
 } from "@/lib/radio-supabase";
@@ -48,10 +48,11 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
+  const [musicRequests, setMusicRequests] = useState<MusicRequest[]>([]);
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
 
@@ -73,9 +74,10 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não é o administrador autorizado da rádio. Entre com admin@gmail.com.");
     }
-    const [trackList, radioState, jingleList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token)]);
+    const [trackList, radioState, jingleList, requests] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token)]);
     setTracks(trackList);
     setJingles(jingleList);
+    setMusicRequests(requests);
     setJinglesEnabled(radioState.settings.jingles_enabled);
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
@@ -292,7 +294,7 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
-  const saveJingleSettings = async (enabled: boolean, interval: number) => {
+  const refreshMusicRequests = async () => {\n    if (!session) return;\n    try { setMusicRequests(await fetchMusicRequests(session.access_token)); setError(""); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar os pedidos."); }\n  };\n\n  const toggleMusicRequestRead = async (item: MusicRequest) => {\n    if (!session || loading) return;\n    setLoading(true); setError("");\n    try { await markMusicRequestRead(item.id, !item.is_read, session.access_token); setMusicRequests((current) => current.map((request) => request.id === item.id ? { ...request, is_read: !item.is_read } : request)); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar o pedido."); }\n    finally { setLoading(false); }\n  };\n\n  const removeMusicRequest = async (item: MusicRequest) => {\n    if (!session || loading || !window.confirm("Excluir este pedido de música?")) return;\n    setLoading(true); setError("");\n    try { await deleteMusicRequest(item.id, session.access_token); setMusicRequests((current) => current.filter((request) => request.id !== item.id)); setMessage("Pedido excluído."); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o pedido."); }\n    finally { setLoading(false); }\n  };\n\n  const saveJingleSettings = async (enabled: boolean, interval: number) => {
     if (!session) return;
     setLoading(true); setError(""); setMessage("");
     try {
@@ -419,7 +421,7 @@ function AdminPage() {
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
-                  { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
+                  { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },\n                  { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -436,6 +438,40 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+              {activeSection === "requests" && (
+                <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-bold">Pedidos de música</h2>
+                      <p className="mt-1 text-sm text-muted-foreground">{musicRequests.length} pedido(s) recebido(s) · {musicRequests.filter((request) => !request.is_read).length} não lido(s)</p>
+                    </div>
+                    <button type="button" onClick={() => void refreshMusicRequests()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="h-4 w-4" /> Atualizar</button>
+                  </div>
+                  {musicRequests.length === 0 ? (
+                    <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><MessageCircle className="mx-auto mb-2 h-8 w-8" />Nenhum pedido de música recebido ainda.</div>
+                  ) : (
+                    <div className="mt-5 space-y-3">
+                      {musicRequests.map((item) => (
+                        <article key={item.id} className={`rounded-xl border p-4 ${item.is_read ? "bg-background" : "border-primary/40 bg-primary/5"}`}>
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{item.song_name}</h3><span className={`rounded-full px-2 py-1 text-xs font-bold ${item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>{item.is_read ? "Lido" : "Novo"}</span></div>
+                              <p className="mt-1 text-sm">Pedido por <strong>{item.person_name}</strong></p>
+                              {item.message && <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm">{item.message}</p>}
+                              <p className="mt-3 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap gap-2">
+                              <button type="button" disabled={loading} onClick={() => void toggleMusicRequestRead(item)} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{item.is_read ? "Marcar como novo" : "Marcar como lido"}</button>
+                              <button type="button" disabled={loading} onClick={() => void removeMusicRequest(item)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50">Excluir</button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
               {activeSection === "overview" && (
                 <>
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
