@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fetchRadioState, trackUrl } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -32,6 +33,50 @@ function Index() {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [audioSource, setAudioSource] = useState(STREAM_URL);
+  const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
+  const endedTrackId = useRef<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const syncRadio = async () => {
+      try {
+        const { settings, track } = await fetchRadioState();
+        if (!active) return;
+        if (!settings.custom_mode) {
+          endedTrackId.current = null;
+          setAudioSource(STREAM_URL);
+          setTrackTitle("Rádio ao vivo");
+        } else if (track && endedTrackId.current !== track.id) {
+          endedTrackId.current = null;
+          setAudioSource(trackUrl(track.storage_path));
+          setTrackTitle(track.title);
+        } else if (!track) {
+          setAudioSource(STREAM_URL);
+          setTrackTitle("Rádio ao vivo");
+        }
+      } catch {
+        // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
+      }
+    };
+    void syncRadio();
+    const interval = window.setInterval(() => void syncRadio(), 10000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
+  useEffect(() => {
+    if (playing && audio.current) {
+      void audio.current.play().catch(() => setPlaying(false));
+    }
+  }, [audioSource]);
+
+  const handleAudioEnded = () => {
+    if (audioSource !== STREAM_URL) {
+      endedTrackId.current = audioSource;
+      setAudioSource(STREAM_URL);
+      setTrackTitle("Rádio ao vivo");
+    }
+  };
 
   const toggle = async () => {
     if (!STREAM_URL || !audio.current) {
@@ -44,7 +89,7 @@ function Index() {
 
   return (
     <div className="min-h-screen">
-      {STREAM_URL && <audio ref={audio} src={STREAM_URL} preload="none" />}
+      <audio ref={audio} src={audioSource} preload="none" onEnded={handleAudioEnded} />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <img src="/favicon.png" alt="Assembleia de Deus" className="h-12 w-auto" />
@@ -81,7 +126,7 @@ function Index() {
               </button>
               <div className="flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
-                <p className="font-display text-xl text-primary">Louvor da Manhã</p>
+                <p className="font-display text-xl text-primary">{trackTitle}</p>
                 <div className="mt-2 flex h-8 items-end gap-1">
                   {Array.from({ length: 18 }).map((_, i) => (
                     <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
@@ -145,7 +190,7 @@ function Index() {
 
       <footer className="bg-deep text-primary-foreground">
         <div className="h-1 bg-flame-gradient" />
-        <p className="py-8 text-center text-sm opacity-70">© {new Date().getFullYear()} Rádio Assembleia de Deus</p>
+        <div className="flex flex-col items-center justify-center gap-2 py-8 text-sm opacity-70"><p>© {new Date().getFullYear()} Rádio Assembleia de Deus</p><a href="/admin" className="opacity-70 transition hover:opacity-100">Área administrativa</a></div>
       </footer>
     </div>
   );
