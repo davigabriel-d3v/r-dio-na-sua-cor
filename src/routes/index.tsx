@@ -64,7 +64,7 @@ function Index() {
         return;
       }
       const marker = window.scrollY + window.innerHeight * 0.35;
-      for (const id of ["contato", "sobre", "programacao"]) {
+      for (const id of ["contato", "programacao"]) {
         const section = document.getElementById(id);
         if (section && marker >= section.offsetTop) {
           setActiveSection(id);
@@ -333,64 +333,6 @@ function Index() {
         </div>
       </section>
 
-      <section id="sobre" className="bg-blue-gradient text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <Heart className="mx-auto h-10 w-10 text-flame-yellow" />
-            <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.2em] text-flame-yellow">Conheça a plataforma</p>
-            <h2 className="mt-2 font-display text-4xl md:text-5xl">Sobre o aplicativo</h2>
-            <p className="mt-5 text-base leading-7 opacity-90 md:text-lg">
-              A Rádio Assembleia de Deus Tucumã é uma plataforma criada para aproximar a igreja e os ouvintes,
-              compartilhando louvores, mensagens bíblicas e programação cristã. Nosso objetivo é levar a Palavra
-              de Deus a mais lares, facilitar o acesso à transmissão e permitir que os ouvintes participem enviando
-              pedidos de músicas.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
-              <div className="flex items-center gap-3"><Info className="h-5 w-5 text-flame-yellow" /><h3 className="text-lg font-bold">Versão</h3></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Versão 1.0.0 — edição inicial da plataforma de rádio online.</p>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
-              <div className="flex items-center gap-3"><Heart className="h-5 w-5 text-flame-yellow" /><h3 className="text-lg font-bold">Desenvolvimento</h3></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Desenvolvido e mantido pela equipe responsável pela Rádio Assembleia de Deus Tucumã.</p>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
-              <div className="flex items-center gap-3"><Radio className="h-5 w-5 text-flame-yellow" /><h3 className="text-lg font-bold">Atualizações recentes</h3></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Navegação inferior com destaque da página selecionada, formulário de pedidos em uma aba deslizante e melhorias de usabilidade em celulares.</p>
-            </article>
-          </div>
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
-            <details className="group rounded-2xl border border-white/15 bg-white/10 p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold"><span>Termos de uso</span><span className="text-flame-yellow transition group-open:rotate-45">＋</span></summary>
-              <div className="mt-4 space-y-3 text-sm leading-6 opacity-90">
-                <p>Ao utilizar esta plataforma, você concorda em usá-la de forma respeitosa e conforme a legislação aplicável.</p>
-                <p>Não envie conteúdo ilegal, ofensivo, abusivo ou que viole os direitos de terceiros por meio dos pedidos de música. O envio de um pedido não garante que a música será reproduzida; a seleção depende da programação e da equipe da rádio.</p>
-                <p>A transmissão, a programação e as funcionalidades podem ser alteradas, interrompidas ou atualizadas para manutenção e melhorias.</p>
-              </div>
-            </details>
-            <details className="group rounded-2xl border border-white/15 bg-white/10 p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold"><span>Política de privacidade</span><span className="text-flame-yellow transition group-open:rotate-45">＋</span></summary>
-              <div className="mt-4 space-y-3 text-sm leading-6 opacity-90">
-                <p>O formulário de pedidos solicita seu nome, o nome da música e, opcionalmente, uma mensagem. Essas informações são usadas para receber, organizar e avaliar os pedidos enviados à rádio.</p>
-                <p>Evite incluir dados pessoais sensíveis ou informações de terceiros na mensagem. O acesso e o tratamento dos pedidos devem ficar restritos às pessoas responsáveis pela operação da rádio e ocorrer conforme a legislação de proteção de dados aplicável.</p>
-                <p>A plataforma utiliza serviços técnicos para disponibilizar o site e a transmissão. Os dados efetivamente armazenados, os prazos de retenção e os canais para solicitar acesso ou exclusão devem ser confirmados com a equipe responsável antes da publicação desta política como versão definitiva.</p>
-              </div>
-            </details>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5">
-              <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-flame-yellow" /><h3 className="text-lg font-bold">Contato oficial</h3></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Para dúvidas, suporte, privacidade ou informações sobre a programação, entre em contato pelos canais oficiais da rádio.</p>
-              <p className="mt-2 text-sm font-semibold text-flame-yellow">Instagram, WhatsApp e e-mail oficiais: confirmar e inserir os contatos da rádio.</p>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-5">
-              <div className="flex items-center gap-3"><Heart className="h-5 w-5 text-flame-yellow" /><h3 className="text-lg font-bold">Direitos autorais</h3></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã. Todos os direitos reservados.</p>
-              <p className="mt-2 text-sm leading-6 opacity-90">A marca e os elementos visuais da rádio pertencem aos seus respectivos titulares. Músicas e demais conteúdos permanecem sob os direitos de seus autores e titulares.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <section id="contato" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -463,7 +405,7 @@ function Index() {
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
           </a>
-          <a href="#sobre" aria-current={activeSection === "sobre" || activeSection === "contato" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setRequestOpen(false); setActiveSection("sobre"); document.getElementById("sobre")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "sobre" || activeSection === "contato" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
+          <a href="/sobre" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
           </a>
