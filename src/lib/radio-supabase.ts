@@ -1,0 +1,126 @@
+const SUPABASE_URL = "https://cirtlwptslnyzymzdurs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8";
+
+export type RadioTrack = {
+  id: string;
+  title: string;
+  storage_path: string;
+  created_at: string;
+};
+
+export type RadioSettings = {
+  custom_mode: boolean;
+  selected_track_id: string | null;
+};
+
+export type RadioSession = {
+  access_token: string;
+  refresh_token: string;
+  user: { id: string; email?: string };
+};
+
+const SESSION_KEY = "radio_admin_session";
+
+export function getRadioSession(): RadioSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = window.localStorage.getItem(SESSION_KEY);
+    return value ? (JSON.parse(value) as RadioSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRadioSession(session: RadioSession | null) {
+  if (typeof window === "undefined") return;
+  if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else window.localStorage.removeItem(SESSION_KEY);
+}
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+  const response = await fetch(`${SUPABASE_URL}/${path}`, {
+    ...init,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token || SUPABASE_KEY}`,
+      ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      Prefer: "return=representation",
+      ...init.headers,
+    },
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || `Erro ${response.status}`);
+  }
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export async function signIn(email: string, password: string): Promise<RadioSession> {
+  const response = await request<RadioSession>(
+    "auth/v1/token?grant_type=password",
+    { method: "POST", body: JSON.stringify({ email, password }) },
+  );
+  saveRadioSession(response);
+  return response;
+}
+
+export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null }> {
+  const settingsRows = await request<RadioSettings[]>(
+    "rest/v1/radio_settings?select=custom_mode,selected_track_id&id=eq.1",
+  );
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null };
+  let track: RadioTrack | null = null;
+  if (settings.selected_track_id) {
+    const tracks = await request<RadioTrack[]>(
+      `rest/v1/radio_tracks?select=id,title,storage_path,created_at&id=eq.${settings.selected_track_id}`,
+    );
+    track = tracks[0] || null;
+  }
+  return { settings, track };
+}
+
+export async function fetchTracks(token: string): Promise<RadioTrack[]> {
+  return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at&order=created_at.desc", {}, token);
+}
+
+export async function uploadTrack(file: File, title: string, token: string, userId: string): Promise<RadioTrack> {
+  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "audio";
+  const path = `${crypto.randomUUID()}-${safeName}`;
+  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
+    body: file,
+  });
+  if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar áudio.");
+  const rows = await request<RadioTrack[]>("rest/v1/radio_tracks", {
+    method: "POST",
+    body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
+  }, token);
+  return rows[0]!;
+}
+
+export function trackUrl(path: string): string {
+  return `${SUPABASE_URL}/storage/v1/object/public/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+export async function updateRadioSettings(
+  values: Partial<RadioSettings>,
+  token: string,
+): Promise<void> {
+  await request("rest/v1/radio_settings?id=eq.1", {
+    method: "PATCH",
+    body: JSON.stringify({ ...values, updated_at: new Date().toISOString() }),
+  }, token);
+}
+
+export async function deleteTrack(track: RadioTrack, token: string): Promise<void> {
+  const storageResponse = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${track.storage_path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "DELETE",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  if (!storageResponse.ok && storageResponse.status !== 404) {
+    throw new Error(await storageResponse.text() || "Não foi possível excluir o áudio.");
+  }
+  await request(`rest/v1/radio_tracks?id=eq.${track.id}`, { method: "DELETE" }, token);
+}
