@@ -360,3 +360,37 @@ export async function deleteSponsor(sponsor: RadioSponsor, token: string): Promi
   });
   if (!response.ok && response.status !== 404) throw new Error("Patrocinador removido, mas não foi possível apagar o arquivo de imagem.");
 }
+
+
+export type RadioManagedUser = {
+  id: string;
+  email: string;
+  role: "admin" | "user";
+  created_at?: string;
+};
+
+export async function isRadioAdmin(userId: string, token: string): Promise<boolean> {
+  const session = getRadioSession();
+  if (session?.user.id === userId && session.user.email?.toLowerCase() === "admin@gmail.com") return true;
+  const rows = await request<Array<{ user_id: string }>>(
+    `rest/v1/radio_admins?select=user_id&user_id=eq.${encodeURIComponent(userId)}`,
+    {},
+    token,
+  );
+  return rows.length > 0;
+}
+
+export async function createRadioUser(email: string, password: string, role: "admin" | "user", token: string): Promise<RadioManagedUser> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password, role }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Não foi possível criar o usuário.");
+  return data as RadioManagedUser;
+}
