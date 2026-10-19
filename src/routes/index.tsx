@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2 } from "lucide-react";
 
@@ -33,7 +33,7 @@ const programas = [
   { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
 ];
 
-  const handleMusicRequest = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleMusicRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (requestSending) return;
     setRequestSending(true);
