@@ -18,6 +18,8 @@ export type RadioSettings = {
   youtube_video_url: string | null;
   active_jingle_id: string | null;
   active_jingle_started_at: string | null;
+  request_author: string | null;
+  request_author_track_id: string | null;
 };
 
 export type RadioJingle = {
@@ -114,9 +116,9 @@ export async function signIn(email: string, password: string): Promise<RadioSess
 
 export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null }> {
   const settingsRows = await request<RadioSettings[]>(
-    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled,youtube_video_url&id=eq.1",
+    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled,youtube_video_url,request_author,request_author_track_id,active_jingle_id,active_jingle_started_at&id=eq.1",
   );
-  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null, active_jingle_id: null, active_jingle_started_at: null };
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null, active_jingle_id: null, active_jingle_started_at: null, request_author: null, request_author_track_id: null };
   let track: RadioTrack | null = null;
   if (settings.selected_track_id) {
     const tracks = await request<RadioTrack[]>(
