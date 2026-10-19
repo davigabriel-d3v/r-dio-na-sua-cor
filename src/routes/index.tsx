@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2 } from "lucide-react";
+import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -362,10 +362,31 @@ function Index() {
         </div>
       </section>
 
-      <footer className="bg-deep text-primary-foreground">
+      <footer className="bg-deep text-primary-foreground pb-24 md:pb-0">
         <div className="h-1 bg-flame-gradient" />
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-sm opacity-70"><p>© {new Date().getFullYear()} Rádio Assembleia de Deus</p><a href="/admin" className="opacity-70 transition hover:opacity-100">Área administrativa</a></div>
       </footer>
+
+      <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
+        <div className="mx-auto grid max-w-4xl grid-cols-4">
+          <a href="#inicio" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Home className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
+          </a>
+          <a href="#pedir-musica" onClick={(e) => { e.preventDefault(); document.getElementById("pedir-musica")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-white/10 px-2 py-3 text-center text-[#ffd400] transition hover:bg-white/15">
+            <ListMusic className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
+          </a>
+          <a href="#programacao" onClick={(e) => { e.preventDefault(); document.getElementById("programacao")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Headphones className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
+          </a>
+          <a href="#sobre" onClick={(e) => { e.preventDefault(); document.getElementById("sobre")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Info className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
+          </a>
+        </div>
+      </nav>
     </div>
   );
 }
