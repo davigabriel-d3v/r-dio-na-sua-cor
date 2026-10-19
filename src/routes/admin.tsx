@@ -336,6 +336,27 @@ function AdminPage() {
                       </button>
                     </form>
                   </section>
+
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
+                      <button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
+                    </div>
+                    {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
+                      <div className="mt-5 divide-y">
+                        {tracks.map((track) => (
+                          <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
+                            <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                            <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" onClick={() => chooseTrack(track.id)} disabled={loading} aria-label={customMode ? `Tocar ${track.title} no site` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? (customMode ? "Selecionada para tocar" : "Selecionada") : (customMode ? "Tocar agora" : "Selecionar")}</button>
+                              <button type="button" onClick={() => removeTrack(track)} disabled={loading} aria-label={`Excluir ${track.title}`} className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
                 </>
               )}
 
