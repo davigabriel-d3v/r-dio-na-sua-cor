@@ -18,7 +18,8 @@ import {
   uploadTrack,
   uploadJingle,
   requestLiveKitToken,
-  type MusicRequest,\n  type RadioJingle,
+  type MusicRequest,
+  type RadioJingle,
   type RadioSession,
   type RadioTrack,
 } from "@/lib/radio-supabase";
@@ -294,7 +295,29 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
-  const refreshMusicRequests = async () => {\n    if (!session) return;\n    try { setMusicRequests(await fetchMusicRequests(session.access_token)); setError(""); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar os pedidos."); }\n  };\n\n  const toggleMusicRequestRead = async (item: MusicRequest) => {\n    if (!session || loading) return;\n    setLoading(true); setError("");\n    try { await markMusicRequestRead(item.id, !item.is_read, session.access_token); setMusicRequests((current) => current.map((request) => request.id === item.id ? { ...request, is_read: !item.is_read } : request)); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar o pedido."); }\n    finally { setLoading(false); }\n  };\n\n  const removeMusicRequest = async (item: MusicRequest) => {\n    if (!session || loading || !window.confirm("Excluir este pedido de música?")) return;\n    setLoading(true); setError("");\n    try { await deleteMusicRequest(item.id, session.access_token); setMusicRequests((current) => current.filter((request) => request.id !== item.id)); setMessage("Pedido excluído."); }\n    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o pedido."); }\n    finally { setLoading(false); }\n  };\n\n  const saveJingleSettings = async (enabled: boolean, interval: number) => {
+  const refreshMusicRequests = async () => {
+    if (!session) return;
+    try { setMusicRequests(await fetchMusicRequests(session.access_token)); setError(""); }
+    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar os pedidos."); }
+  };
+
+  const toggleMusicRequestRead = async (item: MusicRequest) => {
+    if (!session || loading) return;
+    setLoading(true); setError("");
+    try { await markMusicRequestRead(item.id, !item.is_read, session.access_token); setMusicRequests((current) => current.map((request) => request.id === item.id ? { ...request, is_read: !item.is_read } : request)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar o pedido."); }
+    finally { setLoading(false); }
+  };
+
+  const removeMusicRequest = async (item: MusicRequest) => {
+    if (!session || loading || !window.confirm("Excluir este pedido de música?")) return;
+    setLoading(true); setError("");
+    try { await deleteMusicRequest(item.id, session.access_token); setMusicRequests((current) => current.filter((request) => request.id !== item.id)); setMessage("Pedido excluído."); }
+    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o pedido."); }
+    finally { setLoading(false); }
+  };
+
+  const saveJingleSettings = async (enabled: boolean, interval: number) => {
     if (!session) return;
     setLoading(true); setError(""); setMessage("");
     try {
@@ -421,7 +444,8 @@ function AdminPage() {
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
-                  { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },\n                  { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
+                  { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
+                  { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
