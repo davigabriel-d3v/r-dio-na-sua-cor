@@ -36,6 +36,7 @@ function Index() {
   const [audioSource, setAudioSource] = useState(STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const endedTrackId = useRef<string | null>(null);
+  const activeTrackId = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,6 +49,7 @@ function Index() {
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
         } else if (track && endedTrackId.current !== track.id) {
+          activeTrackId.current = track.id;
           endedTrackId.current = null;
           setAudioSource(trackUrl(track.storage_path));
           setTrackTitle(track.title);
@@ -72,7 +74,7 @@ function Index() {
 
   const handleAudioEnded = () => {
     if (audioSource !== STREAM_URL) {
-      endedTrackId.current = audioSource;
+      endedTrackId.current = activeTrackId.current;
       setAudioSource(STREAM_URL);
       setTrackTitle("Rádio ao vivo");
     }
