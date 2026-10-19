@@ -37,12 +37,12 @@ function getYoutubeEmbedUrl(value: string): string | null {
   if (!value.trim()) return null;
   try {
     const url = new URL(value);
-    const host = url.hostname.replace(/^www\\./, "").toLowerCase();
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
     let videoId = "";
     if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
     else if (host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
       if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
-      else if (/^\\/(embed|shorts|live)\\//.test(url.pathname)) videoId = url.pathname.split("/").filter(Boolean)[1] || "";
+      else if (/^\/(embed|shorts|live)\//.test(url.pathname)) videoId = url.pathname.split("/").filter(Boolean)[1] || "";
     }
     return /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
   } catch { return null; }
