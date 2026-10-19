@@ -297,7 +297,7 @@ function Index() {
               <textarea maxLength={1000} rows={3} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Deixe um recado ou uma dedicatória..." />
             </label>
             <button type="submit" disabled={requestSending} className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{requestSending ? "Enviando pedido..." : "Enviar pedido de música"}</button>
-            {requestStatus && <div role="status" aria-live="polite" className={`rounded-xl border p-4 text-center text-sm font-semibold shadow-sm ${requestStatus.startsWith("✅") ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>{requestStatus}</div>}
+            {requestStatus && <div role="status" aria-live="polite" className={`fixed bottom-5 right-4 z-[100] w-[calc(100%-2rem)] max-w-md rounded-xl border p-4 text-left text-sm font-semibold shadow-xl sm:right-6 ${requestStatus.startsWith("✅") ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>{requestStatus}</div>}
           </form>
         </div>
       </section>
