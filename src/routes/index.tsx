@@ -123,7 +123,7 @@ function Index() {
       const overlay = jingleAudio.current;
       const intervalMs = Math.max(1, jingleIntervalRef.current) * 60000;
       const elapsedMs = Date.now() - lastJingleAt.current;
-      setJingleCountdown(Math.max(0, Math.ceil((intervalMs - elapsedMs) / 1000)));
+      if (playing && mainAudio && !mainAudio.paused) setJingleCountdown(Math.max(0, Math.ceil((intervalMs - elapsedMs) / 1000)));
       if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
       if (elapsedMs < intervalMs) return;
