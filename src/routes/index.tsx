@@ -108,7 +108,7 @@ function Index() {
       return;
     }
     if (playing) { audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); setPlaying(false); }
-    else { try { await audio.current.play(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
+    else { try { await audio.current.play(); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
   };
 
   return (
