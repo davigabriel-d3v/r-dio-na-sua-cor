@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Heart, Info, Radio, MessageCircle, Code2 } from "lucide-react";
+import { ArrowLeft, Heart, Info, Radio, MessageCircle, Code2, Home, ListMusic, Headphones } from "lucide-react";
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
 const RADIO_LOGO = radioLogoAsset.url;
@@ -94,7 +94,27 @@ function SobrePage() {
         </div>
       </section>
 
-      <footer className="bg-[#071438] px-5 py-8 text-center text-sm text-white/70">
+      <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
+        <div className="mx-auto grid max-w-4xl grid-cols-4">
+          <a href="/" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Home className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
+          </a>
+          <a href="/?pedido=1" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <ListMusic className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
+          </a>
+          <a href="/#programacao" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Headphones className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
+          </a>
+          <a href="/sobre" aria-current="page" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-[#ffd400]/15 px-2 py-3 text-center text-[#ffd400] transition">
+            <Info className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
+          </a>
+        </div>
+      </nav>
+\n      <footer className="bg-[#071438] px-5 py-8 pb-28 text-center text-sm text-white/70 md:pb-8">
         <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
         <a href="/" className="mt-2 inline-block font-semibold transition hover:text-[#ffd400]">Voltar para a rádio</a>
       </footer>
