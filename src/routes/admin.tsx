@@ -160,44 +160,72 @@ function AdminPage() {
 
   const startLiveBroadcast = async () => {
     if (!session || liveBusy || liveBroadcasting) return;
-    setLiveBusy(true); setLiveMessage("");
+    setLiveBusy(true);
+    setLiveMessage("");
     try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Este navegador não permite acesso ao microfone. Abra o site em HTTPS e use uma versão atualizada do Chrome, Edge ou Firefox.");
+      }
+      // Solicita permissão antes de abrir a sala para mostrar erros de microfone com clareza.
+      const permissionStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      permissionStream.getTracks().forEach((track) => track.stop());
+
       const { serverUrl, token } = await requestLiveKitToken("broadcaster", session.access_token);
+      if (!serverUrl || !token) throw new Error("O LiveKit não retornou os dados de conexão. Confira LIVEKIT_URL, LIVEKIT_API_KEY e LIVEKIT_API_SECRET nos secrets do Supabase.");
       const liveKitUrl = "https://esm.sh/livekit-client@2.15.0";
       const liveKit = await import(/* @vite-ignore */ liveKitUrl);
       const room = new liveKit.Room({ adaptiveStream: true, dynacast: true });
       liveRoomRef.current = room;
       await room.connect(serverUrl, token);
       const microphone = await liveKit.createLocalAudioTrack({ echoCancellation: true, noiseSuppression: true, autoGainControl: true });
-      await room.localParticipant.publishTrack(microphone);
-      liveRoomRef.current = room;
       liveTrackRef.current = microphone;
+      await room.localParticipant.publishTrack(microphone);
       await updateRadioSettings({ live_enabled: true }, session.access_token);
       setLiveBroadcasting(true);
       setLiveMessage("Você está AO VIVO. Sua voz está sendo transmitida aos ouvintes.");
     } catch (e) {
+      try { liveTrackRef.current?.stop(); } catch {}
       try { await liveRoomRef.current?.disconnect(); } catch {}
-      liveRoomRef.current = null; liveTrackRef.current = null;
-      setLiveMessage(e instanceof Error ? e.message : "Não foi possível iniciar a transmissão.");
-    } finally { setLiveBusy(false); }
+      liveRoomRef.current = null;
+      liveTrackRef.current = null;
+      const raw = e instanceof Error ? e.message : String(e || "");
+      const message = /permission|denied|notallowed/i.test(raw)
+        ? "O navegador bloqueou o microfone. Clique no cadeado ao lado do endereço do site, permita o microfone e tente novamente."
+        : /notfound|device|microphone/i.test(raw)
+          ? "Não encontrei um microfone disponível. Conecte ou selecione um microfone e tente novamente."
+          : /failed to fetch|network|load failed/i.test(raw)
+            ? "Falha de conexão com o servidor. Confira a internet e se LIVEKIT_URL começa com wss://."
+            : raw || "Não foi possível iniciar a transmissão.";
+      setLiveMessage(message);
+    } finally {
+      setLiveBusy(false);
+    }
   };
 
   const stopLiveBroadcast = async () => {
     if (!session || liveBusy) return;
-    setLiveBusy(true); setLiveMessage("");
+    setLiveBusy(true);
+    setLiveMessage("");
+    let cleanupError = "";
     try {
       if (liveTrackRef.current) {
         try { await liveRoomRef.current?.localParticipant?.unpublishTrack(liveTrackRef.current); } catch {}
         try { liveTrackRef.current.stop(); } catch {}
       }
       try { await liveRoomRef.current?.disconnect(); } catch {}
-      liveRoomRef.current = null; liveTrackRef.current = null;
+      liveRoomRef.current = null;
+      liveTrackRef.current = null;
       await updateRadioSettings({ live_enabled: false }, session.access_token);
       setLiveBroadcasting(false);
       setLiveMessage("Transmissão encerrada. A programação automática será retomada.");
     } catch (e) {
-      setLiveMessage(e instanceof Error ? e.message : "Não foi possível encerrar a transmissão.");
-    } finally { setLiveBusy(false); }
+      cleanupError = e instanceof Error ? e.message : "Não foi possível salvar o encerramento.";
+      // A sala foi encerrada localmente mesmo se o salvamento da configuração falhar.
+      setLiveBroadcasting(false);
+      setLiveMessage("O microfone foi desconectado, mas não consegui atualizar o status no servidor. " + cleanupError);
+    } finally {
+      setLiveBusy(false);
+    }
   };
 
   useEffect(() => () => {
