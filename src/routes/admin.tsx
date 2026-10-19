@@ -235,41 +235,57 @@ function AdminPage() {
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
                       <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Escolha entre transmissão ao vivo e música personalizada.</p></button>
-                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><AudioLines className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Ative a música personalizada e envie novos áudios na mesma categoria.</p></button>
                       <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
                     </div>
                   </section>
                 </>
               )}
               {activeSection === "playback" && (
-<section className="rounded-2xl border bg-card p-6 md:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-xl font-bold">Modo de reprodução</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
-                </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
-              </div>
-              <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3"><AudioLines className="h-6 w-6 text-primary" /><div><p className="font-bold">{customMode ? tracks.find((t) => t.id === selectedTrack)?.title || "Música selecionada" : "Transmissão da rádio"}</p><p className="text-sm text-muted-foreground">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p></div></div>
-                <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>{customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}</button>
-              </div>
-            </section>
+                <>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl font-bold">Modo de reprodução</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
+                      </div>
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
+                        {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
+                      </span>
+                    </div>
+                    <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3">
+                        <AudioLines className="h-6 w-6 text-primary" />
+                        <div>
+                          <p className="font-bold">{customMode ? tracks.find((t) => t.id === selectedTrack)?.title || "Música selecionada" : "Transmissão da rádio"}</p>
+                          <p className="text-sm text-muted-foreground">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p>
+                        </div>
+                      </div>
+                      <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>
+                        {customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
+                      </button>
+                    </div>
+                  </section>
 
-              <section className="rounded-2xl border bg-card p-6 md:p-8">
-                            <h2 className="text-xl font-bold">Enviar música</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
-                            <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-                              <label className="block text-sm font-semibold">Nome da música (opcional)
-                                <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
-                              </label>
-                              <label className="block text-sm font-semibold">Arquivo de áudio
-                                <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
-                              </label>
-                              <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}</button>
-                            </form>
-                          </section>
-              )}              {activeSection === "library" && (
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Enviar música</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
+                    <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                      <label className="block text-sm font-semibold">
+                        Nome da música (opcional)
+                        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
+                      </label>
+                      <label className="block text-sm font-semibold">
+                        Arquivo de áudio
+                        <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                      </label>
+                      <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
+                        <CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}
+                      </button>
+                    </form>
+                  </section>
+                </>
+              )}
+              {activeSection === "library" && (
 <section className="rounded-2xl border bg-card p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
