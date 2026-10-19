@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones } from "lucide-react";
@@ -339,7 +339,7 @@ function Index() {
           </div>
           <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
-            <a href="/sobre">Sobre</a>
+            <Link to="/sobre">Sobre</Link>
             <a href="#contato">Contato</a>
           </nav>
           <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
@@ -513,10 +513,10 @@ function Index() {
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
           </a>
-          <a href="/sobre" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <Link to="/sobre" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
-          </a>
+          </Link>
         </div>
       </nav>
     </div>
