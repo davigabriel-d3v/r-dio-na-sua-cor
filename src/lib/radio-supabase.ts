@@ -461,3 +461,33 @@ export async function createRadioUser(email: string, password: string, role: "ad
   if (!response.ok) throw new Error(data.error || "Não foi possível criar o usuário.");
   return data as RadioManagedUser;
 }
+
+
+export type RadioVisitorPresence = {
+  visitor_id: string;
+  page_path: string;
+  first_seen: string;
+  last_seen: string;
+};
+
+export async function recordRadioPresence(visitorId: string, pagePath: string): Promise<void> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/heartbeat_radio_presence`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_visitor_id: visitorId, p_page_path: pagePath }),
+  });
+  if (!response.ok) throw new Error(await response.text() || "Não foi possível registrar presença.");
+}
+
+export async function fetchRadioVisitors(token: string): Promise<RadioVisitorPresence[]> {
+  const cutoff = new Date(Date.now() - 90_000).toISOString();
+  return request<RadioVisitorPresence[]>(
+    `rest/v1/radio_presence?select=visitor_id,page_path,first_seen,last_seen&last_seen=gte.${encodeURIComponent(cutoff)}&order=last_seen.desc`,
+    {},
+    token,
+  );
+}
