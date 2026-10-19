@@ -2,12 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { fetchJingles, fetchRadioState, requestLiveKitToken, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
-import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
 
-const RADIO_LOGO = radioLogoAsset.url;
+const RADIO_LOGO = "/radio-logo.svg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
