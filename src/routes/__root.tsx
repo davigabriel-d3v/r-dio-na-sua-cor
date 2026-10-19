@@ -113,6 +113,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Este elemento vive na rota raiz para a transmissão continuar durante a navegação. */}
+      <audio id="radio-main-audio" preload="none" />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
