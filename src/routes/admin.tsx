@@ -368,7 +368,7 @@ function AdminPage() {
   const handleSponsorUpload = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!session || !sponsorFile) { setError("Escolha a imagem ou o banner do patrocinador."); return; }
-    if (!sponsorFile.type.startsWith("image/")) { setError("Envie uma imagem válida (PNG, JPG, WEBP ou GIF)."); return; }
+    if (!sponsorFile.type.startsWith("image/") && !/\.(png|jpe?g|gif|webp|avif|bmp|svg|tiff?|ico|heic|heif|jfif|pjpeg|pjp)$/i.test(sponsorFile.name)) { setError("Escolha um arquivo de imagem válido."); return; }
     if (sponsorFile.size > 10 * 1024 * 1024) { setError("A imagem deve ter no máximo 10 MB."); return; }
     if (!sponsorName.trim()) { setError("Informe o nome do patrocinador ou apoiador."); return; }
     if (sponsorLink.trim() && !sponsorLink.trim().toLowerCase().startsWith("https://") && !sponsorLink.trim().toLowerCase().startsWith("http://")) { setError("O link deve começar com https:// ou http://."); return; }
@@ -648,14 +648,14 @@ function AdminPage() {
                       <li><strong>3.</strong> (Opcional) cole o link do site, WhatsApp ou Instagram dele.</li>
                       <li><strong>4.</strong> Salve. Pronto — o banner aparecerá para os ouvintes.</li>
                     </ol>
-                    <p className="mt-4 text-xs text-muted-foreground">Aceita imagens PNG, JPG, WEBP e GIF de até 10 MB. Os banners preservam a proporção original e não são cortados, seja qual for o formato da imagem.</p>
+                    <p className="mt-4 text-xs text-muted-foreground">Aceita diversos formatos de imagem (PNG, JPG, GIF, WEBP, AVIF, BMP, SVG, TIFF, HEIC/HEIF e outros formatos reconhecidos pelo navegador), até 10 MB. O banner preserva a proporção original.</p>
                     <form onSubmit={handleSponsorUpload} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
                       <h3 className="font-bold">Adicionar patrocinador</h3>
                       <label className="block text-sm font-semibold">Nome do patrocinador ou apoiador
                         <input required maxLength={120} value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Mercado do João" />
                       </label>
                       <label className="block text-sm font-semibold">Imagem ou banner
-                        <input id="sponsor-image" required type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="sponsor-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
                       <label className="block text-sm font-semibold">Link de divulgação <span className="font-normal text-muted-foreground">(opcional)</span>
                         <input type="url" value={sponsorLink} onChange={(e) => setSponsorLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://wa.me/... ou https://instagram.com/..." />
