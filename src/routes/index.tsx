@@ -44,7 +44,7 @@ function Index() {
   const jingleIntervalRef = useRef(15);
   const lastJingleAt = useRef(Date.now());
   const lastJingleSlot = useRef<number>(Math.floor(Date.now() / (15 * 60_000)));
-  const nextJingleIndex = useRef(0);
+  const lastAutoJingleId = useRef<string | null>(null);
   const lastBroadcastJingleAt = useRef<string | null>(null);
   const broadcastJingleInitialized = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -179,12 +179,23 @@ function Index() {
       if (currentSlot <= lastJingleSlot.current) return;
       lastJingleSlot.current = currentSlot;
       const list = jinglesRef.current;
-      const jingle = list[nextJingleIndex.current % list.length];
+      if (list.length === 0) return;
+
+      // Sempre avança para a próxima vinheta da lista, sem voltar à primeira
+      // em cada sincronização do rádio.
+      const previousIndex = list.findIndex((item) => item.id === lastAutoJingleId.current);
+      const nextIndex = previousIndex < 0 ? 0 : (previousIndex + 1) % list.length;
+      const jingle = list[nextIndex];
       if (!jingle) return;
-      nextJingleIndex.current += 1;
+
       overlay.src = trackUrl(jingle.storage_path);
       overlay.currentTime = 0;
-      void overlay.play().then(() => { lastJingleAt.current = Date.now(); }).catch(() => {});
+      void overlay.play().then(() => {
+        lastAutoJingleId.current = jingle.id;
+        lastJingleAt.current = Date.now();
+      }).catch((error) => {
+        console.error("Não foi possível reproduzir a vinheta:", jingle.title, error);
+      });
     }, 1000);
     return () => { active = false; window.clearInterval(interval); window.clearInterval(jingleScheduler); };
   }, [playing]);
