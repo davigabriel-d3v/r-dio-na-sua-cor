@@ -166,7 +166,15 @@ function Index() {
       <audio ref={jingleAudio} preload="none" aria-hidden="true" />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus" className="h-12 w-12 shrink-0 object-contain" />
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-12 w-12 shrink-0 object-contain" />
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-sm font-extrabold uppercase tracking-wide sm:text-base">ASSEMBLÉIA DE DEUS TUCUMÃ</span>
+              <svg viewBox="0 0 42 42" role="img" aria-label="Verificado" className="h-5 w-5 shrink-0 rounded-full bg-sky-500 p-1">
+                <path fill="#fff" d="M18.038 25.716 12.32 19.998l1.916-1.916 3.802 3.802 8.144-8.144 1.916 1.916Z"></path>
+              </svg>
+            </div>
+          </div>
           <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
             <a href="#sobre">Sobre</a>
