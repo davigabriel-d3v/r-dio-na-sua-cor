@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
-import logo from "@/assets/logo-ad.png.asset.json";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -48,7 +47,7 @@ function Index() {
       {STREAM_URL && <audio ref={audio} src={STREAM_URL} preload="none" />}
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <img src={logo.url} alt="Assembleia de Deus" className="h-12 w-auto" />
+          <img src="/favicon.png" alt="Assembleia de Deus" className="h-12 w-auto" />
           <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
             <a href="#sobre">Sobre</a>
@@ -75,7 +74,7 @@ function Index() {
           </div>
 
           <div className="rounded-3xl bg-card p-8 text-foreground shadow-glow">
-            <img src={logo.url} alt="" className="mx-auto h-40 w-auto" />
+            <img src="/favicon.png" alt="" className="mx-auto h-40 w-auto" />
             <div className="mt-6 flex items-center gap-5">
               <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105">
                 {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}
