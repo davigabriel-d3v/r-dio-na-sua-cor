@@ -34,8 +34,6 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState("");
-  const [previewPlaying, setPreviewPlaying] = useState(false);
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
