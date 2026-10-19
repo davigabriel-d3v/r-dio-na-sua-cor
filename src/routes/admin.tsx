@@ -64,6 +64,7 @@ function AdminPage() {
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
+    setLiveBroadcasting(radioState.settings.live_enabled);
   };
 
   useEffect(() => {
@@ -165,6 +166,7 @@ function AdminPage() {
       const liveKitUrl = "https://esm.sh/livekit-client@2.15.0";
       const liveKit = await import(/* @vite-ignore */ liveKitUrl);
       const room = new liveKit.Room({ adaptiveStream: true, dynacast: true });
+      liveRoomRef.current = room;
       await room.connect(serverUrl, token);
       const microphone = await liveKit.createLocalAudioTrack({ echoCancellation: true, noiseSuppression: true, autoGainControl: true });
       await room.localParticipant.publishTrack(microphone);
