@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -29,6 +29,10 @@ import {
   uploadSponsor,
   deleteSponsor,
   type RadioSponsor,
+  fetchAdminRadioUpdates,
+  uploadRadioUpdate,
+  deleteRadioUpdate,
+  type RadioUpdate,
   isRadioAdmin,
   createRadioUser,
 } from "@/lib/radio-supabase";
@@ -58,7 +62,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "access">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "access">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -68,6 +72,11 @@ function AdminPage() {
   const [sponsorName, setSponsorName] = useState("");
   const [sponsorLink, setSponsorLink] = useState("");
   const [sponsorFile, setSponsorFile] = useState<File | null>(null);
+  const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
+  const [updateTitle, setUpdateTitle] = useState("");
+  const [updateDescription, setUpdateDescription] = useState("");
+  const [updateLink, setUpdateLink] = useState("");
+  const [updateFile, setUpdateFile] = useState<File | null>(null);
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState<"admin" | "user">("user");
@@ -110,11 +119,12 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não tem permissão de administrador para acessar o painel.");
     }
-    const [trackList, radioState, jingleList, requests, sponsorList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token)]);
+    const [trackList, radioState, jingleList, requests, sponsorList, updateList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token), fetchAdminRadioUpdates(activeSession.access_token)]);
     setTracks(trackList);
     setJingles(jingleList);
     setMusicRequests(requests);
     setSponsors(sponsorList);
+    setRadioUpdates(updateList);
     setJinglesEnabled(radioState.settings.jingles_enabled);
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
@@ -395,6 +405,37 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
+
+  const handleRadioUpdateUpload = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session || !updateFile) { setError("Escolha uma imagem para a novidade."); return; }
+    if (!updateFile.type.startsWith("image/") && !/\.(png|jpe?g|gif|webp|avif|bmp|svg|tiff?|ico|heic|heif|jfif|pjpeg|pjp)$/i.test(updateFile.name)) { setError("Escolha um arquivo de imagem válido."); return; }
+    if (updateFile.size > 10 * 1024 * 1024) { setError("A imagem deve ter no máximo 10 MB."); return; }
+    if (!updateTitle.trim()) { setError("Informe o título da novidade."); return; }
+    if (updateLink.trim() && !/^https?:\/\//i.test(updateLink.trim())) { setError("O link deve começar com https:// ou http://."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      const created = await uploadRadioUpdate(updateFile, updateTitle, updateDescription, updateLink, session.access_token, session.user.id);
+      setRadioUpdates((current) => [created, ...current]);
+      setUpdateTitle(""); setUpdateDescription(""); setUpdateLink(""); setUpdateFile(null);
+      const input = document.getElementById("radio-update-image") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Novidade publicada com sucesso!");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível publicar a novidade."); }
+    finally { setLoading(false); }
+  };
+
+  const removeRadioUpdate = async (update: RadioUpdate) => {
+    if (!session || loading || !window.confirm(`Excluir a novidade “${update.title}”?`)) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await deleteRadioUpdate(update, session.access_token);
+      setRadioUpdates((current) => current.filter((item) => item.id !== update.id));
+      setMessage("Novidade excluída.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir a novidade."); }
+    finally { setLoading(false); }
+  };
+
   const refreshMusicRequests = async () => {
     if (!session) return;
     try { setMusicRequests(await fetchMusicRequests(session.access_token)); setError(""); }
@@ -567,6 +608,7 @@ function AdminPage() {
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
+                  { id: "updates", label: "Novidades/Atualizações", detail: `${radioUpdates.length} publicada(s)`, icon: Newspaper },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                 ] as const).map((item) => {
                   const Icon = item.icon;
@@ -666,6 +708,39 @@ function AdminPage() {
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Patrocinadores cadastrados</h2><p className="mt-1 text-sm text-muted-foreground">{sponsors.length} patrocinador(es)</p></div><button type="button" onClick={() => session && fetchAdminSponsors(session.access_token).then(setSponsors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
                     {sponsors.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Handshake className="mx-auto mb-2 h-8 w-8" />Nenhum patrocinador cadastrado ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{sponsors.map((sponsor) => <article key={sponsor.id} className="min-w-0 overflow-hidden rounded-xl border bg-background p-3"><div className="flex min-h-36 items-center justify-center rounded-lg bg-muted/30 p-2"><img src={trackUrl(sponsor.image_path)} alt={sponsor.name} className="h-auto max-h-56 w-full object-contain" /></div><h3 className="mt-3 font-bold">{sponsor.name}</h3>{sponsor.link_url && <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-primary underline">{sponsor.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeSponsor(sponsor)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
+                  </section>
+                </div>
+              )}
+
+
+              {activeSection === "updates" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Newspaper className="h-6 w-6" /></div>
+                      <div><h2 className="text-xl font-bold">Novidades/Atualizações</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Publique avisos, novidades e atualizações da rádio em uma seção própria no site. Cada publicação pode ter imagem, título, descrição e um link opcional.</p></div>
+                    </div>
+                    <form onSubmit={handleRadioUpdateUpload} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">Publicar novidade</h3>
+                      <label className="block text-sm font-semibold">Título
+                        <input required maxLength={160} value={updateTitle} onChange={(e) => setUpdateTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Nova programação da rádio" />
+                      </label>
+                      <label className="block text-sm font-semibold">Descrição
+                        <textarea maxLength={2000} rows={4} value={updateDescription} onChange={(e) => setUpdateDescription(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Conte aos ouvintes o que há de novo..." />
+                      </label>
+                      <label className="block text-sm font-semibold">Imagem da novidade
+                        <input id="radio-update-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setUpdateFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <span className="mt-1 block text-xs font-normal text-muted-foreground">Diversos formatos de imagem, até 10 MB.</span>
+                      </label>
+                      <label className="block text-sm font-semibold">Link relacionado <span className="font-normal text-muted-foreground">(opcional)</span>
+                        <input type="url" value={updateLink} onChange={(e) => setUpdateLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://..." />
+                      </label>
+                      <button type="submit" disabled={loading || !updateFile || !updateTitle.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><Newspaper className="h-4 w-4" />{loading ? "Publicando..." : "Publicar novidade"}</button>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Novidades publicadas</h2><p className="mt-1 text-sm text-muted-foreground">{radioUpdates.length} publicação(ões)</p></div><button type="button" onClick={() => session && fetchAdminRadioUpdates(session.access_token).then(setRadioUpdates).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
+                    {radioUpdates.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Newspaper className="mx-auto mb-2 h-8 w-8" />Nenhuma novidade publicada ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{radioUpdates.map((update) => <article key={update.id} className="min-w-0 overflow-hidden rounded-xl border bg-background p-3"><img src={trackUrl(update.image_path)} alt={update.title} className="h-auto max-h-56 w-full rounded-lg object-contain" /><h3 className="mt-3 font-bold">{update.title}</h3>{update.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{update.description}</p>}{update.link_url && <a href={update.link_url} target="_blank" rel="noopener noreferrer" className="mt-2 block truncate text-sm text-primary underline">{update.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeRadioUpdate(update)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
                   </section>
                 </div>
               )}
