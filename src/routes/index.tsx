@@ -395,7 +395,7 @@ function Index() {
         <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[
-            { icon: MessageCircle, t: "WhatsApp", v: "(00) 00000-0000" },
+            { icon: MessageCircle, t: "WhatsApp", v: "(94) 91045-646" },
             { icon: Phone, t: "Telefone", v: "(00) 0000-0000" },
             { icon: Mail, t: "E-mail", v: "contato@radioad.com.br" },
           ].map(({ icon: Icon, t, v }) => (
@@ -406,6 +406,7 @@ function Index() {
               <div>
                 <p className="text-sm font-bold text-muted-foreground">{t}</p>
                 <p className="font-bold text-primary">{v}</p>
+                {t === "WhatsApp" && <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Chamar no WhatsApp</a>}
               </div>
             </div>
           ))}
@@ -445,6 +446,8 @@ function Index() {
           </section>
         </div>
       )}
+
+      <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" aria-label="Fale conosco pelo WhatsApp" className="fixed bottom-24 right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-white shadow-xl transition hover:scale-105 hover:bg-[#1fb95a] md:bottom-6 md:right-6"><MessageCircle className="h-6 w-6" /><span className="hidden sm:inline">WhatsApp</span></a>
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
         <div className="mx-auto grid max-w-4xl grid-cols-4">
