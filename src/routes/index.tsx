@@ -57,6 +57,18 @@ function Index() {
   const [requestOpen, setRequestOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
   const [sponsors, setSponsors] = useState<RadioSponsor[]>([]);
+  const [activeSponsor, setActiveSponsor] = useState(0);
+
+  useEffect(() => {
+    if (sponsors.length < 2) {
+      setActiveSponsor(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveSponsor((current) => (current + 1) % sponsors.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [sponsors.length]);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("pedido") === "1") {
@@ -345,14 +357,23 @@ function Index() {
       {sponsors.length > 0 && (
         <section aria-labelledby="sponsors-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
           <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Apoiam nossa rádio</p><h2 id="sponsors-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Patrocinadores e apoiadores</h2><p className="mt-2 text-sm text-muted-foreground">Conheça quem fortalece este projeto.</p></div>
-          <div className="mt-8 grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {sponsors.map((sponsor) => {
-              const banner = <img src={trackUrl(sponsor.image_path)} alt={sponsor.name} loading="lazy" className="mx-auto block h-auto max-h-72 w-full object-contain" />;
-              return <article key={sponsor.id} className="min-w-0 overflow-hidden rounded-2xl border bg-card p-3 shadow-sm transition hover:shadow-md">
-                {sponsor.link_url ? <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar ${sponsor.name}`} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{banner}</a> : banner}
-                <p className="mt-3 text-center text-sm font-bold text-primary">{sponsor.name}</p>
-              </article>;
-            })}
+          <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
+            <div className="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(-${activeSponsor * 100}%)` }} aria-live="polite">
+              {sponsors.map((sponsor) => {
+                const banner = <img src={trackUrl(sponsor.image_path)} alt={sponsor.name} loading="lazy" className="mx-auto block h-auto max-h-80 w-full object-contain" />;
+                return <article key={sponsor.id} className="w-full min-w-full shrink-0">
+                  {sponsor.link_url ? <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar ${sponsor.name}`} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{banner}</a> : banner}
+                  <p className="mt-3 text-center text-sm font-bold text-primary">{sponsor.name}</p>
+                </article>;
+              })}
+            </div>
+            {sponsors.length > 1 && <>
+              <button type="button" aria-label="Patrocinador anterior" onClick={() => setActiveSponsor((current) => (current - 1 + sponsors.length) % sponsors.length)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-primary shadow-md transition hover:bg-background">‹</button>
+              <button type="button" aria-label="Próximo patrocinador" onClick={() => setActiveSponsor((current) => (current + 1) % sponsors.length)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-primary shadow-md transition hover:bg-background">›</button>
+              <div className="mt-4 flex justify-center gap-2">
+                {sponsors.map((sponsor, index) => <button key={sponsor.id} type="button" aria-label={`Mostrar patrocinador ${sponsor.name}`} aria-current={activeSponsor === index ? "true" : undefined} onClick={() => setActiveSponsor(index)} className={`h-2.5 rounded-full transition-all ${activeSponsor === index ? "w-6 bg-primary" : "w-2.5 bg-muted-foreground/40 hover:bg-muted-foreground"}`} />)}
+              </div>
+            </>}
           </div>
         </section>
       )}
