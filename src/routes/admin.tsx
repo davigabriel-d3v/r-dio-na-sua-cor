@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LogOut, Music2, Pause, Play, Radio, Trash2 } from "lucide-react";
+import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
 import {
   deleteTrack,
   fetchRadioState,
@@ -34,6 +34,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "upload" | "library">("overview");
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
@@ -201,8 +202,48 @@ function AdminPage() {
             <p className="mt-4 text-xs text-muted-foreground">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
           </section>
         ) : (
-          <div className="space-y-6">
-            <section className="rounded-2xl border bg-card p-6 md:p-8">
+          <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+            <aside className="h-fit rounded-2xl border bg-card p-3 lg:sticky lg:top-6">
+              <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu de edição</p>
+              <nav aria-label="Categorias administrativas" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
+                {([
+                  { id: "overview", label: "Visão geral", detail: "Resumo do painel", icon: LayoutDashboard },
+                  { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
+                  { id: "upload", label: "Enviar música", detail: "Adicionar áudio", icon: CloudUpload },
+                  { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
+                ] as const).map((item) => {
+                  const Icon = item.icon;
+                  const selected = activeSection === item.id;
+                  return (
+                    <button key={item.id} type="button" onClick={() => setActiveSection(item.id)}
+                      aria-current={selected ? "page" : undefined}
+                      className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${selected ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted"}`}>
+                      <Icon className="h-5 w-5 shrink-0" />
+                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`hidden text-xs sm:block lg:block ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            <div className="min-w-0 space-y-6">
+              {activeSection === "overview" && (
+                <>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Resumo</p><h2 className="mt-2 text-2xl font-bold">Olá, administrador!</h2><p className="mt-2 text-sm text-muted-foreground">Escolha uma categoria no menu para gerenciar sua rádio.</p></div>
+                      <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
+                    </div>
+                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Escolha entre transmissão ao vivo e música personalizada.</p></button>
+                      <button type="button" onClick={() => setActiveSection("upload")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><CloudUpload className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Enviar música</p><p className="mt-1 text-sm text-muted-foreground">Adicione novos arquivos de áudio à rádio.</p></button>
+                      <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
+                    </div>
+                  </section>
+                </>
+              )}
+              {activeSection === "playback" && (
+<section className="rounded-2xl border bg-card p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-bold">Modo de reprodução</h2>
@@ -215,8 +256,9 @@ function AdminPage() {
                 <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>{customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}</button>
               </div>
             </section>
-
-            <section className="rounded-2xl border bg-card p-6 md:p-8">
+              )}
+              {activeSection === "upload" && (
+<section className="rounded-2xl border bg-card p-6 md:p-8">
               <h2 className="text-xl font-bold">Enviar música</h2>
               <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
               <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
@@ -229,8 +271,9 @@ function AdminPage() {
                 <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}</button>
               </form>
             </section>
-
-            <section className="rounded-2xl border bg-card p-6 md:p-8">
+              )}
+              {activeSection === "library" && (
+<section className="rounded-2xl border bg-card p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
                 <button onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
@@ -250,7 +293,10 @@ function AdminPage() {
                 </div>
               )}
             </section>
+              )}
+            </div>
           </div>
+
         )}
       </div>
     </main>
