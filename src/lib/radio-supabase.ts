@@ -333,10 +333,19 @@ export async function fetchAdminSponsors(token: string): Promise<RadioSponsor[]>
 
 export async function uploadSponsor(file: File, name: string, linkUrl: string, token: string, userId: string): Promise<RadioSponsor> {
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "banner";
+  const extension = safeName.split(".").pop()?.toLowerCase() || "";
+  const imageMimeByExtension: Record<string, string> = {
+    jpg: "image/jpeg", jpeg: "image/jpeg", jpe: "image/jpeg", jfif: "image/jpeg", pjpeg: "image/jpeg", pjp: "image/jpeg",
+    png: "image/png", gif: "image/gif", webp: "image/webp", avif: "image/avif", bmp: "image/bmp",
+    svg: "image/svg+xml", tif: "image/tiff", tiff: "image/tiff", ico: "image/x-icon",
+    heic: "image/heic", heif: "image/heif",
+  };
+  const contentType = file.type.startsWith("image/") ? file.type : imageMimeByExtension[extension];
+  if (!contentType) throw new Error("Não consegui identificar o formato desta imagem. Tente salvar em JPG, PNG ou WEBP.");
   const path = `sponsors/${crypto.randomUUID()}-${safeName}`;
   const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar o banner.");
