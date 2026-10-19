@@ -366,7 +366,7 @@ function AdminPage() {
     if (!sponsorFile.type.startsWith("image/")) { setError("Envie uma imagem válida (PNG, JPG, WEBP ou GIF)."); return; }
     if (sponsorFile.size > 10 * 1024 * 1024) { setError("A imagem deve ter no máximo 10 MB."); return; }
     if (!sponsorName.trim()) { setError("Informe o nome do patrocinador ou apoiador."); return; }
-    if (sponsorLink.trim() && !/^https?:\\/\\//i.test(sponsorLink.trim())) { setError("O link deve começar com https:// ou http://."); return; }
+    if (sponsorLink.trim() && !sponsorLink.trim().toLowerCase().startsWith("https://") && !sponsorLink.trim().toLowerCase().startsWith("http://")) { setError("O link deve começar com https:// ou http://."); return; }
     setLoading(true); setError(""); setMessage("");
     try {
       const created = await uploadSponsor(sponsorFile, sponsorName, sponsorLink, session.access_token, session.user.id);
