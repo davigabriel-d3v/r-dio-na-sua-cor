@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { fetchJingles, fetchRadioState, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
+import { fetchJingles, fetchRadioState, requestLiveKitToken, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -32,6 +32,9 @@ const programas = [
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
   const jingleAudio = useRef<HTMLAudioElement>(null);
+  const liveRoomRef = useRef<any>(null);
+  const liveAudioElementsRef = useRef<HTMLAudioElement[]>([]);
+  const liveEnabledRef = useRef(false);
   const jinglesRef = useRef<RadioJingle[]>([]);
   const jinglesEnabledRef = useRef(false);
   const jingleIntervalRef = useRef(15);
@@ -53,6 +56,42 @@ function Index() {
         jinglesRef.current = jingles;
         jinglesEnabledRef.current = settings.jingles_enabled;
         jingleIntervalRef.current = settings.jingle_interval_minutes || 15;
+        liveEnabledRef.current = settings.live_enabled;
+        if (settings.live_enabled && !liveRoomRef.current) {
+          try {
+            const { serverUrl, token } = await requestLiveKitToken("listener");
+            const liveKitUrl = "https://esm.sh/livekit-client@2.15.0";
+            const liveKit = await import(/* @vite-ignore */ liveKitUrl);
+            const room = new liveKit.Room({ adaptiveStream: true, dynacast: true });
+            room.on(liveKit.RoomEvent.TrackSubscribed, (track: any) => {
+              if (track.kind === liveKit.Track.Kind.Audio) {
+                const element = track.attach() as HTMLAudioElement;
+                element.autoplay = true;
+                element.style.display = "none";
+                document.body.appendChild(element);
+                liveAudioElementsRef.current.push(element);
+                void element.play().catch(() => {});
+              }
+            });
+            room.on(liveKit.RoomEvent.TrackUnsubscribed, (track: any) => {
+              track.detach().forEach((element: HTMLMediaElement) => element.remove());
+              liveAudioElementsRef.current = liveAudioElementsRef.current.filter((element) => element.isConnected);
+            });
+            await room.connect(serverUrl, token);
+            liveRoomRef.current = room;
+            audio.current?.pause();
+            if (jingleAudio.current) jingleAudio.current.pause();
+            setTrackTitle("Transmissão ao vivo");
+          } catch (liveError) {
+            console.error("Não foi possível conectar à transmissão ao vivo", liveError);
+          }
+        } else if (!settings.live_enabled && liveRoomRef.current) {
+          try { await liveRoomRef.current.disconnect(); } catch {}
+          liveRoomRef.current = null;
+          liveAudioElementsRef.current.forEach((element) => element.remove());
+          liveAudioElementsRef.current = [];
+          if (playing && audio.current) void audio.current.play().catch(() => {});
+        }
         if (!settings.custom_mode) {
           endedTrackId.current = null;
           setAudioSource(STREAM_URL);
@@ -94,6 +133,11 @@ function Index() {
     }
   }, [audioSource]);
 
+  useEffect(() => () => {
+    try { void liveRoomRef.current?.disconnect(); } catch {}
+    liveAudioElementsRef.current.forEach((element) => element.remove());
+  }, []);
+
   const handleAudioEnded = () => {
     if (audioSource !== STREAM_URL) {
       endedTrackId.current = activeTrackId.current;
@@ -107,8 +151,8 @@ function Index() {
       setAviso("Transmissão em breve!");
       return;
     }
-    if (playing) { audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); setPlaying(false); }
-    else { try { await audio.current.play(); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
+    if (playing) { audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); liveAudioElementsRef.current.forEach((element) => element.pause()); setPlaying(false); }
+    else { try { if (!liveEnabledRef.current) await audio.current.play(); else liveAudioElementsRef.current.forEach((element) => void element.play().catch(() => {})); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
   };
 
   return (
