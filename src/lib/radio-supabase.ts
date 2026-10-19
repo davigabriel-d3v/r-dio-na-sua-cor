@@ -95,6 +95,24 @@ export async function fetchTracks(token: string): Promise<RadioTrack[]> {
   return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at,sort_order&order=sort_order.asc,created_at.desc", {}, token);
 }
 
+export async function renameTrack(trackId: string, title: string, token: string): Promise<RadioTrack> {
+  const rows = await request<RadioTrack[]>(`rest/v1/radio_tracks?id=eq.${trackId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ title: title.trim() }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível atualizar o título da música.");
+  return rows[0];
+}
+
+export async function renameJingle(jingleId: string, title: string, token: string): Promise<RadioJingle> {
+  const rows = await request<RadioJingle[]>(`rest/v1/radio_jingles?id=eq.${jingleId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ title: title.trim() }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível atualizar o título da vinheta.");
+  return rows[0];
+}
+
 export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
   for (let index = 0; index < tracks.length; index++) {
     const track = tracks[index]!;
