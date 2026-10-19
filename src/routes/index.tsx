@@ -58,6 +58,7 @@ function Index() {
   const jinglesEnabledRef = useRef(false);
   const jingleIntervalRef = useRef(15);
   const lastJingleAt = useRef(Date.now());
+  const lastJingleSlot = useRef<number>(Math.floor(Date.now() / (15 * 60_000)));
   const nextJingleIndex = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -75,7 +76,11 @@ function Index() {
         if (!active) return;
         jinglesRef.current = jingles;
         jinglesEnabledRef.current = settings.jingles_enabled;
-        jingleIntervalRef.current = settings.jingle_interval_minutes || 15;
+        const nextJingleInterval = settings.jingle_interval_minutes || 15;
+        if (jingleIntervalRef.current !== nextJingleInterval) {
+          jingleIntervalRef.current = nextJingleInterval;
+          lastJingleSlot.current = Math.floor(Date.now() / (nextJingleInterval * 60_000));
+        }
         liveEnabledRef.current = settings.live_enabled;
         setYoutubeVideoUrl(settings.youtube_video_url || "");
         if (settings.live_enabled && !liveRoomRef.current) {
@@ -137,11 +142,14 @@ function Index() {
     const jingleScheduler = window.setInterval(() => {
       const mainAudio = audio.current;
       const overlay = jingleAudio.current;
-      const intervalMs = Math.max(1, jingleIntervalRef.current) * 60000;
-      const elapsedMs = Date.now() - lastJingleAt.current;
+      const intervalMs = Math.max(1, jingleIntervalRef.current) * 60_000;
+      const now = Date.now();
+      const currentSlot = Math.floor(now / intervalMs);
       if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
-      if (elapsedMs < intervalMs) return;
+      // Alinha os disparos de todos os navegadores aos mesmos limites de tempo.
+      if (currentSlot <= lastJingleSlot.current) return;
+      lastJingleSlot.current = currentSlot;
       const list = jinglesRef.current;
       const jingle = list[nextJingleIndex.current % list.length];
       if (!jingle) return;
