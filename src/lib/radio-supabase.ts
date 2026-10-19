@@ -6,6 +6,7 @@ export type RadioTrack = {
   title: string;
   storage_path: string;
   created_at: string;
+  sort_order?: number;
 };
 
 export type RadioSettings = {
@@ -91,7 +92,16 @@ export async function fetchRadioState(): Promise<{ settings: RadioSettings; trac
 }
 
 export async function fetchTracks(token: string): Promise<RadioTrack[]> {
-  return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at&order=created_at.desc", {}, token);
+  return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at,sort_order&order=sort_order.asc,created_at.desc", {}, token);
+}
+
+export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
+  for (let index = 0; index < tracks.length; index++) {
+    await request(`rest/v1/radio_tracks?id=eq.${tracks[index].id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ sort_order: index + 1 }),
+    }, token);
+  }
 }
 
 export async function uploadTrack(file: File, title: string, token: string, userId: string): Promise<RadioTrack> {
