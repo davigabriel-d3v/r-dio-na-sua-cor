@@ -3,6 +3,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
 import {
   deleteTrack,
+  deleteJingle,
+  fetchJingles,
   fetchRadioState,
   fetchTracks,
   getRadioSession,
@@ -11,6 +13,8 @@ import {
   trackUrl,
   updateRadioSettings,
   uploadTrack,
+  uploadJingle,
+  type RadioJingle,
   type RadioSession,
   type RadioTrack,
 } from "@/lib/radio-supabase";
@@ -27,6 +31,11 @@ function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tracks, setTracks] = useState<RadioTrack[]>([]);
+  const [jingles, setJingles] = useState<RadioJingle[]>([]);
+  const [jingleTitle, setJingleTitle] = useState("");
+  const [jingleFile, setJingleFile] = useState<File | null>(null);
+  const [jinglesEnabled, setJinglesEnabled] = useState(false);
+  const [jingleInterval, setJingleInterval] = useState(15);
   const [selectedTrack, setSelectedTrack] = useState("");
   const [customMode, setCustomMode] = useState(false);
   const [title, setTitle] = useState("");
@@ -34,7 +43,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles">("overview");
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
@@ -42,8 +51,11 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não é o administrador autorizado da rádio. Entre com admin@gmail.com.");
     }
-    const [trackList, radioState] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState()]);
+    const [trackList, radioState, jingleList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token)]);
     setTracks(trackList);
+    setJingles(jingleList);
+    setJinglesEnabled(radioState.settings.jingles_enabled);
+    setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
   };
@@ -138,6 +150,46 @@ function AdminPage() {
     }
   };
 
+
+  const handleJingleUpload = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!session || !jingleFile) { setError("Escolha um arquivo de vinheta."); return; }
+    if (!jingleFile.type.startsWith("audio/") && !/\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(jingleFile.name)) { setError("Envie um arquivo de áudio compatível."); return; }
+    if (jingleFile.size > 50 * 1024 * 1024) { setError("A vinheta deve ter no máximo 50 MB."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      const uploaded = await uploadJingle(jingleFile, jingleTitle, session.access_token, session.user.id);
+      setJingles((current) => [uploaded, ...current]);
+      setJingleTitle(""); setJingleFile(null);
+      const input = document.getElementById("jingle-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Vinheta enviada com sucesso.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Falha ao enviar vinheta."); }
+    finally { setLoading(false); }
+  };
+
+  const saveJingleSettings = async (enabled: boolean, interval: number) => {
+    if (!session) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({ jingles_enabled: enabled, jingle_interval_minutes: interval }, session.access_token);
+      setJinglesEnabled(enabled); setJingleInterval(interval);
+      setMessage(enabled ? `Vinhetas ativadas. Uma vinheta tocará aproximadamente a cada ${interval} minutos enquanto o áudio estiver tocando.` : "Vinhetas automáticas desativadas.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar as configurações."); }
+    finally { setLoading(false); }
+  };
+
+  const removeJingle = async (jingle: RadioJingle) => {
+    if (!session || !window.confirm(`Excluir a vinheta "${jingle.title}"?`)) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await deleteJingle(jingle, session.access_token);
+      setJingles((current) => current.filter((item) => item.id !== jingle.id));
+      setMessage("Vinheta excluída.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir a vinheta."); }
+    finally { setLoading(false); }
+  };
+
   const removeTrack = async (track: RadioTrack) => {
     if (!session || !window.confirm(`Excluir "${track.title}" permanentemente?`)) return;
     setLoading(true);
@@ -210,6 +262,7 @@ function AdminPage() {
                   { id: "overview", label: "Visão geral", detail: "Resumo do painel", icon: LayoutDashboard },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
+                  { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -284,6 +337,43 @@ function AdminPage() {
                     </form>
                   </section>
                 </>
+              )}
+
+              {activeSection === "jingles" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Vinhetas da sua rádio</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Chamadas, avisos e a voz da sua marca. As vinhetas são reproduzidas em um segundo canal de áudio, por cima da música principal.</p>
+                    <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-end sm:justify-between">
+                      <label className="block text-sm font-semibold">Intervalo entre vinhetas
+                        <select value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} className="mt-2 block w-full rounded-xl border bg-background px-4 py-3 sm:w-56">
+                          {[5, 10, 15, 20, 30, 45, 60].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutos</option>)}
+                        </select>
+                      </label>
+                      <button type="button" disabled={loading || jingles.length === 0} onClick={() => void saveJingleSettings(!jinglesEnabled, jingleInterval)} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-50 ${jinglesEnabled ? "border bg-background" : "bg-primary text-primary-foreground"}`}>
+                        {jinglesEnabled ? "Desativar vinhetas automáticas" : "Ativar vinhetas automáticas"}
+                      </button>
+                    </div>
+                    {jingles.length === 0 && <p className="mt-3 text-sm text-amber-700">Envie pelo menos uma vinheta para ativar a reprodução automática.</p>}
+                  </section>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Enviar vinheta</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">MP3, M4A, AAC, WAV, OGG ou WEBM, até 50 MB.</p>
+                    <form onSubmit={handleJingleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                      <label className="block text-sm font-semibold">Nome da vinheta
+                        <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
+                      </label>
+                      <label className="block text-sm font-semibold">Arquivo de áudio
+                        <input id="jingle-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                      </label>
+                      <button disabled={loading || !jingleFile} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar vinheta"}</button>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Vinhetas cadastradas ({jingles.length})</h2>
+                    {jingles.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0 flex-1"><p className="font-bold">{jingle.title}</p><p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")}</p></div><audio controls preload="none" src={trackUrl(jingle.storage_path)} className="h-10 w-full sm:max-w-[260px]" /><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
+                  </section>
+                </div>
               )}
               {activeSection === "library" && (
 <section className="rounded-2xl border bg-card p-6 md:p-8">
