@@ -38,18 +38,10 @@ function AdminPage() {
   const [previewPlaying, setPreviewPlaying] = useState(false);
 
   const loadAdminData = async (activeSession: RadioSession) => {
-    const response = await fetch("https://cirtlwptslnyzymzdurs.supabase.co/rest/v1/radio_admins?select=user_id&user_id=eq." + encodeURIComponent(activeSession.user.id), {
-      headers: {
-        apikey: "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8",
-        Authorization: "Bearer " + activeSession.access_token,
-      },
-    });
-    if (!response.ok) throw new Error("Não foi possível verificar o acesso administrativo.");
-    const admins = (await response.json()) as { user_id: string }[];
-    if (!admins.some((admin) => admin.user_id === activeSession.user.id)) {
+    if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
       saveRadioSession(null);
       setSession(null);
-      throw new Error("Seu usuário ainda não tem permissão de administrador. Cadastre o usuário no Supabase e autorize-o na tabela radio_admins.");
+      throw new Error("Esta conta não é o administrador autorizado da rádio. Entre com admin@gmail.com.");
     }
     const [trackList, radioState] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState()]);
     setTracks(trackList);
