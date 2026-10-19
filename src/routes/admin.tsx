@@ -600,7 +600,6 @@ function AdminPage() {
                       <label className="block text-sm font-semibold">Imagem ou banner
                         <input id="sponsor-image" required type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
-                      {sponsorFile && <div className="rounded-xl border bg-muted/20 p-3"><p className="mb-2 text-xs font-semibold text-muted-foreground">Pré-visualização — sem cortar a imagem</p><img src={URL.createObjectURL(sponsorFile)} alt="Pré-visualização do banner" className="mx-auto max-h-48 max-w-full object-contain" /></div>}
                       <label className="block text-sm font-semibold">Link de divulgação <span className="font-normal text-muted-foreground">(opcional)</span>
                         <input type="url" value={sponsorLink} onChange={(e) => setSponsorLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://wa.me/... ou https://instagram.com/..." />
                       </label>
