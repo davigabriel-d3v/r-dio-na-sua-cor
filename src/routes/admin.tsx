@@ -1,0 +1,268 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LogOut, Music2, Pause, Play, Radio, Trash2 } from "lucide-react";
+import {
+  deleteTrack,
+  fetchRadioState,
+  fetchTracks,
+  getRadioSession,
+  saveRadioSession,
+  signIn,
+  trackUrl,
+  updateRadioSettings,
+  uploadTrack,
+  type RadioSession,
+  type RadioTrack,
+} from "@/lib/radio-supabase";
+
+const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [{ title: "Administração da Rádio Assembleia de Deus" }] }),
+  component: AdminPage,
+});
+
+function AdminPage() {
+  const [session, setSession] = useState<RadioSession | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [tracks, setTracks] = useState<RadioTrack[]>([]);
+  const [selectedTrack, setSelectedTrack] = useState("");
+  const [customMode, setCustomMode] = useState(false);
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState("");
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+
+  const loadAdminData = async (activeSession: RadioSession) => {
+    const response = await fetch("https://cirtlwptslnyzymzdurs.supabase.co/rest/v1/radio_admins?select=user_id&user_id=eq." + encodeURIComponent(activeSession.user.id), {
+      headers: {
+        apikey: "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8",
+        Authorization: "Bearer " + activeSession.access_token,
+      },
+    });
+    if (!response.ok) throw new Error("Não foi possível verificar o acesso administrativo.");
+    const admins = (await response.json()) as { user_id: string }[];
+    if (!admins.some((admin) => admin.user_id === activeSession.user.id)) {
+      saveRadioSession(null);
+      setSession(null);
+      throw new Error("Seu usuário ainda não tem permissão de administrador. Cadastre o usuário no Supabase e autorize-o na tabela radio_admins.");
+    }
+    const [trackList, radioState] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState()]);
+    setTracks(trackList);
+    setSelectedTrack(radioState.settings.selected_track_id || "");
+    setCustomMode(radioState.settings.custom_mode);
+  };
+
+  useEffect(() => {
+    const existing = getRadioSession();
+    if (existing) {
+      setSession(existing);
+      loadAdminData(existing).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao carregar painel."));
+    }
+  }, []);
+
+  const handleLogin = async (event: FormEvent) => {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const loggedIn = await signIn(email, password);
+      setSession(loggedIn);
+      await loadAdminData(loggedIn);
+      setMessage("Acesso administrativo confirmado.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível entrar.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpload = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!session || !file) {
+      setError("Escolha um arquivo de áudio.");
+      return;
+    }
+    if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(file.name)) {
+      setError("Envie um arquivo de áudio compatível (MP3, M4A, AAC, WAV, OGG ou WEBM).");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setError("O arquivo deve ter no máximo 50 MB.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const uploaded = await uploadTrack(file, title, session.access_token, session.user.id);
+      const nextTracks = [uploaded, ...tracks];
+      setTracks(nextTracks);
+      setSelectedTrack(uploaded.id);
+      await updateRadioSettings({ selected_track_id: uploaded.id }, session.access_token);
+      setTitle("");
+      setFile(null);
+      const input = document.getElementById("audio-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Áudio enviado e selecionado. Ative o modo de música personalizada para colocá-lo no ar.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Falha ao enviar o arquivo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const chooseTrack = async (trackId: string) => {
+    if (!session) return;
+    setSelectedTrack(trackId);
+    setError("");
+    setMessage("");
+    try {
+      await updateRadioSettings({ selected_track_id: trackId || null }, session.access_token);
+      setMessage("Música selecionada.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível selecionar a música.");
+    }
+  };
+
+  const toggleMode = async () => {
+    if (!session) return;
+    const next = !customMode;
+    setLoading(true);
+    setError("");
+    try {
+      if (next && !selectedTrack) throw new Error("Selecione ou envie uma música antes de ativar o modo personalizado.");
+      await updateRadioSettings({ custom_mode: next }, session.access_token);
+      setCustomMode(next);
+      setMessage(next ? "Modo personalizado ativado. A música selecionada será reproduzida no site." : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível alterar o modo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeTrack = async (track: RadioTrack) => {
+    if (!session || !window.confirm(`Excluir "${track.title}" permanentemente?`)) return;
+    setLoading(true);
+    setError("");
+    try {
+      if (selectedTrack === track.id) {
+        await updateRadioSettings({ selected_track_id: null, custom_mode: false }, session.access_token);
+        setSelectedTrack("");
+        setCustomMode(false);
+      }
+      await deleteTrack(track, session.access_token);
+      setTracks((current) => current.filter((item) => item.id !== track.id));
+      setMessage("Áudio excluído.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível excluir o áudio.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const logout = () => {
+    saveRadioSession(null);
+    setSession(null);
+    setTracks([]);
+    setError("");
+    setMessage("Sessão encerrada.");
+  };
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+          <a href="/" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><ArrowLeft className="h-4 w-4" /> Voltar para a rádio</a>
+          {session && <button onClick={logout} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><LogOut className="h-4 w-4" /> Sair</button>}
+        </div>
+      </header>
+      <div className="mx-auto max-w-5xl px-5 py-10 md:py-14">
+        <div className="mb-8 flex items-center gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-flame-gradient text-primary-foreground"><Radio className="h-7 w-7" /></div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Rádio Assembleia de Deus</p>
+            <h1 className="font-display text-3xl text-primary md:text-4xl">Painel administrativo</h1>
+          </div>
+        </div>
+
+        {error && <div role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
+        {message && <div role="status" className="mb-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800">{message}</div>}
+
+        {!session ? (
+          <section className="max-w-lg rounded-2xl border bg-card p-6 shadow-sm md:p-8">
+            <h2 className="text-xl font-bold">Entrar como administrador</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Use o e-mail e a senha de um usuário criado no Supabase e autorizado para administrar a rádio.</p>
+            <form onSubmit={handleLogin} className="mt-6 space-y-4">
+              <label className="block text-sm font-semibold">E-mail
+                <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="admin@exemplo.com" />
+              </label>
+              <label className="block text-sm font-semibold">Senha
+                <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="Sua senha" />
+              </label>
+              <button disabled={loading} className="w-full rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-60">{loading ? "Verificando acesso..." : "Entrar no painel"}</button>
+            </form>
+            <p className="mt-4 text-xs text-muted-foreground">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
+          </section>
+        ) : (
+          <div className="space-y-6">
+            <section className="rounded-2xl border bg-card p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold">Modo de reprodução</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
+                </div>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
+              </div>
+              <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3"><AudioLines className="h-6 w-6 text-primary" /><div><p className="font-bold">{customMode ? tracks.find((t) => t.id === selectedTrack)?.title || "Música selecionada" : "Transmissão da rádio"}</p><p className="text-sm text-muted-foreground">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p></div></div>
+                <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>{customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}</button>
+              </div>
+            </section>
+
+            <section className="rounded-2xl border bg-card p-6 md:p-8">
+              <h2 className="text-xl font-bold">Enviar música</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
+              <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                <label className="block text-sm font-semibold">Nome da música (opcional)
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
+                </label>
+                <label className="block text-sm font-semibold">Arquivo de áudio
+                  <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                </label>
+                <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}</button>
+              </form>
+            </section>
+
+            <section className="rounded-2xl border bg-card p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
+                <button onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
+              </div>
+              {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
+                <div className="mt-5 divide-y">
+                  {tracks.map((track) => (
+                    <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
+                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                      <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
+                      <div className="flex flex-wrap gap-2">
+                        <button onClick={() => chooseTrack(track.id)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? "Selecionada" : "Selecionar"}</button>
+                        <button onClick={() => removeTrack(track)} disabled={loading} aria-label={`Excluir ${track.title}`} className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
