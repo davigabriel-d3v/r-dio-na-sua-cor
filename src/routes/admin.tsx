@@ -57,6 +57,24 @@ function AdminPage() {
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [musicRequests, setMusicRequests] = useState<MusicRequest[]>([]);
+
+  useEffect(() => {
+    if (!message && !error) return;
+    const timeout = window.setTimeout(() => {
+      setMessage("");
+      setError("");
+    }, 5000);
+    return () => window.clearTimeout(timeout);
+  }, [message, error]);
+
+  useEffect(() => {
+    if (!session || activeSection !== "requests") return;
+    void refreshMusicRequests();
+    const interval = window.setInterval(() => {
+      void refreshMusicRequests();
+    }, 20000);
+    return () => window.clearInterval(interval);
+  }, [session?.access_token, activeSection]);
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
 
@@ -307,7 +325,7 @@ function AdminPage() {
   const toggleMusicRequestRead = async (item: MusicRequest) => {
     if (!session || loading) return;
     setLoading(true); setError("");
-    try { await markMusicRequestRead(item.id, !item.is_read, session.access_token); setMusicRequests((current) => current.map((request) => request.id === item.id ? { ...request, is_read: !item.is_read } : request)); }
+    try { await markMusicRequestRead(item.id, !item.is_read, session.access_token); setMusicRequests((current) => current.map((request) => request.id === item.id ? { ...request, is_read: !item.is_read } : request)); setMessage(item.is_read ? "Pedido marcado como novo." : "Pedido marcado como lido."); }
     catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar o pedido."); }
     finally { setLoading(false); }
   };
@@ -419,8 +437,12 @@ function AdminPage() {
           </div>
         </div>
 
-        {error && <div role="alert" className="mb-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
-        {message && <div role="status" className="mb-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-800">{message}</div>}
+        {(error || message) && (
+          <div className="pointer-events-none fixed right-4 top-4 z-[100] w-[calc(100%-2rem)] max-w-md space-y-2" aria-live="polite">
+            {error && <div role="alert" className="pointer-events-auto flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800 shadow-xl"><span aria-hidden="true">⚠️</span><span className="flex-1">{error}</span><button type="button" onClick={() => setError("")} className="rounded px-1 text-lg leading-none" aria-label="Fechar notificação">×</button></div>}
+            {message && <div role="status" className="pointer-events-auto flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800 shadow-xl"><span aria-hidden="true">✓</span><span className="flex-1">{message}</span><button type="button" onClick={() => setMessage("")} className="rounded px-1 text-lg leading-none" aria-label="Fechar notificação">×</button></div>}
+          </div>
+        )}
 
         {!session ? (
           <section className="max-w-lg rounded-2xl border bg-card p-6 shadow-sm md:p-8">
