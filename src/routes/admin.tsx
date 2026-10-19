@@ -34,7 +34,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "upload" | "library">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library">("overview");
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
@@ -209,7 +209,6 @@ function AdminPage() {
                 {([
                   { id: "overview", label: "Visão geral", detail: "Resumo do painel", icon: LayoutDashboard },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
-                  { id: "upload", label: "Enviar música", detail: "Adicionar áudio", icon: CloudUpload },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                 ] as const).map((item) => {
                   const Icon = item.icon;
@@ -236,7 +235,7 @@ function AdminPage() {
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
                       <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Escolha entre transmissão ao vivo e música personalizada.</p></button>
-                      <button type="button" onClick={() => setActiveSection("upload")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><CloudUpload className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Enviar música</p><p className="mt-1 text-sm text-muted-foreground">Adicione novos arquivos de áudio à rádio.</p></button>
+                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><AudioLines className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Ative a música personalizada e envie novos áudios na mesma categoria.</p></button>
                       <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
                     </div>
                   </section>
@@ -256,23 +255,21 @@ function AdminPage() {
                 <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>{customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}</button>
               </div>
             </section>
-              )}
-              {activeSection === "upload" && (
-<section className="rounded-2xl border bg-card p-6 md:p-8">
-              <h2 className="text-xl font-bold">Enviar música</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
-              <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-                <label className="block text-sm font-semibold">Nome da música (opcional)
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
-                </label>
-                <label className="block text-sm font-semibold">Arquivo de áudio
-                  <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
-                </label>
-                <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}</button>
-              </form>
-            </section>
-              )}
-              {activeSection === "library" && (
+
+              <section className="rounded-2xl border bg-card p-6 md:p-8">
+                            <h2 className="text-xl font-bold">Enviar música</h2>
+                            <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
+                            <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                              <label className="block text-sm font-semibold">Nome da música (opcional)
+                                <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
+                              </label>
+                              <label className="block text-sm font-semibold">Arquivo de áudio
+                                <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                              </label>
+                              <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}</button>
+                            </form>
+                          </section>
+              )}              {activeSection === "library" && (
 <section className="rounded-2xl border bg-card p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
