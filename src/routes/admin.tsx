@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, AudioLines, CheckCircle2, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Play, Radio, Settings2, Trash2 } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -14,6 +14,7 @@ import {
   updateRadioSettings,
   uploadTrack,
   uploadJingle,
+  requestLiveKitToken,
   type RadioJingle,
   type RadioSession,
   type RadioTrack,
@@ -43,7 +44,12 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live">("overview");
+  const [liveBroadcasting, setLiveBroadcasting] = useState(false);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const [liveMessage, setLiveMessage] = useState("");
+  const liveRoomRef = useRef<any>(null);
+  const liveTrackRef = useRef<any>(null);
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
@@ -150,6 +156,52 @@ function AdminPage() {
     }
   };
 
+
+  const startLiveBroadcast = async () => {
+    if (!session || liveBusy || liveBroadcasting) return;
+    setLiveBusy(true); setLiveMessage("");
+    try {
+      const { serverUrl, token } = await requestLiveKitToken("broadcaster", session.access_token);
+      const liveKitUrl = "https://esm.sh/livekit-client@2.15.0";
+      const liveKit = await import(/* @vite-ignore */ liveKitUrl);
+      const room = new liveKit.Room({ adaptiveStream: true, dynacast: true });
+      await room.connect(serverUrl, token);
+      const microphone = await liveKit.createLocalAudioTrack({ echoCancellation: true, noiseSuppression: true, autoGainControl: true });
+      await room.localParticipant.publishTrack(microphone);
+      liveRoomRef.current = room;
+      liveTrackRef.current = microphone;
+      await updateRadioSettings({ live_enabled: true }, session.access_token);
+      setLiveBroadcasting(true);
+      setLiveMessage("Você está AO VIVO. Sua voz está sendo transmitida aos ouvintes.");
+    } catch (e) {
+      try { await liveRoomRef.current?.disconnect(); } catch {}
+      liveRoomRef.current = null; liveTrackRef.current = null;
+      setLiveMessage(e instanceof Error ? e.message : "Não foi possível iniciar a transmissão.");
+    } finally { setLiveBusy(false); }
+  };
+
+  const stopLiveBroadcast = async () => {
+    if (!session || liveBusy) return;
+    setLiveBusy(true); setLiveMessage("");
+    try {
+      if (liveTrackRef.current) {
+        try { await liveRoomRef.current?.localParticipant?.unpublishTrack(liveTrackRef.current); } catch {}
+        try { liveTrackRef.current.stop(); } catch {}
+      }
+      try { await liveRoomRef.current?.disconnect(); } catch {}
+      liveRoomRef.current = null; liveTrackRef.current = null;
+      await updateRadioSettings({ live_enabled: false }, session.access_token);
+      setLiveBroadcasting(false);
+      setLiveMessage("Transmissão encerrada. A programação automática será retomada.");
+    } catch (e) {
+      setLiveMessage(e instanceof Error ? e.message : "Não foi possível encerrar a transmissão.");
+    } finally { setLiveBusy(false); }
+  };
+
+  useEffect(() => () => {
+    try { liveTrackRef.current?.stop(); } catch {}
+    try { void liveRoomRef.current?.disconnect(); } catch {}
+  }, []);
 
   const handleJingleUpload = async (event: FormEvent) => {
     event.preventDefault();
@@ -263,6 +315,7 @@ function AdminPage() {
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
+                  { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -358,6 +411,29 @@ function AdminPage() {
                     )}
                   </section>
                 </>
+              )}
+
+              {activeSection === "live" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Transmissão especial</p>
+                        <h2 className="mt-2 text-2xl font-bold">Ao vivo pelo navegador</h2>
+                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Ao entrar ao vivo, sua voz vai direto para todos os ouvintes em tempo real. Quando você encerrar, a rádio volta sozinha para a programação automática. Sem instalar nada.</p>
+                      </div>
+                      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-extrabold ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"}`}><span className={`h-2 w-2 rounded-full ${liveBroadcasting ? "animate-pulse bg-red-600" : "bg-muted-foreground"}`} />{liveBroadcasting ? "AO VIVO" : "OFFLINE"}</span>
+                    </div>
+                    <div className="mt-6 rounded-2xl border bg-muted/30 p-5">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3"><div className={`flex h-12 w-12 items-center justify-center rounded-xl ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-primary/10 text-primary"}`}>{liveBroadcasting ? <Mic className="h-6 w-6" /> : <MicOff className="h-6 w-6" />}</div><div><p className="font-bold">{liveBroadcasting ? "Seu microfone está transmitindo" : "Pronto para falar com os ouvintes?"}</p><p className="mt-1 text-sm text-muted-foreground">Permita o acesso ao microfone quando o navegador perguntar.</p></div></div>
+                        {liveBroadcasting ? <button type="button" disabled={liveBusy} onClick={() => void stopLiveBroadcast()} className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white disabled:opacity-50">{liveBusy ? "Encerrando..." : "Encerrar transmissão"}</button> : <button type="button" disabled={liveBusy} onClick={() => void startLiveBroadcast()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white disabled:opacity-50"><Mic className="h-4 w-4" />{liveBusy ? "Conectando..." : "Entrar ao vivo"}</button>}
+                      </div>
+                      {liveMessage && <p role="status" className="mt-4 rounded-lg border bg-background p-3 text-sm">{liveMessage}</p>}
+                    </div>
+                    <p className="mt-4 text-xs text-muted-foreground">É necessário configurar as credenciais do LiveKit no Supabase antes da primeira transmissão.</p>
+                  </section>
+                </div>
               )}
 
               {activeSection === "jingles" && (
