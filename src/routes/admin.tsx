@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -25,6 +25,10 @@ import {
   type RadioJingle,
   type RadioSession,
   type RadioTrack,
+  fetchAdminSponsors,
+  uploadSponsor,
+  deleteSponsor,
+  type RadioSponsor,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -52,12 +56,16 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [musicRequests, setMusicRequests] = useState<MusicRequest[]>([]);
   const [requestAuthor, setRequestAuthor] = useState("");
+  const [sponsors, setSponsors] = useState<RadioSponsor[]>([]);
+  const [sponsorName, setSponsorName] = useState("");
+  const [sponsorLink, setSponsorLink] = useState("");
+  const [sponsorFile, setSponsorFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (!message && !error) return;
@@ -97,10 +105,11 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não é o administrador autorizado da rádio. Entre com admin@gmail.com.");
     }
-    const [trackList, radioState, jingleList, requests] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token)]);
+    const [trackList, radioState, jingleList, requests, sponsorList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token)]);
     setTracks(trackList);
     setJingles(jingleList);
     setMusicRequests(requests);
+    setSponsors(sponsorList);
     setJinglesEnabled(radioState.settings.jingles_enabled);
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
@@ -351,6 +360,36 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
+  const handleSponsorUpload = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session || !sponsorFile) { setError("Escolha a imagem ou o banner do patrocinador."); return; }
+    if (!sponsorFile.type.startsWith("image/")) { setError("Envie uma imagem válida (PNG, JPG, WEBP ou GIF)."); return; }
+    if (sponsorFile.size > 10 * 1024 * 1024) { setError("A imagem deve ter no máximo 10 MB."); return; }
+    if (!sponsorName.trim()) { setError("Informe o nome do patrocinador ou apoiador."); return; }
+    if (sponsorLink.trim() && !/^https?:\\/\\//i.test(sponsorLink.trim())) { setError("O link deve começar com https:// ou http://."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      const created = await uploadSponsor(sponsorFile, sponsorName, sponsorLink, session.access_token, session.user.id);
+      setSponsors((current) => [created, ...current]);
+      setSponsorName(""); setSponsorLink(""); setSponsorFile(null);
+      const input = document.getElementById("sponsor-image") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Patrocinador cadastrado! O banner já pode aparecer na página da rádio.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível cadastrar o patrocinador."); }
+    finally { setLoading(false); }
+  };
+
+  const removeSponsor = async (sponsor: RadioSponsor) => {
+    if (!session || loading || !window.confirm(`Excluir o patrocinador “${sponsor.name}”?`)) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await deleteSponsor(sponsor, session.access_token);
+      setSponsors((current) => current.filter((item) => item.id !== sponsor.id));
+      setMessage("Patrocinador excluído.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o patrocinador."); }
+    finally { setLoading(false); }
+  };
+
   const refreshMusicRequests = async () => {
     if (!session) return;
     try { setMusicRequests(await fetchMusicRequests(session.access_token)); setError(""); }
@@ -522,6 +561,7 @@ function AdminPage() {
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
+                  { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -538,6 +578,42 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+              {activeSection === "sponsors" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Handshake className="h-6 w-6" /></div>
+                      <div><h2 className="text-xl font-bold">Patrocinadores e apoiadores</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Aqui você cadastra os patrocinadores e apoiadores da sua rádio. O banner de cada um aparece para os seus ouvintes, dentro da rádio. É a forma perfeita de vender espaço de divulgação para o comércio da sua cidade e faturar com a sua rádio.</p></div>
+                    </div>
+                    <ol className="mt-5 space-y-2 rounded-xl bg-muted/40 p-4 text-sm">
+                      <li><strong>1.</strong> Toque em Adicionar patrocinador.</li>
+                      <li><strong>2.</strong> Envie a imagem/banner do patrocinador.</li>
+                      <li><strong>3.</strong> (Opcional) cole o link do site, WhatsApp ou Instagram dele.</li>
+                      <li><strong>4.</strong> Salve. Pronto — o banner aparecerá para os ouvintes.</li>
+                    </ol>
+                    <p className="mt-4 text-xs text-muted-foreground">Aceita imagens PNG, JPG, WEBP e GIF de até 10 MB. Os banners preservam a proporção original e não são cortados, seja qual for o formato da imagem.</p>
+                    <form onSubmit={handleSponsorUpload} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">Adicionar patrocinador</h3>
+                      <label className="block text-sm font-semibold">Nome do patrocinador ou apoiador
+                        <input required maxLength={120} value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Mercado do João" />
+                      </label>
+                      <label className="block text-sm font-semibold">Imagem ou banner
+                        <input id="sponsor-image" required type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                      </label>
+                      {sponsorFile && <div className="rounded-xl border bg-muted/20 p-3"><p className="mb-2 text-xs font-semibold text-muted-foreground">Pré-visualização — sem cortar a imagem</p><img src={URL.createObjectURL(sponsorFile)} alt="Pré-visualização do banner" className="mx-auto max-h-48 max-w-full object-contain" /></div>}
+                      <label className="block text-sm font-semibold">Link de divulgação <span className="font-normal text-muted-foreground">(opcional)</span>
+                        <input type="url" value={sponsorLink} onChange={(e) => setSponsorLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://wa.me/... ou https://instagram.com/..." />
+                      </label>
+                      <button type="submit" disabled={loading || !sponsorFile || !sponsorName.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><ImagePlus className="h-4 w-4" />{loading ? "Enviando..." : "Adicionar patrocinador"}</button>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Patrocinadores cadastrados</h2><p className="mt-1 text-sm text-muted-foreground">{sponsors.length} patrocinador(es)</p></div><button type="button" onClick={() => session && fetchAdminSponsors(session.access_token).then(setSponsors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
+                    {sponsors.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Handshake className="mx-auto mb-2 h-8 w-8" />Nenhum patrocinador cadastrado ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{sponsors.map((sponsor) => <article key={sponsor.id} className="min-w-0 overflow-hidden rounded-xl border bg-background p-3"><div className="flex min-h-36 items-center justify-center rounded-lg bg-muted/30 p-2"><img src={trackUrl(sponsor.image_path)} alt={sponsor.name} className="h-auto max-h-56 w-full object-contain" /></div><h3 className="mt-3 font-bold">{sponsor.name}</h3>{sponsor.link_url && <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-primary underline">{sponsor.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeSponsor(sponsor)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
+                  </section>
+                </div>
+              )}
+
               {activeSection === "requests" && (
                 <section className="rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
