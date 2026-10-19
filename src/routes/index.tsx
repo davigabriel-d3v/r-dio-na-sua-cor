@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { fetchJingles, fetchRadioState, requestLiveKitToken, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
+import { fetchJingles, fetchRadioState, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle } from "@/lib/radio-supabase";
+import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2 } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -33,6 +33,24 @@ const programas = [
   { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
 ];
 
+  const handleMusicRequest = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (requestSending) return;
+    setRequestSending(true);
+    setRequestStatus("");
+    try {
+      await submitMusicRequest(requestPerson, requestSong, requestMessage);
+      setRequestStatus("Pedido enviado com sucesso! Obrigado pela sugestão.");
+      setRequestPerson("");
+      setRequestSong("");
+      setRequestMessage("");
+    } catch {
+      setRequestStatus("Não foi possível enviar seu pedido agora. Tente novamente.");
+    } finally {
+      setRequestSending(false);
+    }
+  };
+
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
   const jingleAudio = useRef<HTMLAudioElement>(null);
@@ -47,6 +65,11 @@ function Index() {
   const nextJingleIndex = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [requestPerson, setRequestPerson] = useState("");
+  const [requestSong, setRequestSong] = useState("");
+  const [requestMessage, setRequestMessage] = useState("");
+  const [requestStatus, setRequestStatus] = useState("");
+  const [requestSending, setRequestSending] = useState(false);
   const [audioSource, setAudioSource] = useState(STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const endedTrackId = useRef<string | null>(null);
@@ -248,6 +271,29 @@ function Index() {
               <p className="mt-1 text-muted-foreground">{p.desc}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section id="pedir-musica" className="bg-muted/40">
+        <div className="mx-auto max-w-3xl px-5 py-16 md:py-20">
+          <div className="mb-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Music2 className="h-7 w-7" /></div>
+            <h2 className="mt-4 font-display text-4xl text-primary">Peça sua música</h2>
+            <p className="mt-2 text-muted-foreground">Sugira uma música para tocar na nossa programação.</p>
+          </div>
+          <form onSubmit={handleMusicRequest} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
+            <label className="block text-sm font-semibold">Seu nome
+              <input required maxLength={100} value={requestPerson} onChange={(e) => setRequestPerson(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Como podemos chamar você?" />
+            </label>
+            <label className="block text-sm font-semibold">Nome da música
+              <input required maxLength={150} value={requestSong} onChange={(e) => setRequestSong(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Nome da música ou do cantor" />
+            </label>
+            <label className="block text-sm font-semibold">Mensagem <span className="font-normal text-muted-foreground">(opcional)</span>
+              <textarea maxLength={1000} rows={3} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Deixe um recado ou uma dedicatória..." />
+            </label>
+            <button type="submit" disabled={requestSending} className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{requestSending ? "Enviando pedido..." : "Enviar pedido de música"}</button>
+            {requestStatus && <p role="status" aria-live="polite" className="rounded-xl border bg-muted/50 p-3 text-center text-sm">{requestStatus}</p>}
+          </form>
         </div>
       </section>
 
