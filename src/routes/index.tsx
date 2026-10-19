@@ -54,6 +54,29 @@ function Index() {
   const [requestMessage, setRequestMessage] = useState("");
   const [requestStatus, setRequestStatus] = useState("");
   const [requestSending, setRequestSending] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("inicio");
+
+  useEffect(() => {
+    const updateActiveSection = () => {
+      if (requestOpen) {
+        setActiveSection("pedir-musica");
+        return;
+      }
+      const marker = window.scrollY + window.innerHeight * 0.35;
+      for (const id of ["contato", "sobre", "programacao"]) {
+        const section = document.getElementById(id);
+        if (section && marker >= section.offsetTop) {
+          setActiveSection(id);
+          return;
+        }
+      }
+      setActiveSection("inicio");
+    };
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => window.removeEventListener("scroll", updateActiveSection);
+  }, [requestOpen]);
   const handleMusicRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (requestSending) return;
@@ -307,29 +330,6 @@ function Index() {
         </div>
       </section>
 
-      <section id="pedir-musica" className="bg-muted/40">
-        <div className="mx-auto max-w-3xl px-5 py-16 md:py-20">
-          <div className="mb-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Music2 className="h-7 w-7" /></div>
-            <h2 className="mt-4 font-display text-4xl text-primary">Peça sua música</h2>
-            <p className="mt-2 text-muted-foreground">Sugira uma música para tocar na nossa programação.</p>
-          </div>
-          <form onSubmit={handleMusicRequest} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
-            <label className="block text-sm font-semibold">Seu nome
-              <input required maxLength={100} value={requestPerson} onChange={(e) => setRequestPerson(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Como podemos chamar você?" />
-            </label>
-            <label className="block text-sm font-semibold">Nome da música
-              <input required maxLength={150} value={requestSong} onChange={(e) => setRequestSong(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Nome da música ou do cantor" />
-            </label>
-            <label className="block text-sm font-semibold">Mensagem <span className="font-normal text-muted-foreground">(opcional)</span>
-              <textarea maxLength={1000} rows={3} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Deixe um recado ou uma dedicatória..." />
-            </label>
-            <button type="submit" disabled={requestSending} className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{requestSending ? "Enviando pedido..." : "Enviar pedido de música"}</button>
-            {requestStatus && <div role="status" aria-live="polite" className={`fixed bottom-5 right-4 z-[100] w-[calc(100%-2rem)] max-w-md rounded-xl border p-4 text-left text-sm font-semibold shadow-xl sm:right-6 ${requestStatus.startsWith("✅") ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>{requestStatus}</div>}
-          </form>
-        </div>
-      </section>
-
       <section id="sobre" className="bg-blue-gradient text-primary-foreground">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-5 py-20 text-center">
           <Heart className="h-10 w-10 text-flame-yellow" />
@@ -367,21 +367,50 @@ function Index() {
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-sm opacity-70"><p>© {new Date().getFullYear()} Rádio Assembleia de Deus</p><a href="/admin" className="opacity-70 transition hover:opacity-100">Área administrativa</a></div>
       </footer>
 
+      {requestOpen && (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setRequestOpen(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="music-request-title" className="w-full max-w-xl animate-in slide-in-from-bottom duration-300 rounded-t-3xl border bg-card p-5 text-foreground shadow-2xl sm:rounded-3xl sm:p-8">
+            <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-muted sm:hidden" />
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Music2 className="h-6 w-6" /></div>
+                <h2 id="music-request-title" className="font-display text-2xl text-primary">Peça sua música</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Preencha os dados para enviar seu pedido à rádio.</p>
+              </div>
+              <button type="button" aria-label="Fechar formulário" onClick={() => setRequestOpen(false)} className="rounded-full border p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">✕</button>
+            </div>
+            <form onSubmit={handleMusicRequest} className="max-h-[72vh] space-y-4 overflow-y-auto pb-1">
+              <label className="block text-sm font-semibold">Seu nome
+                <input required maxLength={100} value={requestPerson} onChange={(e) => setRequestPerson(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Como podemos chamar você?" />
+              </label>
+              <label className="block text-sm font-semibold">Nome da música
+                <input required maxLength={150} value={requestSong} onChange={(e) => setRequestSong(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Nome da música ou do cantor" />
+              </label>
+              <label className="block text-sm font-semibold">Mensagem <span className="font-normal text-muted-foreground">(opcional)</span>
+                <textarea maxLength={1000} rows={3} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Deixe um recado ou uma dedicatória..." />
+              </label>
+              <button type="submit" disabled={requestSending} className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground transition hover:opacity-90 disabled:opacity-60">{requestSending ? "Enviando pedido..." : "Enviar pedido de música"}</button>
+              {requestStatus && <div role="status" aria-live="polite" className={`rounded-xl border p-3 text-sm font-semibold ${requestStatus.startsWith("✅") ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>{requestStatus}</div>}
+            </form>
+          </section>
+        </div>
+      )}
+
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
         <div className="mx-auto grid max-w-4xl grid-cols-4">
-          <a href="#inicio" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <a href="#inicio" aria-current={activeSection === "inicio" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setActiveSection("inicio"); setRequestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "inicio" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
           </a>
-          <a href="#pedir-musica" onClick={(e) => { e.preventDefault(); document.getElementById("pedir-musica")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-white/10 px-2 py-3 text-center text-[#ffd400] transition hover:bg-white/15">
+          <button type="button" aria-current={activeSection === "pedir-musica" ? "page" : undefined} onClick={() => { setActiveSection("pedir-musica"); setRequestStatus(""); setRequestOpen(true); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "pedir-musica" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <ListMusic className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
-          </a>
-          <a href="#programacao" onClick={(e) => { e.preventDefault(); document.getElementById("programacao")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          </button>
+          <a href="#programacao" aria-current={activeSection === "programacao" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setRequestOpen(false); setActiveSection("programacao"); document.getElementById("programacao")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "programacao" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
           </a>
-          <a href="#sobre" onClick={(e) => { e.preventDefault(); document.getElementById("sobre")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+          <a href="#sobre" aria-current={activeSection === "sobre" || activeSection === "contato" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setRequestOpen(false); setActiveSection("sobre"); document.getElementById("sobre")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "sobre" || activeSection === "contato" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
           </a>
