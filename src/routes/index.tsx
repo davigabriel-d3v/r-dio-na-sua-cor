@@ -170,8 +170,9 @@ function Index() {
             <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-12 w-12 shrink-0 object-contain" />
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-sm font-extrabold uppercase tracking-wide sm:text-base">ASSEMBLÉIA DE DEUS TUCUMÃ</span>
-              <svg viewBox="0 0 42 42" role="img" aria-label="Verificado" className="h-5 w-5 shrink-0 rounded-full bg-sky-500 p-1">
-                <path fill="#fff" d="M18.038 25.716 12.32 19.998l1.916-1.916 3.802 3.802 8.144-8.144 1.916 1.916Z"></path>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Verificado" className="h-6 w-6 shrink-0">
+                <path fill="#1689ff" stroke="#1689ff" strokeWidth="1.5" strokeLinejoin="round" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
+                <path d="m16 9-5.5 5.5L8 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </div>
           </div>
