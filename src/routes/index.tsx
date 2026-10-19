@@ -33,24 +33,6 @@ const programas = [
   { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
 ];
 
-  const handleMusicRequest = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (requestSending) return;
-    setRequestSending(true);
-    setRequestStatus("");
-    try {
-      await submitMusicRequest(requestPerson, requestSong, requestMessage);
-      setRequestStatus("Pedido enviado com sucesso! Obrigado pela sugestão.");
-      setRequestPerson("");
-      setRequestSong("");
-      setRequestMessage("");
-    } catch {
-      setRequestStatus("Não foi possível enviar seu pedido agora. Tente novamente.");
-    } finally {
-      setRequestSending(false);
-    }
-  };
-
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
   const jingleAudio = useRef<HTMLAudioElement>(null);
@@ -70,6 +52,29 @@ function Index() {
   const [requestMessage, setRequestMessage] = useState("");
   const [requestStatus, setRequestStatus] = useState("");
   const [requestSending, setRequestSending] = useState(false);
+  const handleMusicRequest = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (requestSending) return;
+    if (!requestPerson.trim() || !requestSong.trim()) {
+      setRequestStatus("Preencha seu nome e o nome da música.");
+      return;
+    }
+    setRequestSending(true);
+    setRequestStatus("");
+    try {
+      await submitMusicRequest(requestPerson, requestSong, requestMessage);
+      setRequestStatus("✅ Pedido enviado com sucesso! Obrigado pela sugestão.");
+      setRequestPerson("");
+      setRequestSong("");
+      setRequestMessage("");
+    } catch (error) {
+      console.error("Falha ao enviar pedido de música:", error);
+      setRequestStatus("Não foi possível enviar seu pedido. Confira sua conexão e tente novamente.");
+    } finally {
+      setRequestSending(false);
+    }
+  };
+
   const [audioSource, setAudioSource] = useState(STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const endedTrackId = useRef<string | null>(null);
@@ -292,7 +297,7 @@ function Index() {
               <textarea maxLength={1000} rows={3} value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} className="mt-2 w-full resize-y rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Deixe um recado ou uma dedicatória..." />
             </label>
             <button type="submit" disabled={requestSending} className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{requestSending ? "Enviando pedido..." : "Enviar pedido de música"}</button>
-            {requestStatus && <p role="status" aria-live="polite" className="rounded-xl border bg-muted/50 p-3 text-center text-sm">{requestStatus}</p>}
+            {requestStatus && <div role="status" aria-live="polite" className={`rounded-xl border p-4 text-center text-sm font-semibold shadow-sm ${requestStatus.startsWith("✅") ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>{requestStatus}</div>}
           </form>
         </div>
       </section>
