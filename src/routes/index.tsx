@@ -48,7 +48,6 @@ function Index() {
   const [aviso, setAviso] = useState("");
   const [audioSource, setAudioSource] = useState(STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
-  const [jingleCountdown, setJingleCountdown] = useState(15 * 60);
   const endedTrackId = useRef<string | null>(null);
   const activeTrackId = useRef<string | null>(null);
 
@@ -123,7 +122,6 @@ function Index() {
       const overlay = jingleAudio.current;
       const intervalMs = Math.max(1, jingleIntervalRef.current) * 60000;
       const elapsedMs = Date.now() - lastJingleAt.current;
-      if (playing && mainAudio && !mainAudio.paused) setJingleCountdown(Math.max(0, Math.ceil((intervalMs - elapsedMs) / 1000)));
       if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
       if (elapsedMs < intervalMs) return;
@@ -223,12 +221,6 @@ function Index() {
                 </div>
               </div>
             </div>
-            {jinglesEnabledRef.current && (
-              <div className="mt-4 flex items-center justify-between rounded-xl border bg-muted/40 px-4 py-3 text-sm">
-                <span className="flex items-center gap-2 text-muted-foreground"><Clock className="h-4 w-4 text-primary" /> Próxima vinheta em</span>
-                <span className="font-mono font-bold tabular-nums text-primary">{String(Math.floor(jingleCountdown / 60)).padStart(2, "0")}:{String(jingleCountdown % 60).padStart(2, "0")}</span>
-              </div>
-            )}
             {aviso && <p className="mt-4 text-center text-sm font-semibold text-flame">{aviso}</p>}
           </div>
         </div>
