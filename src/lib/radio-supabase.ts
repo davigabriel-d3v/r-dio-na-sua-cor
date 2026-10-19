@@ -166,12 +166,25 @@ export async function deleteTrack(track: RadioTrack, token: string): Promise<voi
 }
 
 
-export async function requestLiveKitToken(role: "broadcaster" | "listener", accessToken?: string): Promise<{ serverUrl: string; token: string }> {
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/livekit-token`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken || SUPABASE_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ role }),
-  });
-  if (!response.ok) throw new Error(await response.text() || "Não foi possível conectar à transmissão ao vivo.");
-  return response.json() as Promise<{ serverUrl: string; token: string }>;
+export async function requestLiveKitToken(role: "broadcaster" | "listener", accessToken?: string): Promise<{ serverUrl: string; token: string; roomName?: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${SUPABASE_URL}/functions/v1/livekit-token`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken || SUPABASE_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ role }),
+    });
+  } catch {
+    throw new Error("Não foi possível alcançar o Supabase. Verifique sua conexão com a internet e tente novamente.");
+  }
+  const payload = await response.json().catch(async () => ({ error: await response.text().catch(() => "") })) as { error?: string; message?: string; serverUrl?: string; token?: string; roomName?: string };
+  if (!response.ok) {
+    const detail = payload.error || payload.message;
+    if (response.status === 503) throw new Error(detail || "LiveKit não configurado. Confira os três secrets no Supabase.");
+    if (response.status === 401) throw new Error("Sua sessão administrativa expirou. Saia do painel e entre novamente.");
+    if (response.status === 403) throw new Error(detail || "Esta conta não tem permissão para transmitir.");
+    throw new Error(detail || `Falha ao preparar a transmissão (HTTP ${response.status}).`);
+  }
+  if (!payload.serverUrl || !payload.token) throw new Error("O servidor não retornou as credenciais de transmissão. Confira a configuração do LiveKit.");
+  return payload as { serverUrl: string; token: string; roomName?: string };
 }
