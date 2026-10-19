@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -35,6 +35,8 @@ import {
   type RadioUpdate,
   isRadioAdmin,
   createRadioUser,
+  fetchRadioVisitors,
+  type RadioVisitorPresence,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -62,7 +64,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "access">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "visitors" | "access">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -80,6 +82,8 @@ function AdminPage() {
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState<"admin" | "user">("user");
+  const [radioVisitors, setRadioVisitors] = useState<RadioVisitorPresence[]>([]);
+  const [visitorsLoading, setVisitorsLoading] = useState(false);
 
   useEffect(() => {
     if (!message && !error) return;
@@ -98,6 +102,25 @@ function AdminPage() {
     }, 20000);
     return () => window.clearInterval(interval);
   }, [session?.access_token, activeSection]);
+  useEffect(() => {
+    if (!session || activeSection !== "visitors") return;
+    let mounted = true;
+    const refreshVisitors = async () => {
+      try {
+        const visitors = await fetchRadioVisitors(session.access_token);
+        if (mounted) setRadioVisitors(visitors);
+      } catch (e) {
+        if (mounted) setError(e instanceof Error ? e.message : "Não foi possível carregar os visitantes conectados.");
+      } finally {
+        if (mounted) setVisitorsLoading(false);
+      }
+    };
+    setVisitorsLoading(true);
+    void refreshVisitors();
+    const interval = window.setInterval(() => void refreshVisitors(), 15000);
+    return () => { mounted = false; window.clearInterval(interval); };
+  }, [session?.access_token, activeSection]);
+
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
 
@@ -609,6 +632,7 @@ function AdminPage() {
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
                   { id: "updates", label: "Novidades/Atualizações", detail: `${radioUpdates.length} publicada(s)`, icon: Newspaper },
+                  { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                 ] as const).map((item) => {
                   const Icon = item.icon;
@@ -626,6 +650,37 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+              {activeSection === "visitors" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Users className="h-6 w-6" /></div>
+                        <div><h2 className="text-xl font-bold">Pessoas conectadas ao site</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Veja os navegadores que estão ativos no site e qual página estão visitando. A lista atualiza automaticamente a cada 15 segundos.</p></div>
+                      </div>
+                      <button type="button" onClick={() => { if (!session) return; setVisitorsLoading(true); void fetchRadioVisitors(session.access_token).then(setRadioVisitors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar visitantes.")).finally(() => setVisitorsLoading(false)); }} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar</button>
+                    </div>
+                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length}</p></div>
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Atualização automática</p><p className="mt-1 text-lg font-bold">A cada 15 segundos</p></div>
+                    </div>
+                    {radioVisitors.length === 0 ? (
+                      <div className="mt-5 rounded-xl border border-dashed p-8 text-center"><Globe className="mx-auto h-8 w-8 text-muted-foreground" /><h3 className="mt-3 font-bold">Nenhum visitante ativo encontrado</h3><p className="mt-1 text-sm text-muted-foreground">Quando alguém abrir o site, aparecerá aqui em alguns segundos.</p></div>
+                    ) : (
+                      <div className="mt-5 space-y-3">
+                        {radioVisitors.map((visitor) => (
+                          <article key={visitor.visitor_id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {visitor.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">{visitor.page_path}</span></p></div></div>
+                            <div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Visto por último: {new Date(visitor.last_seen).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p></div>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-5 text-xs leading-5 text-muted-foreground">Privacidade: os visitantes aparecem como identificadores anônimos por aba do navegador. O painel não mostra nome real, e-mail nem endereço IP. Uma pessoa com várias abas pode aparecer mais de uma vez. A presença é considerada ativa por até 90 segundos.</p>
+                  </section>
+                </div>
+              )}
+
               {activeSection === "access" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
