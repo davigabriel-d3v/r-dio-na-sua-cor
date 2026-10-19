@@ -33,6 +33,21 @@ const programas = [
   { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
 ];
 
+function getYoutubeEmbedUrl(value: string): string | null {
+  if (!value.trim()) return null;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\\./, "").toLowerCase();
+    let videoId = "";
+    if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+      else if (/^\\/(embed|shorts|live)\\//.test(url.pathname)) videoId = url.pathname.split("/").filter(Boolean)[1] || "";
+    }
+    return /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
+  } catch { return null; }
+}
+
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
   const jingleAudio = useRef<HTMLAudioElement>(null);
@@ -48,6 +63,7 @@ function Index() {
   const [aviso, setAviso] = useState("");
   const [audioSource, setAudioSource] = useState(STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
+  const [youtubeVideoUrl, setYoutubeVideoUrl] = useState("");
   const endedTrackId = useRef<string | null>(null);
   const activeTrackId = useRef<string | null>(null);
 
@@ -61,6 +77,7 @@ function Index() {
         jinglesEnabledRef.current = settings.jingles_enabled;
         jingleIntervalRef.current = settings.jingle_interval_minutes || 15;
         liveEnabledRef.current = settings.live_enabled;
+        setYoutubeVideoUrl(settings.youtube_video_url || "");
         if (settings.live_enabled && !liveRoomRef.current) {
           try {
             const { serverUrl, token } = await requestLiveKitToken("listener");
@@ -230,6 +247,21 @@ function Index() {
       <section id="programacao" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Programação</h2>
         <p className="mt-2 text-muted-foreground">De segunda a domingo, sempre com você.</p>
+        {getYoutubeEmbedUrl(youtubeVideoUrl) && (
+          <div className="mt-8 overflow-hidden rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
+            <h3 className="mb-4 font-display text-2xl text-primary">Vídeo em destaque</h3>
+            <div className="aspect-video overflow-hidden rounded-xl bg-black">
+              <iframe
+                src={getYoutubeEmbedUrl(youtubeVideoUrl)!}
+                title="Vídeo do YouTube da programação da rádio"
+                className="h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        )}
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {programas.map((p) => (
             <div key={p.nome} className="group rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-glow">
