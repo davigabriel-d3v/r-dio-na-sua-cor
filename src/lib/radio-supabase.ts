@@ -48,12 +48,39 @@ export function saveRadioSession(session: RadioSession | null) {
   else window.localStorage.removeItem(SESSION_KEY);
 }
 
-async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+let refreshPromise: Promise<RadioSession | null> | null = null;
+
+async function refreshRadioSession(): Promise<RadioSession | null> {
+  const current = getRadioSession();
+  if (!current?.refresh_token) return null;
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: current.refresh_token }),
+      });
+      if (!response.ok) {
+        saveRadioSession(null);
+        return null;
+      }
+      const refreshed = await response.json() as RadioSession;
+      saveRadioSession({ ...refreshed, user: refreshed.user || current.user });
+      return { ...refreshed, user: refreshed.user || current.user };
+    })().finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
+}
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string, retry = true): Promise<T> {
+  // Use the newest token from storage when a component still holds an expired one.
+  const storedSession = getRadioSession();
+  const activeToken = storedSession?.access_token || token || SUPABASE_KEY;
   const response = await fetch(`${SUPABASE_URL}/${path}`, {
     ...init,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token || SUPABASE_KEY}`,
+      Authorization: `Bearer ${activeToken}`,
       ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       Prefer: "return=representation",
       ...init.headers,
@@ -61,6 +88,12 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
   });
   if (!response.ok) {
     const detail = await response.text();
+    const expired = /PGRST303|JWT expired|token is expired/i.test(detail);
+    if (retry && expired && (storedSession?.refresh_token || getRadioSession()?.refresh_token)) {
+      const refreshed = await refreshRadioSession();
+      if (refreshed?.access_token) return request<T>(path, init, refreshed.access_token, false);
+      throw new Error("Sua sessão administrativa expirou. Entre novamente no painel.");
+    }
     throw new Error(detail || `Erro ${response.status}`);
   }
   if (response.status === 204) return undefined as T;
