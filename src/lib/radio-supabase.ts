@@ -311,3 +311,52 @@ export async function markMusicRequestRead(id: string, isRead: boolean, token: s
 export async function deleteMusicRequest(id: string, token: string): Promise<void> {
   await request(`rest/v1/radio_music_requests?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
 }
+
+
+export type RadioSponsor = {
+  id: string;
+  name: string;
+  image_path: string;
+  link_url: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+};
+
+export async function fetchSponsors(): Promise<RadioSponsor[]> {
+  return request<RadioSponsor[]>("rest/v1/radio_sponsors?select=id,name,image_path,link_url,is_active,sort_order,created_at&is_active=eq.true&order=sort_order.asc,created_at.desc");
+}
+
+export async function fetchAdminSponsors(token: string): Promise<RadioSponsor[]> {
+  return request<RadioSponsor[]>("rest/v1/radio_sponsors?select=id,name,image_path,link_url,is_active,sort_order,created_at&order=sort_order.asc,created_at.desc", {}, token);
+}
+
+export async function uploadSponsor(file: File, name: string, linkUrl: string, token: string, userId: string): Promise<RadioSponsor> {
+  const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "banner";
+  const path = `sponsors/${crypto.randomUUID()}-${safeName}`;
+  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "false" },
+    body: file,
+  });
+  if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar o banner.");
+  try {
+    const rows = await request<RadioSponsor[]>("rest/v1/radio_sponsors", {
+      method: "POST",
+      body: JSON.stringify({ name: name.trim(), image_path: path, link_url: linkUrl.trim() || null, created_by: userId }),
+    }, token);
+    if (!rows[0]) throw new Error("O banner foi enviado, mas não foi possível cadastrar os dados.");
+    return rows[0];
+  } catch (error) {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }).catch(() => {});
+    throw error;
+  }
+}
+
+export async function deleteSponsor(sponsor: RadioSponsor, token: string): Promise<void> {
+  await request(`rest/v1/radio_sponsors?id=eq.${encodeURIComponent(sponsor.id)}`, { method: "DELETE" }, token);
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${sponsor.image_path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok && response.status !== 404) throw new Error("Patrocinador removido, mas não foi possível apagar o arquivo de imagem.");
+}
