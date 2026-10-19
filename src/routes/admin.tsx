@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -29,6 +29,8 @@ import {
   uploadSponsor,
   deleteSponsor,
   type RadioSponsor,
+  isRadioAdmin,
+  createRadioUser,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -56,7 +58,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "access">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -66,6 +68,9 @@ function AdminPage() {
   const [sponsorName, setSponsorName] = useState("");
   const [sponsorLink, setSponsorLink] = useState("");
   const [sponsorFile, setSponsorFile] = useState<File | null>(null);
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("");
+  const [newUserRole, setNewUserRole] = useState<"admin" | "user">("user");
 
   useEffect(() => {
     if (!message && !error) return;
@@ -100,10 +105,10 @@ function AdminPage() {
   }, [jingleInterval, jinglesEnabled]);
 
   const loadAdminData = async (activeSession: RadioSession) => {
-    if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
+    if (!(await isRadioAdmin(activeSession.user.id, activeSession.access_token))) {
       saveRadioSession(null);
       setSession(null);
-      throw new Error("Esta conta não é o administrador autorizado da rádio. Entre com admin@gmail.com.");
+      throw new Error("Esta conta não tem permissão de administrador para acessar o painel.");
     }
     const [trackList, radioState, jingleList, requests, sponsorList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token)]);
     setTracks(trackList);
@@ -562,6 +567,7 @@ function AdminPage() {
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
+                  { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -578,6 +584,57 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+              {activeSection === "access" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-6 w-6" /></div>
+                      <div><h2 className="text-xl font-bold">Acesso + · Gerenciar usuários</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Crie contas para a equipe da rádio e escolha o nível de permissão de cada pessoa. Esta área é exclusiva para administradores.</p></div>
+                    </div>
+                    <form onSubmit={async (event) => {
+                      event.preventDefault();
+                      if (!session) return;
+                      if (newUserPassword.length < 8) { setError("A senha precisa ter pelo menos 8 caracteres."); return; }
+                      setLoading(true); setError(""); setMessage("");
+                      try {
+                        const created = await createRadioUser(newUserEmail, newUserPassword, newUserRole, session.access_token);
+                        setNewUserEmail(""); setNewUserPassword(""); setNewUserRole("user");
+                        setMessage(`Conta criada para ${created.email} com permissão de ${created.role === "admin" ? "administrador" : "usuário padrão"}.`);
+                      } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível criar a conta."); }
+                      finally { setLoading(false); }
+                    }} className="mt-6 space-y-4 rounded-xl border p-4 md:p-6">
+                      <h3 className="font-bold">Criar novo usuário</h3>
+                      <label className="block text-sm font-semibold">E-mail
+                        <input type="email" autoComplete="off" required maxLength={254} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="pessoa@exemplo.com" />
+                      </label>
+                      <label className="block text-sm font-semibold">Senha inicial
+                        <input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Mínimo de 8 caracteres" />
+                        <span className="mt-1 block text-xs font-normal text-muted-foreground">Informe a senha à pessoa com segurança. Ela poderá entrar usando este e-mail e senha.</span>
+                      </label>
+                      <fieldset>
+                        <legend className="text-sm font-semibold">Permissão da conta</legend>
+                        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${newUserRole === "user" ? "border-primary bg-primary/5" : ""}`}>
+                            <input type="radio" name="new-user-role" value="user" checked={newUserRole === "user"} onChange={() => setNewUserRole("user")} className="mt-1 accent-primary" />
+                            <span><span className="block font-bold">Usuário padrão</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Conta criada sem acesso ao painel administrativo.</span></span>
+                          </label>
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${newUserRole === "admin" ? "border-primary bg-primary/5" : ""}`}>
+                            <input type="radio" name="new-user-role" value="admin" checked={newUserRole === "admin"} onChange={() => setNewUserRole("admin")} className="mt-1 accent-primary" />
+                            <span><span className="block font-bold">Administrador</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Pode entrar no painel e gerenciar os recursos administrativos da rádio.</span></span>
+                          </label>
+                        </div>
+                      </fieldset>
+                      {newUserRole === "admin" && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Atenção: administradores têm acesso às funções de gerenciamento da rádio. Conceda esta permissão somente a pessoas de confiança.</p>}
+                      <button type="submit" disabled={loading || !newUserEmail.trim() || newUserPassword.length < 8} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><UserPlus className="h-4 w-4" />{loading ? "Criando conta..." : "Criar usuário"}</button>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border bg-card p-5 md:p-6">
+                    <h3 className="font-bold">Como funcionam as permissões?</h3>
+                    <ul className="mt-3 space-y-2 text-sm text-muted-foreground"><li><strong className="text-foreground">Administrador:</strong> pode acessar o painel administrativo, incluindo áudios, vinhetas, pedidos e patrocinadores.</li><li><strong className="text-foreground">Usuário padrão:</strong> tem uma conta criada no sistema, mas não recebe acesso administrativo.</li></ul>
+                  </section>
+                </div>
+              )}
+
               {activeSection === "sponsors" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
