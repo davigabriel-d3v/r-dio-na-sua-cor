@@ -104,15 +104,6 @@ export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promi
   }
 }
 
-export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
-  for (let index = 0; index < tracks.length; index++) {
-    await request(`rest/v1/radio_tracks?id=eq.${tracks[index].id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ sort_order: index + 1 }),
-    }, token);
-  }
-}
-
 export async function uploadTrack(file: File, title: string, token: string, userId: string): Promise<RadioTrack> {
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "audio";
   const path = `${crypto.randomUUID()}-${safeName}`;
