@@ -52,7 +52,6 @@ function AdminPage() {
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
-  const [youtubeVideoUrl, setYoutubeVideoUrl] = useState("");
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
 
@@ -82,7 +81,6 @@ function AdminPage() {
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
     setLiveBroadcasting(radioState.settings.live_enabled);
-    setYoutubeVideoUrl(radioState.settings.youtube_video_url || "");
   };
 
   useEffect(() => {
@@ -294,32 +292,6 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
-  const saveYoutubeVideo = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!session) return;
-    const value = youtubeVideoUrl.trim();
-    if (value) {
-      try {
-        const parsed = new URL(value);
-        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-        if (!["youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"].includes(host) && !host.endsWith(".youtube.com")) {
-          throw new Error("Cole um link válido do YouTube.");
-        }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Cole um link válido do YouTube.");
-        return;
-      }
-    }
-    setLoading(true); setError(""); setMessage("");
-    try {
-      await updateRadioSettings({ youtube_video_url: value || null }, session.access_token);
-      setYoutubeVideoUrl(value);
-      setMessage(value ? "Vídeo do YouTube salvo. Ele aparecerá na seção Programação do site." : "Vídeo removido da seção Programação.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível salvar o vídeo.");
-    } finally { setLoading(false); }
-  };
-
   const saveJingleSettings = async (enabled: boolean, interval: number) => {
     if (!session) return;
     setLoading(true); setError(""); setMessage("");
@@ -480,20 +452,6 @@ function AdminPage() {
               )}
               {activeSection === "playback" && (
                 <>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
-                    <h2 className="text-xl font-bold">Vídeo do YouTube na programação</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Cole o link de um vídeo do YouTube. O player aparecerá na seção Programação para os visitantes assistirem diretamente no site.</p>
-                    <form onSubmit={saveYoutubeVideo} className="mt-5 space-y-4">
-                      <label className="block text-sm font-semibold">Link do vídeo
-                        <input type="url" value={youtubeVideoUrl} onChange={(e) => setYoutubeVideoUrl(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="https://www.youtube.com/watch?v=..." />
-                      </label>
-                      <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={loading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar vídeo"}</button>
-                        {youtubeVideoUrl && <button type="button" disabled={loading} onClick={() => setYoutubeVideoUrl("")} className="rounded-xl border px-5 py-3 font-bold disabled:opacity-50">Limpar link</button>}
-                      </div>
-                      <p className="text-xs text-muted-foreground">Use um vídeo público ou não listado com a incorporação permitida. Para remover o vídeo do site, apague o link e clique em Salvar vídeo.</p>
-                    </form>
-                  </section>
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
