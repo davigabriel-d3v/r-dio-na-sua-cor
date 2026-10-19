@@ -251,3 +251,36 @@ export async function requestLiveKitToken(role: "broadcaster" | "listener", acce
   if (!payload.serverUrl || !payload.token) throw new Error("O servidor não retornou as credenciais de transmissão. Confira a configuração do LiveKit.");
   return payload as { serverUrl: string; token: string; roomName?: string };
 }
+
+
+export type MusicRequest = {
+  id: string;
+  person_name: string;
+  song_name: string;
+  message: string;
+  created_at: string;
+  is_read: boolean;
+};
+
+export async function submitMusicRequest(personName: string, songName: string, message = ""): Promise<void> {
+  await request("rest/v1/radio_music_requests", {
+    method: "POST",
+    body: JSON.stringify({ person_name: personName.trim(), song_name: songName.trim(), message: message.trim() }),
+    headers: { Prefer: "return=minimal" },
+  });
+}
+
+export async function fetchMusicRequests(token: string): Promise<MusicRequest[]> {
+  return request<MusicRequest[]>("rest/v1/radio_music_requests?select=id,person_name,song_name,message,created_at,is_read&order=created_at.desc", {}, token);
+}
+
+export async function markMusicRequestRead(id: string, isRead: boolean, token: string): Promise<void> {
+  await request(`rest/v1/radio_music_requests?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_read: isRead }),
+  }, token);
+}
+
+export async function deleteMusicRequest(id: string, token: string): Promise<void> {
+  await request(`rest/v1/radio_music_requests?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
+}
