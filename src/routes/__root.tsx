@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { recordRadioPresence } from "@/lib/radio-supabase";
 
 function NotFoundComponent() {
   return (
@@ -110,6 +112,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let visitorId = window.sessionStorage.getItem("radio_visitor_id");
+    if (!visitorId) {
+      visitorId = window.crypto.randomUUID();
+      window.sessionStorage.setItem("radio_visitor_id", visitorId);
+    }
+    const sendHeartbeat = () => {
+      void recordRadioPresence(visitorId!, window.location.pathname).catch(() => {});
+    };
+    sendHeartbeat();
+    const interval = window.setInterval(sendHeartbeat, 25_000);
+    return () => window.clearInterval(interval);
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
