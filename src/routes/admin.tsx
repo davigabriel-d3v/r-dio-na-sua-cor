@@ -301,7 +301,7 @@ function AdminPage() {
     if (value) {
       try {
         const parsed = new URL(value);
-        const host = parsed.hostname.replace(/^www\\./, "").toLowerCase();
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
         if (!["youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"].includes(host) && !host.endsWith(".youtube.com")) {
           throw new Error("Cole um link válido do YouTube.");
         }
