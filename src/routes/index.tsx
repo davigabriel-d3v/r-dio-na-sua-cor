@@ -6,6 +6,9 @@ import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lu
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
 
+// Logo enviada para a identidade visual da rádio.
+const RADIO_LOGO = "data:image/webp;base64,DATA_PLACEHOLDER";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -163,7 +166,7 @@ function Index() {
       <audio ref={jingleAudio} preload="none" aria-hidden="true" />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <img src="/favicon.png" alt="Assembleia de Deus" className="h-12 w-auto" />
+          <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus" className="h-12 w-12 shrink-0 object-contain" />
           <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
             <a href="#sobre">Sobre</a>
@@ -190,7 +193,7 @@ function Index() {
           </div>
 
           <div className="rounded-3xl bg-card p-8 text-foreground shadow-glow">
-            <img src="/favicon.png" alt="" className="mx-auto h-40 w-auto" />
+            <img src={RADIO_LOGO} alt="Logo da rádio" className="mx-auto h-40 w-40 object-contain" />
             <div className="mt-6 flex items-center gap-5">
               <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105">
                 {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}
