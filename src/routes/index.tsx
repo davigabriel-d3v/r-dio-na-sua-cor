@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchJingles, fetchRadioState, fetchSponsors, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle, type RadioSponsor } from "@/lib/radio-supabase";
+import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -58,6 +58,7 @@ function Index() {
   const [activeSection, setActiveSection] = useState("inicio");
   const [sponsors, setSponsors] = useState<RadioSponsor[]>([]);
   const [activeSponsor, setActiveSponsor] = useState(0);
+  const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
 
   useEffect(() => {
     if (sponsors.length < 2) {
@@ -90,6 +91,22 @@ function Index() {
     };
     void loadSponsors();
     const interval = window.setInterval(() => void loadSponsors(), 60000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
+
+  useEffect(() => {
+    let active = true;
+    const loadRadioUpdates = async () => {
+      try {
+        const list = await fetchRadioUpdates();
+        if (active) setRadioUpdates(list);
+      } catch (error) {
+        console.error("Não foi possível carregar as novidades:", error);
+      }
+    };
+    void loadRadioUpdates();
+    const interval = window.setInterval(() => void loadRadioUpdates(), 60000);
     return () => { active = false; window.clearInterval(interval); };
   }, []);
 
@@ -374,6 +391,21 @@ function Index() {
                 {sponsors.map((sponsor, index) => <button key={sponsor.id} type="button" aria-label={`Mostrar patrocinador ${sponsor.name}`} aria-current={activeSponsor === index ? "true" : undefined} onClick={() => setActiveSponsor(index)} className={`h-2.5 rounded-full transition-all ${activeSponsor === index ? "w-6 bg-primary" : "w-2.5 bg-muted-foreground/40 hover:bg-muted-foreground"}`} />)}
               </div>
             </>}
+          </div>
+        </section>
+      )}
+
+
+      {radioUpdates.length > 0 && (
+        <section id="novidades" aria-labelledby="updates-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+          <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Fique por dentro</p><h2 id="updates-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Novidades/Atualizações</h2><p className="mt-2 text-sm text-muted-foreground">Confira as últimas notícias e atualizações da nossa rádio.</p></div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {radioUpdates.map((update) => (
+              <article key={update.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-glow">
+                {update.link_url ? <a href={update.link_url} target="_blank" rel="noopener noreferrer" aria-label={`Saiba mais: ${update.title}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="h-52 w-full object-cover" /></a> : <img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="h-52 w-full object-cover" />}
+                <div className="p-5"><h3 className="font-display text-xl text-primary">{update.title}</h3>{update.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{update.description}</p>}{update.link_url && <a href={update.link_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center font-bold text-primary underline underline-offset-4">Saiba mais ↗</a>}</div>
+              </article>
+            ))}
           </div>
         </section>
       )}
