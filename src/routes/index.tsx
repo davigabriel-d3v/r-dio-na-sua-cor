@@ -45,6 +45,8 @@ function Index() {
   const lastJingleAt = useRef(Date.now());
   const lastJingleSlot = useRef<number>(Math.floor(Date.now() / (15 * 60_000)));
   const nextJingleIndex = useRef(0);
+  const lastBroadcastJingleAt = useRef<string | null>(null);
+  const broadcastJingleInitialized = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [aviso, setAviso] = useState("");
   const [requestPerson, setRequestPerson] = useState("");
@@ -87,6 +89,21 @@ function Index() {
         const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
         jinglesRef.current = jingles;
+        const broadcastJingleAt = settings.active_jingle_started_at;
+        if (!broadcastJingleInitialized.current) {
+          lastBroadcastJingleAt.current = broadcastJingleAt;
+          broadcastJingleInitialized.current = true;
+        } else if (broadcastJingleAt && broadcastJingleAt !== lastBroadcastJingleAt.current) {
+          lastBroadcastJingleAt.current = broadcastJingleAt;
+          const broadcastJingle = jingles.find((item) => item.id === settings.active_jingle_id);
+          if (broadcastJingle && jingleAudio.current) {
+            jingleAudio.current.src = trackUrl(broadcastJingle.storage_path);
+            jingleAudio.current.currentTime = 0;
+            void jingleAudio.current.play().catch(() => {
+              setAviso("Uma vinheta foi enviada ao ar. Toque em Ouvir para permitir a reprodução no seu dispositivo.");
+            });
+          }
+        }
         jinglesEnabledRef.current = settings.jingles_enabled;
         const nextJingleInterval = settings.jingle_interval_minutes || 15;
         if (jingleIntervalRef.current !== nextJingleInterval) {
