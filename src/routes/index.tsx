@@ -47,7 +47,7 @@ function Index() {
   const lastAutoJingleId = useRef<string | null>(null);
   const lastBroadcastJingleAt = useRef<string | null>(null);
   const broadcastJingleInitialized = useRef(false);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(() => typeof document !== "undefined" && !((document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.paused ?? true));
   const [aviso, setAviso] = useState("");
   const [requestPerson, setRequestPerson] = useState("");
   const [requestSong, setRequestSong] = useState("");
