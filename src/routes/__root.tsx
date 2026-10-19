@@ -116,17 +116,40 @@ function RootComponent() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // Mantém um identificador anônimo por aba e usa fallback para navegadores
+    // que não oferecem crypto.randomUUID().
     let visitorId = window.sessionStorage.getItem("radio_visitor_id");
     if (!visitorId) {
-      visitorId = window.crypto.randomUUID();
+      visitorId = typeof window.crypto?.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `visitor-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
       window.sessionStorage.setItem("radio_visitor_id", visitorId);
     }
+
+    let lastPath = pathname;
     const sendHeartbeat = () => {
-      void recordRadioPresence(visitorId!, window.location.pathname).catch(() => {});
+      const currentPath = window.location.pathname;
+      lastPath = currentPath;
+      void recordRadioPresence(visitorId!, currentPath).catch((error: unknown) => {
+        // Não deixa falhas de conexão invisíveis durante o diagnóstico.
+        console.warn("[radio-presence] Não foi possível atualizar a presença:", error);
+      });
     };
+
     sendHeartbeat();
     const interval = window.setInterval(sendHeartbeat, 25_000);
-    return () => window.clearInterval(interval);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") sendHeartbeat();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", sendHeartbeat);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", sendHeartbeat);
+    };
   }, [pathname]);
 
   return (
