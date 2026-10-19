@@ -16,6 +16,8 @@ export type RadioSettings = {
   jingle_interval_minutes: number;
   live_enabled: boolean;
   youtube_video_url: string | null;
+  active_jingle_id: string | null;
+  active_jingle_started_at: string | null;
 };
 
 export type RadioJingle = {
@@ -114,7 +116,7 @@ export async function fetchRadioState(): Promise<{ settings: RadioSettings; trac
   const settingsRows = await request<RadioSettings[]>(
     "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled,youtube_video_url&id=eq.1",
   );
-  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null };
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null, active_jingle_id: null, active_jingle_started_at: null };
   let track: RadioTrack | null = null;
   if (settings.selected_track_id) {
     const tracks = await request<RadioTrack[]>(
@@ -263,11 +265,34 @@ export type MusicRequest = {
 };
 
 export async function submitMusicRequest(personName: string, songName: string, message = ""): Promise<void> {
-  await request("rest/v1/radio_music_requests", {
-    method: "POST",
-    body: JSON.stringify({ person_name: personName.trim(), song_name: songName.trim(), message: message.trim() }),
-    headers: { Prefer: "return=minimal" },
-  });
+  // Public submissions must not inherit an administrator's stale token from localStorage.
+  let response: Response;
+  try {
+    response = await fetch(`${SUPABASE_URL}/rest/v1/radio_music_requests`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        person_name: personName.trim(),
+        song_name: songName.trim(),
+        message: message.trim(),
+      }),
+    });
+  } catch {
+    throw new Error("Sem conexão com o servidor. Verifique a internet e tente novamente.");
+  }
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("Supabase rejeitou o pedido de música:", response.status, detail);
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("O servidor bloqueou o pedido. A configuração de acesso aos pedidos precisa ser corrigida.");
+    }
+    throw new Error(`Não foi possível salvar o pedido (HTTP ${response.status}). Tente novamente.`);
+  }
 }
 
 export async function fetchMusicRequests(token: string): Promise<MusicRequest[]> {
