@@ -57,16 +57,16 @@ function AdminPage() {
   const liveTrackRef = useRef<any>(null);
 
   useEffect(() => {
-    setJingleCountdown(Math.max(1, jingleInterval) * 60);
-  }, [jingleInterval, jinglesEnabled]);
-
-  useEffect(() => {
-    if (!jinglesEnabled || jingles.length === 0) return;
-    const timer = window.setInterval(() => {
-      setJingleCountdown((remaining) => remaining <= 1 ? Math.max(1, jingleInterval) * 60 : remaining - 1);
-    }, 1000);
+    const updateCountdown = () => {
+      const intervalMs = Math.max(1, jingleInterval) * 60_000;
+      const now = Date.now();
+      const nextSlot = (Math.floor(now / intervalMs) + 1) * intervalMs;
+      setJingleCountdown(Math.max(0, Math.ceil((nextSlot - now) / 1000)));
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 250);
     return () => window.clearInterval(timer);
-  }, [jinglesEnabled, jingleInterval, jingles.length]);
+  }, [jingleInterval, jinglesEnabled]);
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (activeSession.user.email?.toLowerCase() !== "admin@gmail.com") {
