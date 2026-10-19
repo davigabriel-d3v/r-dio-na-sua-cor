@@ -381,6 +381,22 @@ function AdminPage() {
     } finally { setLoading(false); }
   };
 
+  const playJingleForEveryone = async (jingle: RadioJingle) => {
+    if (!session || loading) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({
+        active_jingle_id: jingle.id,
+        active_jingle_started_at: new Date().toISOString(),
+      }, session.access_token);
+      setMessage(`Comando enviado: "${jingle.title}" vai tocar nos ouvintes conectados que estiverem com a rádio aberta.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível transmitir a vinheta.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const removeJingle = async (jingle: RadioJingle) => {
     if (!session || !window.confirm(`Excluir a vinheta "${jingle.title}"?`)) return;
     setLoading(true); setError(""); setMessage("");
@@ -671,7 +687,7 @@ function AdminPage() {
                   </section>
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
                     <h2 className="text-xl font-bold">Vinhetas cadastradas ({jingles.length})</h2>
-                    {jingles.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0 flex-1"><p className="font-bold">{jingle.title}</p><p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")}</p></div><audio controls preload="none" src={trackUrl(jingle.storage_path)} className="h-10 w-full sm:max-w-[260px]" /><button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
+                    {jingles.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0 flex-1"><p className="font-bold">{jingle.title}</p><p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")}</p></div><audio controls preload="none" src={trackUrl(jingle.storage_path)} className="h-10 w-full sm:max-w-[220px]" /><button type="button" disabled={loading} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button><button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
                   </section>
                 </div>
               )}
