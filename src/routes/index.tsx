@@ -1,24 +1,153 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail } from "lucide-react";
+import logo from "@/assets/logo-ad.png.asset.json";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+// Coloque aqui o link de transmissão da rádio
+const STREAM_URL = "";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Rádio Assembleia de Deus — Ao vivo" },
+      { name: "description", content: "Ouça a Rádio Assembleia de Deus ao vivo: louvores, pregações e programas que edificam sua vida 24 horas por dia." },
+      { property: "og:title", content: "Rádio Assembleia de Deus — Ao vivo" },
+      { property: "og:description", content: "Louvores, pregações e programas 24 horas por dia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const programas = [
+  { hora: "05:00", nome: "Madrugada de Oração", desc: "Comece o dia em comunhão com Deus." },
+  { hora: "08:00", nome: "Louvor da Manhã", desc: "Os melhores hinos e louvores." },
+  { hora: "12:00", nome: "Palavra ao Meio-Dia", desc: "Estudo bíblico e reflexão." },
+  { hora: "15:00", nome: "Hora da Família", desc: "Músicas e mensagens para o lar." },
+  { hora: "19:00", nome: "Culto ao Vivo", desc: "Transmissão direto da igreja." },
+  { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
+];
+
 function Index() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [aviso, setAviso] = useState("");
+
+  const toggle = async () => {
+    if (!STREAM_URL || !audio.current) {
+      setAviso("Transmissão em breve!");
+      return;
+    }
+    if (playing) { audio.current.pause(); setPlaying(false); }
+    else { try { await audio.current.play(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      {STREAM_URL && <audio ref={audio} src={STREAM_URL} preload="none" />}
+      <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+          <img src={logo.url} alt="Assembleia de Deus" className="h-12 w-auto" />
+          <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
+            <a href="#programacao">Programação</a>
+            <a href="#sobre">Sobre</a>
+            <a href="#contato">Contato</a>
+          </nav>
+          <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
+            <Radio className="h-4 w-4" /> Ao vivo
+          </button>
+        </div>
+      </header>
+
+      <section className="bg-deep-gradient text-primary-foreground">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-flame" /> No ar agora
+            </span>
+            <h1 className="mt-6 font-display text-5xl leading-tight md:text-6xl">
+              Rádio <span className="text-flame-gradient">Assembleia</span> de Deus
+            </h1>
+            <p className="mt-5 max-w-md text-lg opacity-80">
+              Louvores, pregações e a Palavra de Deus 24 horas por dia, onde você estiver.
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-card p-8 text-foreground shadow-glow">
+            <img src={logo.url} alt="" className="mx-auto h-40 w-auto" />
+            <div className="mt-6 flex items-center gap-5">
+              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105">
+                {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}
+              </button>
+              <div className="flex-1">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
+                <p className="font-display text-xl text-primary">Louvor da Manhã</p>
+                <div className="mt-2 flex h-8 items-end gap-1">
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+            {aviso && <p className="mt-4 text-center text-sm font-semibold text-flame">{aviso}</p>}
+          </div>
+        </div>
+        <div className="h-2 bg-flame-gradient" />
+      </section>
+
+      <section id="programacao" className="mx-auto max-w-6xl px-5 py-20">
+        <h2 className="font-display text-4xl text-primary">Programação</h2>
+        <p className="mt-2 text-muted-foreground">De segunda a domingo, sempre com você.</p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {programas.map((p) => (
+            <div key={p.nome} className="group rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-glow">
+              <div className="flex items-center gap-2 text-sm font-bold text-sky">
+                <Clock className="h-4 w-4" /> {p.hora}
+              </div>
+              <h3 className="mt-3 font-display text-xl text-primary">{p.nome}</h3>
+              <p className="mt-1 text-muted-foreground">{p.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="sobre" className="bg-blue-gradient text-primary-foreground">
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-5 py-20 text-center">
+          <Heart className="h-10 w-10 text-flame-yellow" />
+          <h2 className="mt-4 font-display text-4xl">Levando a Palavra a todos os lares</h2>
+          <p className="mt-5 text-lg opacity-90">
+            A Rádio Assembleia de Deus nasceu para espalhar o Evangelho através do louvor e da pregação,
+            alcançando vidas e fortalecendo a fé de cada ouvinte.
+          </p>
+        </div>
+      </section>
+
+      <section id="contato" className="mx-auto max-w-6xl px-5 py-20">
+        <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {[
+            { icon: MessageCircle, t: "WhatsApp", v: "(00) 00000-0000" },
+            { icon: Phone, t: "Telefone", v: "(00) 0000-0000" },
+            { icon: Mail, t: "E-mail", v: "contato@radioad.com.br" },
+          ].map(({ icon: Icon, t, v }) => (
+            <div key={t} className="flex items-center gap-4 rounded-2xl border bg-card p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-flame-gradient text-primary-foreground">
+                <Icon className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-muted-foreground">{t}</p>
+                <p className="font-bold text-primary">{v}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="bg-deep text-primary-foreground">
+        <div className="h-1 bg-flame-gradient" />
+        <p className="py-8 text-center text-sm opacity-70">© {new Date().getFullYear()} Rádio Assembleia de Deus</p>
+      </footer>
     </div>
   );
 }
