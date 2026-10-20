@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Info, MessageCircle, Music, Play } from "lucide-react";
+import { CalendarDays, Download, Info, MessageCircle, Music, Play } from "lucide-react";
 
 export const Route = createFileRoute("/bio")({
   head: () => ({
@@ -57,6 +57,9 @@ function BioPage() {
           <Link to="/sobre" className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 font-bold text-slate-900 transition-transform hover:scale-[1.02]">
             <Info className="h-5 w-5 text-amber-500" /> Sobre a rádio
           </Link>
+          <a href="/radio-assembleia.apk" download="Radio-Assembleia-de-Deus-Tucuma.apk" className="flex items-center justify-center gap-3 rounded-2xl bg-amber-400 px-5 py-4 font-extrabold text-slate-950 shadow-lg transition-transform hover:scale-[1.02]">
+            <Download className="h-5 w-5" /> Baixe o Aplicativo Da Nossa Rádio
+          </a>
           <a href="https://wa.me/559491045646" target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-5 py-4 font-bold text-white transition-transform hover:scale-[1.02]">
             <MessageCircle className="h-5 w-5" /> WhatsApp
           </a>
