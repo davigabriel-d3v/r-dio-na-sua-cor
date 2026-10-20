@@ -368,7 +368,7 @@ function Index() {
             <a href="#programacao">Programação</a>
             <Link to="/sobre">Sobre</Link>
             <a href="#contato">Contato</a>
-            {showAdminLink && <Link to="/admin" className="rounded-full border border-primary/30 px-4 py-2 text-primary transition hover:bg-primary hover:text-primary-foreground">Admin</Link>}
+            {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
           </nav>
           <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
             <Radio className="h-4 w-4" /> Ao vivo
