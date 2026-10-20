@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper } from "lucide-react";
+import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo } from "@/lib/radio-supabase";
+import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -61,6 +61,7 @@ function Index() {
   const [activeSponsor, setActiveSponsor] = useState(0);
   const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
   const [showAdminLink, setShowAdminLink] = useState(false);
+  const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +136,17 @@ function Index() {
     };
     void loadRadioUpdates();
     const interval = window.setInterval(() => void loadRadioUpdates(), 60000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadVideos = async () => {
+      try { const items = await fetchYouTubeVideos(); if (active) setYoutubeVideos(items); }
+      catch (error) { console.error("Não foi possível carregar os vídeos do YouTube:", error); }
+    };
+    void loadVideos();
+    const interval = window.setInterval(() => void loadVideos(), 60000);
     return () => { active = false; window.clearInterval(interval); };
   }, []);
 
@@ -444,6 +456,13 @@ function Index() {
 
 
       <RadioPublicationsFeed />
+
+      <section id="videos" aria-labelledby="youtube-videos-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Assista e compartilhe</p><h2 id="youtube-videos-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Vídeos da rádio</h2><p className="mt-2 text-sm text-muted-foreground">Mensagens, transmissões e conteúdos selecionados pela nossa equipe.</p></div><Link to="/videos" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90">Ver todos os vídeos <Youtube className="h-4 w-4" /></Link></div>
+        {youtubeVideos.length > 0 ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{youtubeVideos.slice(0, 3).map(video => <Link key={video.id} to="/videos" className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-glow"><div className="relative aspect-video bg-muted"><img src={`https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-[1.02]" /><span className="absolute inset-0 flex items-center justify-center bg-black/10 text-white"><span className="rounded-full bg-black/70 p-4"><Play className="h-6 w-6 fill-current" /></span></span></div><div className="p-5"><h3 className="font-display text-xl text-primary">{video.title}</h3>{video.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{video.description}</p>}</div></Link>)}</div> : <div className="mt-8 rounded-2xl border border-dashed bg-card p-8 text-center"><Youtube className="mx-auto h-8 w-8 text-muted-foreground" /><p className="mt-3 font-bold">Novos vídeos em breve</p><p className="mt-1 text-sm text-muted-foreground">Os vídeos publicados pela equipe aparecerão aqui.</p></div>}
+      </section>
+
+
       <section id="novidades" aria-labelledby="updates-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
         <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Fique por dentro</p><h2 id="updates-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Novidades/Atualizações</h2><p className="mt-2 text-sm text-muted-foreground">Confira as últimas notícias e atualizações da nossa rádio.</p></div>
         {radioUpdates.length > 0 ? (
@@ -539,7 +558,7 @@ function Index() {
       <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" aria-label="Fale conosco pelo WhatsApp" className="fixed bottom-24 right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-white shadow-xl transition hover:scale-105 hover:bg-[#1fb95a] md:bottom-6 md:right-6"><MessageCircle className="h-6 w-6" /><span className="hidden sm:inline">WhatsApp</span></a>
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-4xl grid-cols-4">
+        <div className="mx-auto grid max-w-4xl grid-cols-5">
           <a href="#inicio" aria-current={activeSection === "inicio" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setActiveSection("inicio"); setRequestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "inicio" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
@@ -552,6 +571,10 @@ function Index() {
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
           </a>
+          <Link to="/videos" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Youtube className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-[10px] font-extrabold sm:text-sm">VÍDEOS</span>
+          </Link>
           <Link to="/sobre" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
