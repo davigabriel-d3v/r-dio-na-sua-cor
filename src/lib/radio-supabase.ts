@@ -497,7 +497,29 @@ export type RadioManagedUser = {
   email: string;
   role: "admin" | "user";
   created_at?: string;
+  last_sign_in_at?: string | null;
 };
+
+export async function fetchRadioUsers(token: string): Promise<RadioManagedUser[]> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "list" }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Não foi possível carregar os usuários.");
+  return Array.isArray(data.users) ? data.users as RadioManagedUser[] : [];
+}
+
+export async function updateRadioUserRole(userId: string, role: "admin" | "user", token: string): Promise<void> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "update-role", userId, role }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Não foi possível alterar a permissão.");
+}
 
 export async function isRadioAdmin(userId: string, token: string): Promise<boolean> {
   const session = getRadioSession();
