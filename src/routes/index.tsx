@@ -362,22 +362,22 @@ function Index() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-card p-8 text-foreground shadow-glow">
-            <img src={RADIO_LOGO} alt="Logo da rádio" className="mx-auto h-32 w-32 max-w-full object-contain sm:h-40 sm:w-40" />
-            <div className="mt-6 flex items-center gap-5">
-              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105">
-                {playing ? <Pause className="h-9 w-9" /> : <Play className="ml-1 h-9 w-9" />}
-              </button>
-              <div className="flex-1">
+          <div className="rounded-3xl bg-card p-5 text-foreground shadow-glow sm:p-8">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+              <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
-                <p className="font-display text-xl text-primary">{trackTitle}</p>
-                {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
+                <p className="mt-1 break-words font-display text-lg text-primary sm:text-xl">{trackTitle}</p>
+                {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
                 <div className="mt-2 flex h-8 items-end gap-1">
                   {Array.from({ length: 18 }).map((_, i) => (
                     <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
                   ))}
                 </div>
               </div>
+              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
+                {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
+              </button>
             </div>
             {aviso && <p className="mt-4 text-center text-sm font-semibold text-flame">{aviso}</p>}
           </div>
