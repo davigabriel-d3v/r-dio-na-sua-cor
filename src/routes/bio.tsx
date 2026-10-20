@@ -15,7 +15,7 @@ export const Route = createFileRoute("/bio")({
 
 function BioPage() {
   return (
-    <main className="min-h-screen bg-[#111827] px-5 py-12 text-white">
+    <main className="min-h-screen bg-deep-gradient px-5 py-12 text-primary-foreground">
       <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
         <div className="rounded-full bg-white/10 p-2 shadow-xl ring-1 ring-white/15">
           <img
