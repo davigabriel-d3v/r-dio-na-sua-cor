@@ -355,7 +355,7 @@ function Index() {
               <span className="h-2 w-2 animate-pulse rounded-full bg-flame" /> No ar agora
             </span>
             <h1 className="mt-6 font-display text-5xl leading-tight md:text-6xl">
-              Rádio <span className="text-flame-gradient">Assembleia</span> de Deus
+              Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
             </h1>
             <p className="mt-5 max-w-md text-lg opacity-80">
               Louvores, pregações e a Palavra de Deus 24 horas por dia, onde você estiver.
