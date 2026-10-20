@@ -15,6 +15,12 @@ create index if not exists radio_youtube_videos_public_order_idx
 
 alter table public.radio_youtube_videos enable row level security;
 
+drop policy if exists "Anyone can view published YouTube videos" on public.radio_youtube_videos;
+drop policy if exists "Radio admins can view all YouTube videos" on public.radio_youtube_videos;
+drop policy if exists "Radio admins can add YouTube videos" on public.radio_youtube_videos;
+drop policy if exists "Radio admins can edit YouTube videos" on public.radio_youtube_videos;
+drop policy if exists "Radio admins can delete YouTube videos" on public.radio_youtube_videos;
+
 create policy "Anyone can view published YouTube videos"
   on public.radio_youtube_videos for select to anon, authenticated
   using (is_published = true);
