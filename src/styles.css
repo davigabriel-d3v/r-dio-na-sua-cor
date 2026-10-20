@@ -239,6 +239,9 @@ main, section, header, footer, nav, article, form {
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 4.5rem; }
+  header > div { flex-wrap: wrap; }
+  header .truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  header > div > button { flex-shrink: 0; }
   h1 { overflow-wrap: break-word; }
   /* Compact, evenly sized fixed navigation items, including safe-area devices. */
   nav[aria-label="Navegação principal"] {
