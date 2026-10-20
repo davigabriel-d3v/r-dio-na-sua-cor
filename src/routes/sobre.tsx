@@ -114,7 +114,8 @@ function SobrePage() {
           </a>
         </div>
       </nav>
-\n      <footer className="bg-[#071438] px-5 py-8 pb-28 text-center text-sm text-white/70 md:pb-8">
+
+      <footer className="bg-[#071438] px-5 py-8 pb-28 text-center text-sm text-white/70 md:pb-8">
         <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
         <Link to="/" className="mt-2 inline-block font-semibold transition hover:text-[#ffd400]">Voltar para a rádio</Link>
       </footer>
