@@ -1080,7 +1080,7 @@ function AdminPage() {
                       <div className="mt-5 divide-y">
                         {tracks.map((track) => (
                           <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
-                            <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                            <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p title={track.title} className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-bold leading-6">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                             <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
                             <div className="flex flex-wrap gap-2">
                               <button type="button" onClick={() => void editTrackTitle(track)} disabled={loading} aria-label={`Editar título de ${track.title}`} title="Editar título" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
@@ -1177,7 +1177,7 @@ function AdminPage() {
                 <div className="mt-5 divide-y">
                   {tracks.map((track) => (
                     <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
-                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p title={track.title} className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-bold leading-6">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                       <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
                       <div className="flex flex-wrap items-center gap-2">
                         <div className="flex gap-1">
