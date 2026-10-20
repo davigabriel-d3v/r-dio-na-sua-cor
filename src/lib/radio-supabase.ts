@@ -211,7 +211,7 @@ export async function deleteJingle(jingle: RadioJingle, token: string): Promise<
 }
 
 export function radioAppDownloadUrl(): string {
-  return trackUrl("radio-assembleia.apk");
+  return `${trackUrl("radio-assembleia.apk")}?download=Radio-Assembleia-de-Deus-Tucuma.apk`;
 }
 
 export async function uploadRadioApp(file: File, token: string): Promise<string> {
@@ -222,7 +222,7 @@ export async function uploadRadioApp(file: File, token: string): Promise<string>
     headers: {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${token}`,
-      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Type": "audio/mpeg",
       "x-upsert": "true",
     },
     body: file,
