@@ -523,12 +523,12 @@ export type RadioYouTubeVideo = {
 export function extractYouTubeId(input: string): string | null {
   try {
     const url = new URL(input.trim());
-    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
     let id = "";
     if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
     else if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
       if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
-      else if (/^\\/(embed|shorts|live)\\//.test(url.pathname)) id = url.pathname.split("/")[2] || "";
+      else if (/^\/(embed|shorts|live)\//.test(url.pathname)) id = url.pathname.split("/")[2] || "";
     }
     return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
   } catch {
