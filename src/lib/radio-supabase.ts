@@ -556,6 +556,50 @@ export async function fetchRadioVisitors(token: string): Promise<RadioVisitorPre
 }
 
 
+export type RadioProgram = {
+  id: string;
+  time_label: string;
+  title: string;
+  description: string;
+  days: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function fetchRadioPrograms(): Promise<RadioProgram[]> {
+  return request<RadioProgram[]>(
+    "rest/v1/radio_programs?select=id,time_label,title,description,days,is_published,sort_order,created_at,updated_at&is_published=eq.true&order=sort_order.asc,time_label.asc",
+    {}, SUPABASE_KEY,
+  );
+}
+
+export async function fetchAdminRadioPrograms(token: string): Promise<RadioProgram[]> {
+  return request<RadioProgram[]>(
+    "rest/v1/radio_programs?select=id,time_label,title,description,days,is_published,sort_order,created_at,updated_at&order=sort_order.asc,time_label.asc",
+    {}, token,
+  );
+}
+
+export async function saveRadioProgram(
+  values: { id?: string; time_label: string; title: string; description: string; days: string; is_published: boolean; sort_order: number },
+  token: string,
+): Promise<RadioProgram> {
+  const payload = { ...values, title: values.title.trim(), description: values.description.trim(), days: values.days.trim() || "Todos os dias", updated_at: new Date().toISOString() };
+  const rows = await request<RadioProgram[]>(
+    values.id ? `rest/v1/radio_programs?id=eq.${encodeURIComponent(values.id)}` : "rest/v1/radio_programs",
+    { method: values.id ? "PATCH" : "POST", body: JSON.stringify(payload) },
+    token,
+  );
+  if (!rows[0]) throw new Error("Não foi possível salvar a programação.");
+  return rows[0];
+}
+
+export async function deleteRadioProgram(id: string, token: string): Promise<void> {
+  await request(`rest/v1/radio_programs?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
+}
+
 export type RadioYouTubeVideo = {
   id: string;
   youtube_id: string;
