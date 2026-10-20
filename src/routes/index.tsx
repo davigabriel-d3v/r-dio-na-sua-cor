@@ -417,7 +417,7 @@ function Index() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {radioUpdates.map((update) => (
               <article key={update.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-glow">
-                {update.link_url ? <a href={update.link_url} target="_blank" rel="noopener noreferrer" aria-label={`Saiba mais: ${update.title}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="h-52 w-full object-cover" /></a> : <img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="h-52 w-full object-cover" />}
+                {update.link_url ? <a href={update.link_url} target="_blank" rel="noopener noreferrer" aria-label={`Saiba mais: ${update.title}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="max-h-72 w-full bg-muted/20 object-contain" /></a> : <img src={trackUrl(update.image_path)} alt={update.title} loading="lazy" className="h-52 w-full object-cover" />}
                 <div className="p-5"><h3 className="font-display text-xl text-primary">{update.title}</h3>{update.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{update.description}</p>}{update.link_url && <a href={update.link_url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center font-bold text-primary underline underline-offset-4">Saiba mais ↗</a>}</div>
               </article>
             ))}
