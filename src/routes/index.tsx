@@ -383,7 +383,7 @@ function Index() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-flame" /> No ar agora
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> No ar agora
             </span>
             <h1 className="mt-6 font-display text-5xl leading-tight md:text-6xl">
               Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
