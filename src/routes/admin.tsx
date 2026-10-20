@@ -104,7 +104,7 @@ function AdminPage() {
     return () => window.clearInterval(interval);
   }, [session?.access_token, activeSection]);
   useEffect(() => {
-    if (!session || activeSection !== "visitors") return;
+    if (!session || (activeSection !== "visitors" && activeSection !== "overview")) return;
     let mounted = true;
     const refreshVisitors = async () => {
       try {
@@ -625,7 +625,7 @@ function AdminPage() {
               <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu de edição</p>
               <nav aria-label="Categorias administrativas" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
                 {([
-                  { id: "overview", label: "Visão geral", detail: "Resumo do painel", icon: LayoutDashboard },
+                  { id: "overview", label: "Dashboard", detail: "Indicadores e atalhos", icon: LayoutDashboard },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
@@ -838,18 +838,47 @@ function AdminPage() {
               )}
 
               {activeSection === "overview" && (
-                <>
-                  <section className="rounded-2xl border border bg-card p-6 md:p-8">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Resumo</p><h2 className="mt-2 text-2xl font-bold">Olá, administrador!</h2><p className="mt-2 text-sm text-muted-foreground">Escolha uma categoria no menu para gerenciar sua rádio.</p></div>
-                      <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
+                <div className="space-y-6">
+                  <section className="overflow-hidden rounded-2xl border border bg-card shadow-sm">
+                    <div className="bg-gradient-to-r from-[#071438] via-[#12316b] to-[#1457a6] p-6 text-white md:p-8">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Painel administrativo</p><h2 className="mt-2 text-3xl font-extrabold">Dashboard</h2><p className="mt-2 text-sm text-white/80">Acompanhe sua rádio e acesse rapidamente as ferramentas principais.</p></div>
+                        <span className={`rounded-full px-3 py-1.5 text-xs font-extrabold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-white/15 text-white"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
+                      </div>
                     </div>
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border border p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Escolha entre transmissão ao vivo e música personalizada.</p></button>
-                      <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border border p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
+                    <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="h-4 w-4 text-emerald-600" /> Ouvintes/visitantes online</div><p className="mt-2 text-3xl font-extrabold text-primary">{radioVisitors.length}</p><p className="mt-1 text-xs text-muted-foreground">Presença no site · atualiza a cada 15 s</p></div>
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Music2 className="h-4 w-4 text-primary" /> Músicas na biblioteca</div><p className="mt-2 text-3xl font-extrabold">{tracks.length}</p><p className="mt-1 text-xs text-muted-foreground">Áudios cadastrados</p></div>
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><AudioLines className="h-4 w-4 text-primary" /> Vinhetas</div><p className="mt-2 text-3xl font-extrabold">{jingles.length}</p><p className="mt-1 text-xs text-muted-foreground">{jinglesEnabled ? "Reprodução automática ativada" : "Reprodução automática desativada"}</p></div>
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><MessageCircle className="h-4 w-4 text-primary" /> Pedidos não lidos</div><p className="mt-2 text-3xl font-extrabold">{musicRequests.filter((request) => !request.is_read).length}</p><p className="mt-1 text-xs text-muted-foreground">Pedidos de música recebidos</p></div>
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Handshake className="h-4 w-4 text-primary" /> Patrocinadores</div><p className="mt-2 text-3xl font-extrabold">{sponsors.length}</p><p className="mt-1 text-xs text-muted-foreground">Cadastros no painel</p></div>
+                      <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Newspaper className="h-4 w-4 text-primary" /> Novidades</div><p className="mt-2 text-3xl font-extrabold">{radioUpdates.length}</p><p className="mt-1 text-xs text-muted-foreground">Publicações cadastradas</p></div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4">
+                      <p className="text-xs text-muted-foreground">O número online representa navegadores ativos no site, não uma medição exata do player de áudio.</p>
+                      <button type="button" onClick={() => { if (!session) return; setVisitorsLoading(true); void Promise.all([fetchRadioVisitors(session.access_token), fetchMusicRequests(session.access_token), fetchAdminSponsors(session.access_token), fetchAdminRadioUpdates(session.access_token), fetchTracks(session.access_token), fetchJingles(session.access_token)]).then(([visitors, requests, sponsorList, updateList, trackList, jingleList]) => { setRadioVisitors(visitors); setMusicRequests(requests); setSponsors(sponsorList); setRadioUpdates(updateList); setTracks(trackList); setJingles(jingleList); }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar o Dashboard.")).finally(() => setVisitorsLoading(false)); }} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar indicadores</button>
                     </div>
                   </section>
-                </>
+                  <section className="rounded-2xl border border bg-card p-5 md:p-6">
+                    <div><h3 className="text-lg font-extrabold">Atalhos rápidos</h3><p className="mt-1 text-sm text-muted-foreground">Entre direto na área que você precisa.</p></div>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {[
+                        { id: "playback", title: "Controlar reprodução", detail: "Alternar transmissão e música", icon: Radio },
+                        { id: "library", title: "Biblioteca de áudios", detail: "Enviar, tocar e organizar músicas", icon: Music2 },
+                        { id: "jingles", title: "Gerenciar vinhetas", detail: "Enviar chamadas e configurar intervalos", icon: AudioLines },
+                        { id: "requests", title: "Pedidos de música", detail: "Ver pedidos e marcar como lidos", icon: MessageCircle },
+                        { id: "visitors", title: "Pessoas conectadas", detail: "Ver páginas visitadas agora", icon: Users },
+                        { id: "live", title: "Entrar ao vivo", detail: "Abrir o controle de transmissão", icon: Mic },
+                        { id: "sponsors", title: "Patrocinadores", detail: "Gerenciar banners e links", icon: Handshake },
+                        { id: "updates", title: "Novidades", detail: "Publicar notícias e atualizações", icon: Newspaper },
+                        { id: "access", title: "Acessos da equipe", detail: "Criar contas e permissões", icon: UserPlus },
+                      ].map((shortcut) => {
+                        const Icon = shortcut.icon;
+                        return <button key={shortcut.id} type="button" onClick={() => setActiveSection(shortcut.id as typeof activeSection)} className="group flex items-start gap-3 rounded-xl border p-4 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block font-bold">{shortcut.title}</span><span className="mt-1 block text-sm leading-5 text-muted-foreground">{shortcut.detail}</span></span><ArrowLeft className="mt-1 h-4 w-4 rotate-180 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" /></button>;
+                      })}
+                    </div>
+                  </section>
+                </div>
               )}
               {activeSection === "playback" && (
                 <>
