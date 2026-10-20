@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -42,6 +42,10 @@ import {
   type RadioYouTubeVideo,
   uploadRadioApp,
   radioAppDownloadUrl,
+  fetchAdminRadioPrograms,
+  saveRadioProgram,
+  deleteRadioProgram,
+  type RadioProgram,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -69,7 +73,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -95,6 +99,13 @@ function AdminPage() {
   const [youtubeDescription, setYoutubeDescription] = useState("");
   const [editingYoutubeId, setEditingYoutubeId] = useState<string | null>(null);
   const [appFile, setAppFile] = useState<File | null>(null);
+  const [radioPrograms, setRadioPrograms] = useState<RadioProgram[]>([]);
+  const [programId, setProgramId] = useState<string | null>(null);
+  const [programTime, setProgramTime] = useState("08:00");
+  const [programTitle, setProgramTitle] = useState("");
+  const [programDescription, setProgramDescription] = useState("");
+  const [programDays, setProgramDays] = useState("Todos os dias");
+  const [programPublished, setProgramPublished] = useState(true);
 
   useEffect(() => {
     if (!message && !error) return;
@@ -490,6 +501,77 @@ function AdminPage() {
     finally { setLoading(false); }
   };
 
+
+  const refreshRadioPrograms = async () => {
+    if (!session) return;
+    try { setRadioPrograms(await fetchAdminRadioPrograms(session.access_token)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar a programação."); }
+  };
+
+  const resetProgramForm = () => {
+    setProgramId(null);
+    setProgramTime("08:00");
+    setProgramTitle("");
+    setProgramDescription("");
+    setProgramDays("Todos os dias");
+    setProgramPublished(true);
+  };
+
+  const editRadioProgram = (program: RadioProgram) => {
+    setProgramId(program.id);
+    setProgramTime(program.time_label);
+    setProgramTitle(program.title);
+    setProgramDescription(program.description);
+    setProgramDays(program.days);
+    setProgramPublished(program.is_published);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const submitRadioProgram = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session || loading) return;
+    if (!programTitle.trim()) { setError("Informe o nome do programa."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      const saved = await saveRadioProgram({
+        ...(programId ? { id: programId } : {}),
+        time_label: programTime.trim(),
+        title: programTitle.trim(),
+        description: programDescription.trim(),
+        days: programDays.trim() || "Todos os dias",
+        is_published: programPublished,
+        sort_order: programId ? (radioPrograms.find((p) => p.id === programId)?.sort_order ?? radioPrograms.length + 1) : radioPrograms.length + 1,
+      }, session.access_token);
+      setRadioPrograms((current) => programId ? current.map((p) => p.id === saved.id ? saved : p) : [...current, saved].sort((a,b) => a.sort_order - b.sort_order));
+      resetProgramForm();
+      setMessage(programId ? "Programação atualizada." : "Programa cadastrado.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar a programação."); }
+    finally { setLoading(false); }
+  };
+
+  const toggleRadioProgram = async (program: RadioProgram) => {
+    if (!session || loading) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      const saved = await saveRadioProgram({ id: program.id, time_label: program.time_label, title: program.title, description: program.description, days: program.days, is_published: !program.is_published, sort_order: program.sort_order }, session.access_token);
+      setRadioPrograms((current) => current.map((p) => p.id === saved.id ? saved : p));
+      setMessage(saved.is_published ? "Programa publicado no site." : "Programa retirado da publicação pública.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível alterar a publicação."); }
+    finally { setLoading(false); }
+  };
+
+  const removeRadioProgram = async (program: RadioProgram) => {
+    if (!session || loading || !window.confirm(`Excluir o programa “${program.title}” da programação?`)) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await deleteRadioProgram(program.id, session.access_token);
+      setRadioPrograms((current) => current.filter((p) => p.id !== program.id));
+      if (programId === program.id) resetProgramForm();
+      setMessage("Programa excluído.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o programa."); }
+    finally { setLoading(false); }
+  };
+
   const refreshYouTubeVideos = async () => {
     if (!session) return;
     setLoading(true);
@@ -717,7 +799,7 @@ function AdminPage() {
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
                   { id: "updates", label: "Novidades/Atualizações", detail: `${radioUpdates.length} publicada(s)`, icon: Newspaper },
-                  { id: "videos", label: "Vídeos do YouTube", detail: `${youtubeVideos.length} cadastrado(s)`, icon: Youtube },
+                  { id: "programming", label: "Programação", detail: `${radioPrograms.filter((p) => p.is_published).length} publicada(s)`, icon: CalendarClock },\n                  { id: "videos", label: "Vídeos do YouTube", detail: `${youtubeVideos.length} cadastrado(s)`, icon: Youtube },
                   { id: "publications", label: "Publicações da rádio", detail: "Notícias, eventos e plantão", icon: Newspaper },
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
@@ -738,6 +820,33 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+
+              {activeSection === "programming" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><CalendarClock className="h-6 w-6" /></div>
+                      <div><h2 className="text-xl font-bold">Gerenciar programação da rádio</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Edite os programas já cadastrados, adicione novos, publique ou retire programas do site. As alterações aparecem na seção Programação da página inicial.</p></div>
+                    </div>
+                    <form onSubmit={submitRadioProgram} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">{programId ? "Editar programa" : "Cadastrar programa"}</h3>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label className="block text-sm font-semibold">Horário<input type="text" maxLength={40} value={programTime} onChange={e => setProgramTime(e.target.value)} placeholder="08:00 ou 08:00–10:00" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
+                        <label className="block text-sm font-semibold">Dias<input type="text" maxLength={100} value={programDays} onChange={e => setProgramDays(e.target.value)} placeholder="Todos os dias, segunda a sexta..." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
+                      </div>
+                      <label className="block text-sm font-semibold">Nome do programa<input required maxLength={160} value={programTitle} onChange={e => setProgramTitle(e.target.value)} placeholder="Nome da programação" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
+                      <label className="block text-sm font-semibold">Descrição<textarea maxLength={1000} rows={3} value={programDescription} onChange={e => setProgramDescription(e.target.value)} placeholder="Descreva este programa..." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
+                      <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={programPublished} onChange={e => setProgramPublished(e.target.checked)} className="h-4 w-4" /> Publicar este programa no site</label>
+                      <div className="flex flex-wrap gap-2"><button disabled={loading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : programId ? "Salvar alterações" : "Cadastrar programa"}</button>{programId && <button type="button" onClick={resetProgramForm} className="rounded-xl border px-5 py-3 font-bold">Cancelar edição</button>}</div>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Programas cadastrados ({radioPrograms.length})</h2><p className="mt-1 text-sm text-muted-foreground">Os seis horários que já estavam no site foram cadastrados para você editar.</p></div><button type="button" onClick={() => void refreshRadioPrograms()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="h-4 w-4" />Atualizar</button></div>
+                    {radioPrograms.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum programa encontrado.</p> : <div className="space-y-3">{radioPrograms.map(program => <article key={program.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-start"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><CalendarClock className="h-5 w-5" /></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-extrabold">{program.time_label || "Sem horário"}</span><span className={`rounded-full px-3 py-1 text-xs font-bold ${program.is_published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{program.is_published ? "Publicado" : "Rascunho"}</span></div><h3 className="mt-2 font-bold">{program.title}</h3><p className="mt-1 text-xs font-semibold text-muted-foreground">{program.days}</p>{program.description && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{program.description}</p>}</div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void toggleRadioProgram(program)} disabled={loading} className="rounded-lg border px-3 py-2 text-sm font-bold">{program.is_published ? "Retirar do site" : "Publicar"}</button><button type="button" onClick={() => editRadioProgram(program)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><Pencil className="h-4 w-4" />Editar</button><button type="button" onClick={() => void removeRadioProgram(program)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700"><Trash2 className="h-4 w-4" />Excluir</button></div></article>)}</div>}
+                  </section>
+                </div>
+              )}
+
               {activeSection === "videos" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
