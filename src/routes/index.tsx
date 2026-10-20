@@ -369,7 +369,7 @@ function Index() {
                 {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora — Tucumã</p>
                 <p className="mt-1 break-words font-display text-lg text-primary sm:text-xl">{trackTitle}</p>
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
                 <div className="mt-2 flex h-8 items-end gap-1">
