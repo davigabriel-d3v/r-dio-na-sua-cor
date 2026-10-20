@@ -370,9 +370,12 @@ function Index() {
             <a href="#contato">Contato</a>
             {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
           </nav>
-          <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
-            <Radio className="h-4 w-4" /> Ao vivo
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {showAdminLink && <Link to="/admin" className="inline-flex items-center justify-center rounded-full border border-primary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 md:hidden">Admin</Link>}
+            <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-3 py-2 text-sm font-bold text-primary-foreground shadow-glow sm:px-5">
+              <Radio className="h-4 w-4" /> <span className="hidden xs:inline">Ao vivo</span><span className="xs:hidden">Ouvir</span>
+            </button>
+          </div>
         </div>
       </header>
 
