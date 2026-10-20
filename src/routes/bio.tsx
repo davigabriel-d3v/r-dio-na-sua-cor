@@ -48,9 +48,9 @@ function BioPage() {
         </Link>
 
         <div className="mt-4 flex w-full flex-col gap-3">
-          <Link to="/" search={{ pedido: "1" } as never} className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 font-bold text-slate-900 transition-transform hover:scale-[1.02]">
+          <a href="/?pedido=1" className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 font-bold text-slate-900 transition-transform hover:scale-[1.02]">
             <Music className="h-5 w-5 text-amber-500" /> Pedir música
-          </Link>
+          </a>
           <Link to="/#programacao" className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 font-bold text-slate-900 transition-transform hover:scale-[1.02]">
             <CalendarDays className="h-5 w-5 text-amber-500" /> Programação
           </Link>
