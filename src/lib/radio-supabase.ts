@@ -210,6 +210,27 @@ export async function deleteJingle(jingle: RadioJingle, token: string): Promise<
   await request(`rest/v1/radio_jingles?id=eq.${jingle.id}`, { method: "DELETE" }, token);
 }
 
+export function radioAppDownloadUrl(): string {
+  return trackUrl("radio-assembleia.apk");
+}
+
+export async function uploadRadioApp(file: File, token: string): Promise<string> {
+  if (!/\.apk$/i.test(file.name)) throw new Error("Selecione um arquivo APK válido.");
+  if (file.size > 100 * 1024 * 1024) throw new Error("O APK deve ter no máximo 100 MB.");
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/radio-assembleia.apk`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/vnd.android.package-archive",
+      "x-upsert": "true",
+    },
+    body: file,
+  });
+  if (!response.ok) throw new Error(await response.text() || "Não foi possível publicar o APK.");
+  return radioAppDownloadUrl();
+}
+
 export function trackUrl(path: string): string {
   return `${SUPABASE_URL}/storage/v1/object/public/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
