@@ -67,7 +67,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -703,6 +703,7 @@ function AdminPage() {
                   { id: "publications", label: "Publicações da rádio", detail: "Notícias, eventos e plantão", icon: Newspaper },
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
+                  { id: "sharing", label: "Compartilhamento", detail: "Link da rádio e aplicativo", icon: Globe },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -733,6 +734,30 @@ function AdminPage() {
                   </section>
                   <section className="rounded-2xl border bg-card p-6 md:p-8"><div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Vídeos cadastrados ({youtubeVideos.length})</h2><button type="button" onClick={() => void refreshYouTubeVideos()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="h-4 w-4" />Atualizar</button></div>
                     {youtubeVideos.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum vídeo cadastrado. Publique o primeiro acima.</p> : <div className="space-y-3">{youtubeVideos.map((video, index) => <article key={video.id} className="flex flex-col gap-4 rounded-xl border p-3 sm:flex-row sm:items-center"><img src={`https://i.ytimg.com/vi/${video.youtube_id}/mqdefault.jpg`} alt="" className="aspect-video w-full rounded-lg bg-muted object-cover sm:w-36" /><div className="min-w-0 flex-1"><h3 className="font-bold">{video.title}</h3>{video.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{video.description}</p>}<a href={video.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-primary underline">Ver no YouTube</a></div><div className="flex flex-wrap gap-2"><button type="button" title="Mover para cima" aria-label="Mover para cima" disabled={loading || index === 0} onClick={() => void moveYouTubeVideo(video.id, -1)} className="rounded-lg border p-2 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button><button type="button" title="Mover para baixo" aria-label="Mover para baixo" disabled={loading || index === youtubeVideos.length - 1} onClick={() => void moveYouTubeVideo(video.id, 1)} className="rounded-lg border p-2 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button><button type="button" onClick={() => editYouTubeVideo(video)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><Pencil className="h-4 w-4" />Editar</button><button type="button" onClick={() => void removeYouTubeVideo(video)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700"><Trash2 className="h-4 w-4" />Excluir</button></div></article>)}</div>}
+                  </section>
+                </div>
+              )}
+              {activeSection === "sharing" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Globe className="h-6 w-6" /></div>
+                      <div><h2 className="text-xl font-bold">Compartilhamento</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Compartilhe o site oficial da rádio e facilite o acesso dos ouvintes ao aplicativo Android.</p></div>
+                    </div>
+                    <div className="mt-6 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">Link oficial da rádio</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">Envie este endereço para as pessoas ouvirem a rádio pelo navegador.</p>
+                      <a href="https://radio-assembleia-de-deus-tucuma.vercel.app/" target="_blank" rel="noopener noreferrer" className="mt-3 block break-all rounded-lg bg-muted/50 p-3 text-sm font-semibold text-primary underline">https://radio-assembleia-de-deus-tucuma.vercel.app/</a>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://radio-assembleia-de-deus-tucuma.vercel.app/").then(() => setMessage("Link da rádio copiado."), () => setError("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Copiar link</button>
+                        <a href="https://radio-assembleia-de-deus-tucuma.vercel.app/" target="_blank" rel="noopener noreferrer" className="rounded-xl border px-4 py-2.5 text-sm font-bold">Abrir site</a>
+                      </div>
+                    </div>
+                    <div className="mt-4 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">Aplicativo Android da rádio</h3>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">O botão de download usa o caminho público <code className="rounded bg-muted px-1.5 py-0.5">/radio-assembleia.apk</code>. O arquivo APK precisa estar publicado nesse caminho para que os ouvintes consigam baixá-lo.</p>
+                      <a href="/radio-assembleia.apk" download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700"><CloudUpload className="h-5 w-5" /> Baixar aplicativo da rádio</a>
+                    </div>
                   </section>
                 </div>
               )}
