@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, CalendarDays, Info, MessageCircle, Music, Play } from "lucide-react";
+import { CalendarDays, Info, MessageCircle, Music, Play } from "lucide-react";
 
 export const Route = createFileRoute("/bio")({
   head: () => ({
@@ -34,7 +34,7 @@ function BioPage() {
           Rádio <span className="text-amber-400">Assembleia</span> de Deus Tucumã
         </h1>
         <p className="mt-2 inline-flex items-center gap-1 text-sm text-white/80">
-          Assembléia de Deus Tucumã <BadgeCheck className="h-4 w-4 text-sky-400" />
+          Assembléia de Deus Tucumã <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Verificado" className="h-4 w-4 shrink-0"><path fill="#1689ff" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m16 9-5.5 5.5L8 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </p>
         <p className="mt-4 text-white/80">
           Louvores, pregações e a Palavra de Deus 24 horas por dia, onde você estiver.
