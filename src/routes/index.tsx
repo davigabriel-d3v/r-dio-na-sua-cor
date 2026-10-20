@@ -489,15 +489,16 @@ function Index() {
         <h2 className="font-display text-4xl text-primary">Programação</h2>
         <p className="mt-2 text-muted-foreground">De segunda a domingo, sempre com você.</p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {programas.map((p) => (
+          {programas.length > 0 ? programas.map((p) => (
             <div key={p.id} className="group rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-glow">
               <div className="flex items-center gap-2 text-sm font-bold text-sky">
                 <Clock className="h-4 w-4" /> {p.time_label}
               </div>
-              <h3 className="mt-3 font-display text-xl text-primary">{p.nome}</h3>
-              <p className="mt-1 text-muted-foreground">{p.desc}</p>
+              <h3 className="mt-3 font-display text-xl text-primary">{p.title}</h3>
+              {p.days && <p className="mt-1 text-xs font-bold text-muted-foreground">{p.days}</p>}
+              <p className="mt-1 text-muted-foreground">{p.description}</p>
             </div>
-          ))}
+          )) : <p className="col-span-full rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">A programação será atualizada em breve.</p>}
         </div>
       </section>
 
