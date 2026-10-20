@@ -326,7 +326,13 @@ export type RadioSponsor = {
 };
 
 export async function fetchSponsors(): Promise<RadioSponsor[]> {
-  return request<RadioSponsor[]>("rest/v1/radio_sponsors?select=id,name,image_path,link_url,is_active,sort_order,created_at&is_active=eq.true&order=sort_order.asc,created_at.desc");
+  // Leitura pública isolada da sessão de administrador para evitar JWT expirado no navegador.
+  const rows = await request<RadioSponsor[]>(
+    "rest/v1/radio_sponsors?select=id,name,image_path,link_url,is_active,sort_order,created_at&is_active=eq.true&order=sort_order.asc,created_at.desc",
+    {},
+    SUPABASE_KEY,
+  );
+  return Array.isArray(rows) ? rows.filter((item) => item.is_active && item.image_path) : [];
 }
 
 export async function fetchAdminSponsors(token: string): Promise<RadioSponsor[]> {
@@ -384,7 +390,13 @@ export type RadioUpdate = {
 };
 
 export async function fetchRadioUpdates(): Promise<RadioUpdate[]> {
-  return request<RadioUpdate[]>("rest/v1/radio_updates?select=id,title,description,image_path,link_url,is_active,created_at&is_active=eq.true&order=created_at.desc");
+  // Novidades também devem ser públicas, mesmo se houver uma sessão administrativa antiga salva.
+  const rows = await request<RadioUpdate[]>(
+    "rest/v1/radio_updates?select=id,title,description,image_path,link_url,is_active,created_at&is_active=eq.true&order=created_at.desc",
+    {},
+    SUPABASE_KEY,
+  );
+  return Array.isArray(rows) ? rows.filter((item) => item.is_active && item.image_path) : [];
 }
 
 export async function fetchAdminRadioUpdates(token: string): Promise<RadioUpdate[]> {
