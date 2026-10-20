@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper } from "lucide-react";
@@ -442,6 +443,7 @@ function Index() {
       )}
 
 
+      <RadioPublicationsFeed />
       <section id="novidades" aria-labelledby="updates-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
         <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Fique por dentro</p><h2 id="updates-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Novidades/Atualizações</h2><p className="mt-2 text-sm text-muted-foreground">Confira as últimas notícias e atualizações da nossa rádio.</p></div>
         {radioUpdates.length > 0 ? (
