@@ -222,6 +222,10 @@ export async function uploadRadioApp(file: File, token: string): Promise<string>
   // open long enough for its original JWT to expire before an APK upload starts.
   const refreshed = await refreshRadioSession();
   let activeToken = refreshed?.access_token || getRadioSession()?.access_token || token;
+  const currentSession = getRadioSession();
+  if (!currentSession?.user?.id || !(await isRadioAdmin(currentSession.user.id, activeToken))) {
+    throw new Error("Somente administradores podem publicar ou substituir o aplicativo.");
+  }
 
   const upload = (accessToken: string) => fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/radio-assembleia.apk`, {
     method: "POST",
