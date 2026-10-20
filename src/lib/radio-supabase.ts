@@ -82,12 +82,12 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string, 
   const storedSession = getRadioSession();
   // Requisições públicas devem usar a chave pública, nunca uma sessão administrativa antiga.
   // Só usa token de usuário quando a função chamadora o fornece explicitamente.
-  const activeToken = token || SUPABASE_KEY;
   const response = await fetch(`${SUPABASE_URL}/${path}`, {
     ...init,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${activeToken}`,
+      // Publishable keys are API keys, not JWTs. Only send Authorization for a real user session token.
+      ...(token && token !== SUPABASE_KEY ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       Prefer: "return=representation",
       ...init.headers,
