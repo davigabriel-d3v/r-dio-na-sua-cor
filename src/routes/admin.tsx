@@ -40,6 +40,8 @@ import {
   type RadioVisitorPresence,
   extractYouTubeId, fetchAdminYouTubeVideos, saveYouTubeVideo, deleteYouTubeVideo, saveYouTubeVideoOrder,
   type RadioYouTubeVideo,
+  uploadRadioApp,
+  radioAppDownloadUrl,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -92,6 +94,7 @@ function AdminPage() {
   const [youtubeTitle, setYoutubeTitle] = useState("");
   const [youtubeDescription, setYoutubeDescription] = useState("");
   const [editingYoutubeId, setEditingYoutubeId] = useState<string | null>(null);
+  const [appFile, setAppFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (!message && !error) return;
@@ -227,6 +230,21 @@ function AdminPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAppUpload = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session || !appFile) { setError("Selecione o arquivo APK da rádio."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await uploadRadioApp(appFile, session.access_token);
+      setAppFile(null);
+      const input = document.getElementById("radio-app-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Aplicativo publicado! O botão da página /bio já pode baixar o APK.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível publicar o aplicativo.");
+    } finally { setLoading(false); }
   };
 
   const moveTrack = async (trackId: string, direction: -1 | 1) => {
@@ -755,8 +773,14 @@ function AdminPage() {
                     </div>
                     <div className="mt-4 rounded-xl border p-4 md:p-5">
                       <h3 className="font-bold">Aplicativo Android da rádio</h3>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">O botão de download usa o caminho público <code className="rounded bg-muted px-1.5 py-0.5">/radio-assembleia.apk</code>. O arquivo APK precisa estar publicado nesse caminho para que os ouvintes consigam baixá-lo.</p>
-                      <a href="/radio-assembleia.apk" download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700"><CloudUpload className="h-5 w-5" /> Baixar aplicativo da rádio</a>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">Envie aqui o arquivo APK para publicá-lo no armazenamento da rádio. Depois do envio, o botão da página /bio usará automaticamente o link público do arquivo.</p>
+                      <form onSubmit={handleAppUpload} className="mt-4 space-y-3">
+                        <label className="block text-sm font-semibold">Arquivo APK (até 100 MB)
+                          <input id="radio-app-file" type="file" accept=".apk,application/vnd.android.package-archive" required onChange={(event) => setAppFile(event.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        </label>
+                        <button type="submit" disabled={loading || !appFile} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-5 w-5" />{loading ? "Publicando APK..." : "Enviar e publicar aplicativo"}</button>
+                      </form>
+                      <a href={radioAppDownloadUrl()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-bold"><Globe className="h-5 w-5" /> Abrir link público do APK</a>
                     </div>
                   </section>
                 </div>
