@@ -56,7 +56,7 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/sobre'
+  fullPaths: '/' | '/admin' | '/sobre' | '/videos'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/admin' | '/sobre'
   id: '__root__' | '/' | '/admin' | '/sobre'
