@@ -99,19 +99,19 @@ function SobrePage() {
           <Link to="/" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
-          </a>
+          </Link>
           <Link to="/" search={{ pedido: "1" } as any} className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <ListMusic className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
-          </a>
+          </Link>
           <Link to="/" hash="programacao" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Headphones className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
-          </a>
+          </Link>
           <Link to="/sobre" aria-current="page" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 bg-[#ffd400]/15 px-2 py-3 text-center text-[#ffd400] transition">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
-          </a>
+          </Link>
         </div>
       </nav>
 
