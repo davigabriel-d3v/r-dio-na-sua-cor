@@ -580,18 +580,18 @@ function AdminPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+    <main className="min-h-screen bg-[#080f20] text-slate-100">
+      <header className="border-b border-white/10 bg-[#0b1328]">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-4">
           <a href="/" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><ArrowLeft className="h-4 w-4" /> Voltar para a rádio</a>
           {session && <button onClick={logout} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><LogOut className="h-4 w-4" /> Sair</button>}
         </div>
       </header>
-      <div className="mx-auto max-w-5xl px-5 py-10 md:py-14">
+      <div className="mx-auto w-full max-w-[1600px] px-5 py-7 md:px-8 md:py-9">
         <div className="mb-8 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-flame-gradient text-primary-foreground"><Radio className="h-7 w-7" /></div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-950/40"><Radio className="h-7 w-7" /></div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Rádio Assembleia de Deus</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Rádio Assembleia de Deus</p>
             <h1 className="font-display text-3xl text-primary md:text-4xl">Painel administrativo</h1>
           </div>
         </div>
@@ -604,24 +604,24 @@ function AdminPage() {
         )}
 
         {!session ? (
-          <section className="max-w-lg rounded-2xl border bg-card p-6 shadow-sm md:p-8">
+          <section className="max-w-lg rounded-2xl border border-white/10 bg-[#111b33] p-6 shadow-sm md:p-8">
             <h2 className="text-xl font-bold">Entrar como administrador</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Use o e-mail e a senha de um usuário criado no Supabase e autorizado para administrar a rádio.</p>
+            <p className="mt-2 text-sm text-slate-400">Use o e-mail e a senha de um usuário criado no Supabase e autorizado para administrar a rádio.</p>
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <label className="block text-sm font-semibold">E-mail
-                <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="admin@exemplo.com" />
+                <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="admin@exemplo.com" />
               </label>
               <label className="block text-sm font-semibold">Senha
-                <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="Sua senha" />
+                <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 outline-none focus:ring-2 focus:ring-primary" placeholder="Sua senha" />
               </label>
               <button disabled={loading} className="w-full rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-60">{loading ? "Verificando acesso..." : "Entrar no painel"}</button>
             </form>
-            <p className="mt-4 text-xs text-muted-foreground">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
+            <p className="mt-4 text-xs text-slate-400">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
           </section>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-            <aside className="h-fit rounded-2xl border bg-card p-3 lg:sticky lg:top-6">
-              <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu de edição</p>
+          <div className="grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+            <aside className="h-fit rounded-2xl border border-white/10 bg-[#101a32] p-3 shadow-xl lg:sticky lg:top-6">
+              <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Menu de edição</p>
               <nav aria-label="Categorias administrativas" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
                 {([
                   { id: "overview", label: "Visão geral", detail: "Resumo do painel", icon: LayoutDashboard },
@@ -640,9 +640,9 @@ function AdminPage() {
                   return (
                     <button key={item.id} type="button" onClick={() => setActiveSection(item.id)}
                       aria-current={selected ? "page" : undefined}
-                      className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${selected ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted"}`}>
+                      className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${selected ? "bg-primary text-primary-foreground shadow-sm" : "text-slate-100 hover:bg-muted"}`}>
                       <Icon className="h-5 w-5 shrink-0" />
-                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`hidden text-xs sm:block lg:block ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
+                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`hidden text-xs sm:block lg:block ${selected ? "opacity-80" : "text-slate-400"}`}>{item.detail}</span></span>
                     </button>
                   );
                 })}
@@ -652,41 +652,41 @@ function AdminPage() {
             <div className="min-w-0 space-y-6">
               {activeSection === "visitors" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Users className="h-6 w-6" /></div>
-                        <div><h2 className="text-xl font-bold">Pessoas conectadas ao site</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Veja os navegadores que estão ativos no site e qual página estão visitando. A lista atualiza automaticamente a cada 15 segundos.</p></div>
+                        <div><h2 className="text-xl font-bold">Pessoas conectadas ao site</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Veja os navegadores que estão ativos no site e qual página estão visitando. A lista atualiza automaticamente a cada 15 segundos.</p></div>
                       </div>
                       <button type="button" onClick={() => { if (!session) return; setVisitorsLoading(true); void fetchRadioVisitors(session.access_token).then(setRadioVisitors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar visitantes.")).finally(() => setVisitorsLoading(false)); }} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar</button>
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length}</p></div>
-                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Atualização automática</p><p className="mt-1 text-lg font-bold">A cada 15 segundos</p></div>
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-slate-400">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length}</p></div>
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-slate-400">Atualização automática</p><p className="mt-1 text-lg font-bold">A cada 15 segundos</p></div>
                     </div>
                     {radioVisitors.length === 0 ? (
-                      <div className="mt-5 rounded-xl border border-dashed p-8 text-center"><Globe className="mx-auto h-8 w-8 text-muted-foreground" /><h3 className="mt-3 font-bold">Nenhum visitante ativo encontrado</h3><p className="mt-1 text-sm text-muted-foreground">Quando alguém abrir o site, aparecerá aqui em alguns segundos.</p></div>
+                      <div className="mt-5 rounded-xl border border-dashed p-8 text-center"><Globe className="mx-auto h-8 w-8 text-slate-400" /><h3 className="mt-3 font-bold">Nenhum visitante ativo encontrado</h3><p className="mt-1 text-sm text-slate-400">Quando alguém abrir o site, aparecerá aqui em alguns segundos.</p></div>
                     ) : (
                       <div className="mt-5 space-y-3">
                         {radioVisitors.map((visitor) => (
-                          <article key={visitor.visitor_id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {visitor.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">{visitor.page_path}</span></p></div></div>
-                            <div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Visto por último: {new Date(visitor.last_seen).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p></div>
+                          <article key={visitor.visitor_id} className="flex flex-col gap-3 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {visitor.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-slate-400"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-slate-100">{visitor.page_path}</span></p></div></div>
+                            <div className="text-sm text-slate-400"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Visto por último: {new Date(visitor.last_seen).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p></div>
                           </article>
                         ))}
                       </div>
                     )}
-                    <p className="mt-5 text-xs leading-5 text-muted-foreground">Privacidade: os visitantes aparecem como identificadores anônimos por aba do navegador. O painel não mostra nome real, e-mail nem endereço IP. Uma pessoa com várias abas pode aparecer mais de uma vez. A presença é considerada ativa por até 90 segundos.</p>
+                    <p className="mt-5 text-xs leading-5 text-slate-400">Privacidade: os visitantes aparecem como identificadores anônimos por aba do navegador. O painel não mostra nome real, e-mail nem endereço IP. Uma pessoa com várias abas pode aparecer mais de uma vez. A presença é considerada ativa por até 90 segundos.</p>
                   </section>
                 </div>
               )}
 
               {activeSection === "access" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex items-start gap-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-6 w-6" /></div>
-                      <div><h2 className="text-xl font-bold">Acesso + · Gerenciar usuários</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Crie contas para a equipe da rádio e escolha o nível de permissão de cada pessoa. Esta área é exclusiva para administradores.</p></div>
+                      <div><h2 className="text-xl font-bold">Acesso + · Gerenciar usuários</h2><p className="mt-2 text-sm leading-6 text-slate-400">Crie contas para a equipe da rádio e escolha o nível de permissão de cada pessoa. Esta área é exclusiva para administradores.</p></div>
                     </div>
                     <form onSubmit={async (event) => {
                       event.preventDefault();
@@ -699,25 +699,25 @@ function AdminPage() {
                         setMessage(`Conta criada para ${created.email} com permissão de ${created.role === "admin" ? "administrador" : "usuário padrão"}.`);
                       } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível criar a conta."); }
                       finally { setLoading(false); }
-                    }} className="mt-6 space-y-4 rounded-xl border p-4 md:p-6">
+                    }} className="mt-6 space-y-4 rounded-xl border border-white/10 p-4 md:p-6">
                       <h3 className="font-bold">Criar novo usuário</h3>
                       <label className="block text-sm font-semibold">E-mail
-                        <input type="email" autoComplete="off" required maxLength={254} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="pessoa@exemplo.com" />
+                        <input type="email" autoComplete="off" required maxLength={254} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="pessoa@exemplo.com" />
                       </label>
                       <label className="block text-sm font-semibold">Senha inicial
-                        <input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Mínimo de 8 caracteres" />
-                        <span className="mt-1 block text-xs font-normal text-muted-foreground">Informe a senha à pessoa com segurança. Ela poderá entrar usando este e-mail e senha.</span>
+                        <input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="Mínimo de 8 caracteres" />
+                        <span className="mt-1 block text-xs font-normal text-slate-400">Informe a senha à pessoa com segurança. Ela poderá entrar usando este e-mail e senha.</span>
                       </label>
                       <fieldset>
                         <legend className="text-sm font-semibold">Permissão da conta</legend>
                         <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${newUserRole === "user" ? "border-primary bg-primary/5" : ""}`}>
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 p-4 ${newUserRole === "user" ? "border-primary bg-primary/5" : ""}`}>
                             <input type="radio" name="new-user-role" value="user" checked={newUserRole === "user"} onChange={() => setNewUserRole("user")} className="mt-1 accent-primary" />
-                            <span><span className="block font-bold">Usuário padrão</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Conta criada sem acesso ao painel administrativo.</span></span>
+                            <span><span className="block font-bold">Usuário padrão</span><span className="mt-1 block text-xs font-normal text-slate-400">Conta criada sem acesso ao painel administrativo.</span></span>
                           </label>
-                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${newUserRole === "admin" ? "border-primary bg-primary/5" : ""}`}>
+                          <label className={`flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 p-4 ${newUserRole === "admin" ? "border-primary bg-primary/5" : ""}`}>
                             <input type="radio" name="new-user-role" value="admin" checked={newUserRole === "admin"} onChange={() => setNewUserRole("admin")} className="mt-1 accent-primary" />
-                            <span><span className="block font-bold">Administrador</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Pode entrar no painel e gerenciar os recursos administrativos da rádio.</span></span>
+                            <span><span className="block font-bold">Administrador</span><span className="mt-1 block text-xs font-normal text-slate-400">Pode entrar no painel e gerenciar os recursos administrativos da rádio.</span></span>
                           </label>
                         </div>
                       </fieldset>
@@ -725,19 +725,19 @@ function AdminPage() {
                       <button type="submit" disabled={loading || !newUserEmail.trim() || newUserPassword.length < 8} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><UserPlus className="h-4 w-4" />{loading ? "Criando conta..." : "Criar usuário"}</button>
                     </form>
                   </section>
-                  <section className="rounded-2xl border bg-card p-5 md:p-6">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-5 md:p-6">
                     <h3 className="font-bold">Como funcionam as permissões?</h3>
-                    <ul className="mt-3 space-y-2 text-sm text-muted-foreground"><li><strong className="text-foreground">Administrador:</strong> pode acessar o painel administrativo, incluindo áudios, vinhetas, pedidos e patrocinadores.</li><li><strong className="text-foreground">Usuário padrão:</strong> tem uma conta criada no sistema, mas não recebe acesso administrativo.</li></ul>
+                    <ul className="mt-3 space-y-2 text-sm text-slate-400"><li><strong className="text-slate-100">Administrador:</strong> pode acessar o painel administrativo, incluindo áudios, vinhetas, pedidos e patrocinadores.</li><li><strong className="text-slate-100">Usuário padrão:</strong> tem uma conta criada no sistema, mas não recebe acesso administrativo.</li></ul>
                   </section>
                 </div>
               )}
 
               {activeSection === "sponsors" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex items-start gap-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Handshake className="h-6 w-6" /></div>
-                      <div><h2 className="text-xl font-bold">Patrocinadores e apoiadores</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Aqui você cadastra os patrocinadores e apoiadores da sua rádio. O banner de cada um aparece para os seus ouvintes, dentro da rádio. É a forma perfeita de vender espaço de divulgação para o comércio da sua cidade e faturar com a sua rádio.</p></div>
+                      <div><h2 className="text-xl font-bold">Patrocinadores e apoiadores</h2><p className="mt-2 text-sm leading-6 text-slate-400">Aqui você cadastra os patrocinadores e apoiadores da sua rádio. O banner de cada um aparece para os seus ouvintes, dentro da rádio. É a forma perfeita de vender espaço de divulgação para o comércio da sua cidade e faturar com a sua rádio.</p></div>
                     </div>
                     <ol className="mt-5 space-y-2 rounded-xl bg-muted/40 p-4 text-sm">
                       <li><strong>1.</strong> Toque em Adicionar patrocinador.</li>
@@ -745,24 +745,24 @@ function AdminPage() {
                       <li><strong>3.</strong> (Opcional) cole o link do site, WhatsApp ou Instagram dele.</li>
                       <li><strong>4.</strong> Salve. Pronto — o banner aparecerá para os ouvintes.</li>
                     </ol>
-                    <p className="mt-4 text-xs text-muted-foreground">Aceita diversos formatos de imagem (PNG, JPG, GIF, WEBP, AVIF, BMP, SVG, TIFF, HEIC/HEIF e outros formatos reconhecidos pelo navegador), até 10 MB. O banner preserva a proporção original.</p>
-                    <form onSubmit={handleSponsorUpload} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
+                    <p className="mt-4 text-xs text-slate-400">Aceita diversos formatos de imagem (PNG, JPG, GIF, WEBP, AVIF, BMP, SVG, TIFF, HEIC/HEIF e outros formatos reconhecidos pelo navegador), até 10 MB. O banner preserva a proporção original.</p>
+                    <form onSubmit={handleSponsorUpload} className="mt-6 space-y-4 rounded-xl border border-white/10 p-4 md:p-5">
                       <h3 className="font-bold">Adicionar patrocinador</h3>
                       <label className="block text-sm font-semibold">Nome do patrocinador ou apoiador
-                        <input required maxLength={120} value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Mercado do João" />
+                        <input required maxLength={120} value={sponsorName} onChange={(e) => setSponsorName(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="Ex.: Mercado do João" />
                       </label>
                       <label className="block text-sm font-semibold">Imagem ou banner
-                        <input id="sponsor-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="sponsor-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setSponsorFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0b1328] px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
-                      <label className="block text-sm font-semibold">Link de divulgação <span className="font-normal text-muted-foreground">(opcional)</span>
-                        <input type="url" value={sponsorLink} onChange={(e) => setSponsorLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://wa.me/... ou https://instagram.com/..." />
+                      <label className="block text-sm font-semibold">Link de divulgação <span className="font-normal text-slate-400">(opcional)</span>
+                        <input type="url" value={sponsorLink} onChange={(e) => setSponsorLink(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="https://wa.me/... ou https://instagram.com/..." />
                       </label>
                       <button type="submit" disabled={loading || !sponsorFile || !sponsorName.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><ImagePlus className="h-4 w-4" />{loading ? "Enviando..." : "Adicionar patrocinador"}</button>
                     </form>
                   </section>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Patrocinadores cadastrados</h2><p className="mt-1 text-sm text-muted-foreground">{sponsors.length} patrocinador(es)</p></div><button type="button" onClick={() => session && fetchAdminSponsors(session.access_token).then(setSponsors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
-                    {sponsors.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Handshake className="mx-auto mb-2 h-8 w-8" />Nenhum patrocinador cadastrado ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{sponsors.map((sponsor) => <article key={sponsor.id} className="min-w-0 overflow-hidden rounded-xl border bg-background p-3"><div className="flex min-h-36 items-center justify-center rounded-lg bg-muted/30 p-2"><img src={trackUrl(sponsor.image_path)} alt={sponsor.name} className="h-auto max-h-56 w-full object-contain" /></div><h3 className="mt-3 font-bold">{sponsor.name}</h3>{sponsor.link_url && <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-primary underline">{sponsor.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeSponsor(sponsor)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Patrocinadores cadastrados</h2><p className="mt-1 text-sm text-slate-400">{sponsors.length} patrocinador(es)</p></div><button type="button" onClick={() => session && fetchAdminSponsors(session.access_token).then(setSponsors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
+                    {sponsors.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-slate-400"><Handshake className="mx-auto mb-2 h-8 w-8" />Nenhum patrocinador cadastrado ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{sponsors.map((sponsor) => <article key={sponsor.id} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b1328] p-3"><div className="flex min-h-36 items-center justify-center rounded-lg bg-muted/30 p-2"><img src={trackUrl(sponsor.image_path)} alt={sponsor.name} className="h-auto max-h-56 w-full object-contain" /></div><h3 className="mt-3 font-bold">{sponsor.name}</h3>{sponsor.link_url && <a href={sponsor.link_url} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-sm text-primary underline">{sponsor.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeSponsor(sponsor)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
                   </section>
                 </div>
               )}
@@ -770,57 +770,57 @@ function AdminPage() {
 
               {activeSection === "updates" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex items-start gap-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Newspaper className="h-6 w-6" /></div>
-                      <div><h2 className="text-xl font-bold">Novidades/Atualizações</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Publique avisos, novidades e atualizações da rádio em uma seção própria no site. Cada publicação pode ter imagem, título, descrição e um link opcional.</p></div>
+                      <div><h2 className="text-xl font-bold">Novidades/Atualizações</h2><p className="mt-2 text-sm leading-6 text-slate-400">Publique avisos, novidades e atualizações da rádio em uma seção própria no site. Cada publicação pode ter imagem, título, descrição e um link opcional.</p></div>
                     </div>
-                    <form onSubmit={handleRadioUpdateUpload} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
+                    <form onSubmit={handleRadioUpdateUpload} className="mt-6 space-y-4 rounded-xl border border-white/10 p-4 md:p-5">
                       <h3 className="font-bold">Publicar novidade</h3>
                       <label className="block text-sm font-semibold">Título
-                        <input required maxLength={160} value={updateTitle} onChange={(e) => setUpdateTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Nova programação da rádio" />
+                        <input required maxLength={160} value={updateTitle} onChange={(e) => setUpdateTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="Ex.: Nova programação da rádio" />
                       </label>
                       <label className="block text-sm font-semibold">Descrição
-                        <textarea maxLength={2000} rows={4} value={updateDescription} onChange={(e) => setUpdateDescription(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Conte aos ouvintes o que há de novo..." />
+                        <textarea maxLength={2000} rows={4} value={updateDescription} onChange={(e) => setUpdateDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="Conte aos ouvintes o que há de novo..." />
                       </label>
                       <label className="block text-sm font-semibold">Imagem da novidade
-                        <input id="radio-update-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setUpdateFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
-                        <span className="mt-1 block text-xs font-normal text-muted-foreground">Diversos formatos de imagem, até 10 MB.</span>
+                        <input id="radio-update-image" required type="file" accept="image/*,.avif,.bmp,.svg,.tif,.tiff,.ico,.heic,.heif,.jfif,.pjpeg,.pjp" onChange={(e) => setUpdateFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0b1328] px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <span className="mt-1 block text-xs font-normal text-slate-400">Diversos formatos de imagem, até 10 MB.</span>
                       </label>
-                      <label className="block text-sm font-semibold">Link relacionado <span className="font-normal text-muted-foreground">(opcional)</span>
-                        <input type="url" value={updateLink} onChange={(e) => setUpdateLink(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="https://..." />
+                      <label className="block text-sm font-semibold">Link relacionado <span className="font-normal text-slate-400">(opcional)</span>
+                        <input type="url" value={updateLink} onChange={(e) => setUpdateLink(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="https://..." />
                       </label>
                       <button type="submit" disabled={loading || !updateFile || !updateTitle.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><Newspaper className="h-4 w-4" />{loading ? "Publicando..." : "Publicar novidade"}</button>
                     </form>
                   </section>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Novidades publicadas</h2><p className="mt-1 text-sm text-muted-foreground">{radioUpdates.length} publicação(ões)</p></div><button type="button" onClick={() => session && fetchAdminRadioUpdates(session.access_token).then(setRadioUpdates).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
-                    {radioUpdates.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Newspaper className="mx-auto mb-2 h-8 w-8" />Nenhuma novidade publicada ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{radioUpdates.map((update) => <article key={update.id} className="min-w-0 overflow-hidden rounded-xl border bg-background p-3"><img src={trackUrl(update.image_path)} alt={update.title} className="h-auto max-h-56 w-full rounded-lg object-contain" /><h3 className="mt-3 font-bold">{update.title}</h3>{update.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{update.description}</p>}{update.link_url && <a href={update.link_url} target="_blank" rel="noopener noreferrer" className="mt-2 block truncate text-sm text-primary underline">{update.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeRadioUpdate(update)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Novidades publicadas</h2><p className="mt-1 text-sm text-slate-400">{radioUpdates.length} publicação(ões)</p></div><button type="button" onClick={() => session && fetchAdminRadioUpdates(session.access_token).then(setRadioUpdates).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button></div>
+                    {radioUpdates.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-slate-400"><Newspaper className="mx-auto mb-2 h-8 w-8" />Nenhuma novidade publicada ainda.</div> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{radioUpdates.map((update) => <article key={update.id} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b1328] p-3"><img src={trackUrl(update.image_path)} alt={update.title} className="h-auto max-h-56 w-full rounded-lg object-contain" /><h3 className="mt-3 font-bold">{update.title}</h3>{update.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-400">{update.description}</p>}{update.link_url && <a href={update.link_url} target="_blank" rel="noopener noreferrer" className="mt-2 block truncate text-sm text-primary underline">{update.link_url}</a>}<button type="button" disabled={loading} onClick={() => void removeRadioUpdate(update)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" />Excluir</button></article>)}</div>}
                   </section>
                 </div>
               )}
 
               {activeSection === "requests" && (
-                <section className="rounded-2xl border bg-card p-6 md:p-8">
+                <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-xl font-bold">Pedidos de música</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">{musicRequests.length} pedido(s) recebido(s) · {musicRequests.filter((request) => !request.is_read).length} não lido(s)</p>
+                      <p className="mt-1 text-sm text-slate-400">{musicRequests.length} pedido(s) recebido(s) · {musicRequests.filter((request) => !request.is_read).length} não lido(s)</p>
                     </div>
                     <button type="button" onClick={() => void refreshMusicRequests()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="h-4 w-4" /> Atualizar</button>
                   </div>
                   {musicRequests.length === 0 ? (
-                    <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><MessageCircle className="mx-auto mb-2 h-8 w-8" />Nenhum pedido de música recebido ainda.</div>
+                    <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-slate-400"><MessageCircle className="mx-auto mb-2 h-8 w-8" />Nenhum pedido de música recebido ainda.</div>
                   ) : (
                     <div className="mt-5 space-y-3">
                       {musicRequests.map((item) => (
-                        <article key={item.id} className={`rounded-xl border p-4 ${item.is_read ? "bg-background" : "border-primary/40 bg-primary/5"}`}>
+                        <article key={item.id} className={`rounded-xl border border-white/10 p-4 ${item.is_read ? "bg-[#0b1328]" : "border-primary/40 bg-primary/5"}`}>
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{item.song_name}</h3><span className={`rounded-full px-2 py-1 text-xs font-bold ${item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>{item.is_read ? "Lido" : "Novo"}</span></div>
+                              <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{item.song_name}</h3><span className={`rounded-full px-2 py-1 text-xs font-bold ${item.is_read ? "bg-muted text-slate-400" : "bg-primary/10 text-primary"}`}>{item.is_read ? "Lido" : "Novo"}</span></div>
                               <p className="mt-1 text-sm">Pedido por <strong>{item.person_name}</strong></p>
                               {item.message && <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm">{item.message}</p>}
-                              <p className="mt-3 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
+                              <p className="mt-3 text-xs text-slate-400">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
                             </div>
                             <div className="flex shrink-0 flex-wrap gap-2">
                               <button type="button" disabled={loading} onClick={() => void toggleMusicRequestRead(item)} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{item.is_read ? "Marcar como novo" : "Marcar como lido"}</button>
@@ -836,27 +836,27 @@ function AdminPage() {
 
               {activeSection === "overview" && (
                 <>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Resumo</p><h2 className="mt-2 text-2xl font-bold">Olá, administrador!</h2><p className="mt-2 text-sm text-muted-foreground">Escolha uma categoria no menu para gerenciar sua rádio.</p></div>
-                      <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
+                      <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Resumo</p><h2 className="mt-2 text-2xl font-bold">Olá, administrador!</h2><p className="mt-2 text-sm text-slate-400">Escolha uma categoria no menu para gerenciar sua rádio.</p></div>
+                      <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-slate-400"}`}>{customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}</span>
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-muted-foreground">Escolha entre transmissão ao vivo e música personalizada.</p></button>
-                      <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
+                      <button type="button" onClick={() => setActiveSection("playback")} className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-muted"><Radio className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Reprodução</p><p className="mt-1 text-sm text-slate-400">Escolha entre transmissão ao vivo e música personalizada.</p></button>
+                      <button type="button" onClick={() => setActiveSection("library")} className="rounded-xl border border-white/10 p-4 text-left transition hover:bg-muted sm:col-span-2"><Music2 className="mb-3 h-6 w-6 text-primary" /><p className="font-bold">Biblioteca de áudios</p><p className="mt-1 text-sm text-slate-400">{tracks.length} música(s) cadastrada(s). Selecione a música que deseja transmitir ou exclua arquivos.</p></button>
                     </div>
                   </section>
                 </>
               )}
               {activeSection === "playback" && (
                 <>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <h2 className="text-xl font-bold">Modo de reprodução</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
+                        <p className="mt-1 text-sm text-slate-400">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-slate-400"}`}>
                         {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
                       </span>
                     </div>
@@ -865,39 +865,39 @@ function AdminPage() {
                         <AudioLines className="h-6 w-6 text-primary" />
                         <div>
                           <p className="font-bold">{customMode ? tracks.find((t) => t.id === selectedTrack)?.title || "Música selecionada" : "Transmissão da rádio"}</p>
-                          <p className="text-sm text-muted-foreground">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p>
+                          <p className="text-sm text-slate-400">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p>
                         </div>
                       </div>
-                      <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border bg-background" : "bg-primary text-primary-foreground"}`}>
+                      <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border border-white/10 bg-[#0b1328]" : "bg-primary text-primary-foreground"}`}>
                         {customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
                       </button>
                     </div>
                   </section>
 
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Quem pediu a música?</h2></div>
-                    <p className="mt-1 text-sm text-muted-foreground">Informe o nome de quem pediu a música selecionada. O nome aparecerá no player público junto à faixa correspondente.</p>
+                    <p className="mt-1 text-sm text-slate-400">Informe o nome de quem pediu a música selecionada. O nome aparecerá no player público junto à faixa correspondente.</p>
                     <form onSubmit={saveRequestAuthor} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
                       <label className="block flex-1 text-sm font-semibold">Nome de quem pediu
-                        <input maxLength={100} value={requestAuthor} onChange={(e) => setRequestAuthor(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" placeholder="Ex.: Irmã Maria" />
+                        <input maxLength={100} value={requestAuthor} onChange={(e) => setRequestAuthor(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 font-normal" placeholder="Ex.: Irmã Maria" />
                       </label>
                       <button type="submit" disabled={loading || !selectedTrack} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar autor"}</button>
                       <button type="button" onClick={clearRequestAuthor} disabled={loading} className="rounded-xl border px-5 py-3 font-bold disabled:opacity-50">Apagar nome</button>
                     </form>
-                    <p className="mt-3 text-xs text-muted-foreground">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. O nome salvo permanece após sair do painel; você pode editar e salvar outro nome ou usar “Apagar nome”. Ao trocar de música, o campo só será preenchido se houver um nome salvo para aquela faixa.</p>
+                    <p className="mt-3 text-xs text-slate-400">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. O nome salvo permanece após sair do painel; você pode editar e salvar outro nome ou usar “Apagar nome”. Ao trocar de música, o campo só será preenchido se houver um nome salvo para aquela faixa.</p>
                   </section>
 
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <h2 className="text-xl font-bold">Enviar música</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
+                    <p className="mt-1 text-sm text-slate-400">Arquivos de áudio de até 50 MB. O envio não ativa a música automaticamente.</p>
                     <form onSubmit={handleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
                       <label className="block text-sm font-semibold">
                         Nome da música (opcional)
-                        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Hino da vitória" />
+                        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3" placeholder="Ex.: Hino da vitória" />
                       </label>
                       <label className="block text-sm font-semibold">
                         Arquivo de áudio
-                        <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0b1328] px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
                       <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                         <CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}
@@ -905,16 +905,16 @@ function AdminPage() {
                     </form>
                   </section>
 
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
+                      <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-slate-400">{tracks.length} música(s) cadastrada(s)</p></div>
                       <button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
                     </div>
-                    {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
+                    {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-slate-400"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
                       <div className="mt-5 divide-y">
                         {tracks.map((track) => (
                           <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
-                            <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                            <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-slate-400">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                             <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
                             <div className="flex flex-wrap gap-2">
                               <button type="button" onClick={() => void editTrackTitle(track)} disabled={loading} aria-label={`Editar título de ${track.title}`} title="Editar título" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
@@ -931,39 +931,39 @@ function AdminPage() {
 
               {activeSection === "live" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Transmissão especial</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Transmissão especial</p>
                         <h2 className="mt-2 text-2xl font-bold">Ao vivo pelo navegador</h2>
-                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Ao entrar ao vivo, sua voz vai direto para todos os ouvintes em tempo real. Quando você encerrar, a rádio volta sozinha para a programação automática. Sem instalar nada.</p>
+                        <p className="mt-2 max-w-2xl text-sm text-slate-400">Ao entrar ao vivo, sua voz vai direto para todos os ouvintes em tempo real. Quando você encerrar, a rádio volta sozinha para a programação automática. Sem instalar nada.</p>
                       </div>
-                      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-extrabold ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"}`}><span className={`h-2 w-2 rounded-full ${liveBroadcasting ? "animate-pulse bg-red-600" : "bg-muted-foreground"}`} />{liveBroadcasting ? "AO VIVO" : "OFFLINE"}</span>
+                      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-extrabold ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-muted text-slate-400"}`}><span className={`h-2 w-2 rounded-full ${liveBroadcasting ? "animate-pulse bg-red-600" : "bg-muted-foreground"}`} />{liveBroadcasting ? "AO VIVO" : "OFFLINE"}</span>
                     </div>
                     <div className="mt-6 rounded-2xl border bg-muted/30 p-5">
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-3"><div className={`flex h-12 w-12 items-center justify-center rounded-xl ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-primary/10 text-primary"}`}>{liveBroadcasting ? <Mic className="h-6 w-6" /> : <MicOff className="h-6 w-6" />}</div><div><p className="font-bold">{liveBroadcasting ? "Seu microfone está transmitindo" : "Pronto para falar com os ouvintes?"}</p><p className="mt-1 text-sm text-muted-foreground">Permita o acesso ao microfone quando o navegador perguntar.</p></div></div>
+                        <div className="flex items-center gap-3"><div className={`flex h-12 w-12 items-center justify-center rounded-xl ${liveBroadcasting ? "bg-red-100 text-red-700" : "bg-primary/10 text-primary"}`}>{liveBroadcasting ? <Mic className="h-6 w-6" /> : <MicOff className="h-6 w-6" />}</div><div><p className="font-bold">{liveBroadcasting ? "Seu microfone está transmitindo" : "Pronto para falar com os ouvintes?"}</p><p className="mt-1 text-sm text-slate-400">Permita o acesso ao microfone quando o navegador perguntar.</p></div></div>
                         {liveBroadcasting ? <button type="button" disabled={liveBusy} onClick={() => void stopLiveBroadcast()} className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white disabled:opacity-50">{liveBusy ? "Encerrando..." : "Encerrar transmissão"}</button> : <button type="button" disabled={liveBusy} onClick={() => void startLiveBroadcast()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white disabled:opacity-50"><Mic className="h-4 w-4" />{liveBusy ? "Conectando..." : "Entrar ao vivo"}</button>}
                       </div>
-                      {liveMessage && <p role="status" className="mt-4 rounded-lg border bg-background p-3 text-sm">{liveMessage}</p>}
+                      {liveMessage && <p role="status" className="mt-4 rounded-lg border border-white/10 bg-[#0b1328] p-3 text-sm">{liveMessage}</p>}
                     </div>
-                    <p className="mt-4 text-xs text-muted-foreground">É necessário configurar as credenciais do LiveKit no Supabase antes da primeira transmissão.</p>
+                    <p className="mt-4 text-xs text-slate-400">É necessário configurar as credenciais do LiveKit no Supabase antes da primeira transmissão.</p>
                   </section>
                 </div>
               )}
 
               {activeSection === "jingles" && (
                 <div className="space-y-6">
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <h2 className="text-xl font-bold">Vinhetas da sua rádio</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Chamadas, avisos e a voz da sua marca. As vinhetas são reproduzidas em um segundo canal de áudio, por cima da música principal.</p>
+                    <p className="mt-1 text-sm text-slate-400">Chamadas, avisos e a voz da sua marca. As vinhetas são reproduzidas em um segundo canal de áudio, por cima da música principal.</p>
                     <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-end sm:justify-between">
                       <label className="block text-sm font-semibold">Intervalo entre vinhetas
-                        <select value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} className="mt-2 block w-full rounded-xl border bg-background px-4 py-3 sm:w-56">
+                        <select value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3 sm:w-56">
                           {[5, 10, 15, 20, 30, 45, 60].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutos</option>)}
                         </select>
                       </label>
-                      <button type="button" disabled={loading || jingles.length === 0} onClick={() => void saveJingleSettings(!jinglesEnabled, jingleInterval)} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-50 ${jinglesEnabled ? "border bg-background" : "bg-primary text-primary-foreground"}`}>
+                      <button type="button" disabled={loading || jingles.length === 0} onClick={() => void saveJingleSettings(!jinglesEnabled, jingleInterval)} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-50 ${jinglesEnabled ? "border border-white/10 bg-[#0b1328]" : "bg-primary text-primary-foreground"}`}>
                         {jinglesEnabled ? "Desativar vinhetas automáticas" : "Ativar vinhetas automáticas"}
                       </button>
                     </div>
@@ -972,46 +972,46 @@ function AdminPage() {
                   <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 md:p-6">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Cronômetro de vinhetas</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">Cronômetro de vinhetas</p>
                         <h2 className="mt-1 text-lg font-bold">{jinglesEnabled ? "Tempo para a próxima vinheta" : "Vinhetas automáticas desativadas"}</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">{jinglesEnabled ? "Contagem regressiva conforme o intervalo configurado." : "Ative as vinhetas automáticas para iniciar a contagem."}</p>
+                        <p className="mt-1 text-sm text-slate-400">{jinglesEnabled ? "Contagem regressiva conforme o intervalo configurado." : "Ative as vinhetas automáticas para iniciar a contagem."}</p>
                       </div>
-                      <div className="flex items-center gap-3 rounded-xl border bg-card px-5 py-3">
+                      <div className="flex items-center gap-3 rounded-xl border bg-[#111b33] px-5 py-3">
                         <Clock className="h-6 w-6 text-primary" />
                         <span className="font-mono text-3xl font-extrabold tabular-nums text-primary">{String(Math.floor(jingleCountdown / 60)).padStart(2, "0")}:{String(jingleCountdown % 60).padStart(2, "0")}</span>
                       </div>
                     </div>
                   </section>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <h2 className="text-xl font-bold">Enviar vinheta</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">MP3, M4A, AAC, WAV, OGG ou WEBM, até 50 MB.</p>
+                    <p className="mt-1 text-sm text-slate-400">MP3, M4A, AAC, WAV, OGG ou WEBM, até 50 MB.</p>
                     <form onSubmit={handleJingleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
                       <label className="block text-sm font-semibold">Nome da vinheta
-                        <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
+                        <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1328] px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
                       </label>
                       <label className="block text-sm font-semibold">Arquivo de áudio
-                        <input id="jingle-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="jingle-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0b1328] px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
                       <button disabled={loading || !jingleFile} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar vinheta"}</button>
                     </form>
                   </section>
-                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
                     <h2 className="text-xl font-bold">Vinhetas cadastradas ({jingles.length})</h2>
-                    {jingles.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0 flex-1"><p className="font-bold">{jingle.title}</p><p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")}</p></div><audio controls preload="none" src={trackUrl(jingle.storage_path)} className="h-10 w-full sm:max-w-[220px]" /><button type="button" disabled={loading} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button><button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
+                    {jingles.length === 0 ? <p className="mt-4 text-sm text-slate-400">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div className="min-w-0 flex-1"><p className="font-bold">{jingle.title}</p><p className="text-xs text-slate-400">{new Date(jingle.created_at).toLocaleDateString("pt-BR")}</p></div><audio controls preload="none" src={trackUrl(jingle.storage_path)} className="h-10 w-full sm:max-w-[220px]" /><button type="button" disabled={loading} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button><button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
                   </section>
                 </div>
               )}
               {activeSection === "library" && (
-<section className="rounded-2xl border bg-card p-6 md:p-8">
+<section className="rounded-2xl border border-white/10 bg-[#111b33] p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
+                <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-slate-400">{tracks.length} música(s) cadastrada(s)</p></div>
                 <button onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
               </div>
-              {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
+              {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-slate-400"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
                 <div className="mt-5 divide-y">
                   {tracks.map((track) => (
                     <div key={track.id} className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
-                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
+                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p className="truncate font-bold">{track.title}</p><p className="text-xs text-slate-400">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                       <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
                       <div className="flex flex-wrap items-center gap-2">
                         <div className="flex gap-1">
