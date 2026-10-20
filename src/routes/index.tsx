@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
+import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -59,6 +59,33 @@ function Index() {
   const [sponsors, setSponsors] = useState<RadioSponsor[]>([]);
   const [activeSponsor, setActiveSponsor] = useState(0);
   const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
+  const [showAdminLink, setShowAdminLink] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkAdminAccess = async () => {
+      const session = getRadioSession();
+      if (!session?.user?.id || !session.access_token) {
+        if (active) setShowAdminLink(false);
+        return;
+      }
+      try {
+        const allowed = await isRadioAdmin(session.user.id, session.access_token);
+        if (active) setShowAdminLink(allowed);
+      } catch {
+        if (active) setShowAdminLink(false);
+      }
+    };
+    void checkAdminAccess();
+    const onStorage = () => void checkAdminAccess();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onStorage);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onStorage);
+    };
+  }, []);
 
   useEffect(() => {
     if (sponsors.length < 2) {
@@ -337,10 +364,11 @@ function Index() {
               </svg>
             </div>
           </div>
-          <nav className="hidden gap-8 text-sm font-bold text-primary md:flex">
+          <nav className="hidden items-center gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
             <Link to="/sobre">Sobre</Link>
             <a href="#contato">Contato</a>
+            {showAdminLink && <Link to="/admin" className="rounded-full border border-primary/30 px-4 py-2 text-primary transition hover:bg-primary hover:text-primary-foreground">Admin</Link>}
           </nav>
           <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-5 py-2 text-sm font-bold text-primary-foreground shadow-glow">
             <Radio className="h-4 w-4" /> Ao vivo
