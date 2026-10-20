@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as VideosRouteImport } from './routes/videos'
+import { Route as CompartilharRouteImport } from './routes/compartilhar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,12 +35,18 @@ const VideosRoute = VideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompartilharRoute = CompartilharRouteImport.update({
+  id: '/compartilhar',
+  path: '/compartilhar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
+  '/compartilhar': typeof CompartilharRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -53,10 +60,11 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
+  '/compartilhar': typeof CompartilharRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/sobre' | '/videos'
+  fullPaths: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/admin' | '/sobre'
   id: '__root__' | '/' | '/admin' | '/sobre'
@@ -99,6 +107,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compartilhar': {
+      id: '/compartilhar'
+      path: '/compartilhar'
+      fullPath: '/compartilhar'
+      preLoaderRoute: typeof CompartilharRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +122,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   SobreRoute: SobreRoute,
   VideosRoute: VideosRoute,
+  CompartilharRoute: CompartilharRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
