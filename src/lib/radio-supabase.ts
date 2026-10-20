@@ -217,17 +217,44 @@ export function radioAppDownloadUrl(): string {
 export async function uploadRadioApp(file: File, token: string): Promise<string> {
   if (!/\.apk$/i.test(file.name)) throw new Error("Selecione um arquivo APK válido.");
   if (file.size > 100 * 1024 * 1024) throw new Error("O APK deve ter no máximo 100 MB.");
-  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/radio-assembleia.apk`, {
+
+  // Prefer a freshly refreshed Supabase access token. The admin screen can remain
+  // open long enough for its original JWT to expire before an APK upload starts.
+  const refreshed = await refreshRadioSession();
+  let activeToken = refreshed?.access_token || getRadioSession()?.access_token || token;
+
+  const upload = (accessToken: string) => fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/radio-assembleia.apk`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "audio/mpeg",
       "x-upsert": "true",
     },
     body: file,
   });
-  if (!response.ok) throw new Error(await response.text() || "Não foi possível publicar o APK.");
+
+  let response = await upload(activeToken);
+  if (!response.ok) {
+    const detail = await response.text();
+    if (response.status === 401 || (response.status === 403 && /exp.*claim|timestamp check failed|jwt.*expired/i.test(detail))) {
+      const renewed = await refreshRadioSession();
+      if (renewed?.access_token) {
+        activeToken = renewed.access_token;
+        response = await upload(activeToken);
+      } else {
+        throw new Error("Sua sessão administrativa expirou. Entre novamente no painel e envie o APK outra vez.");
+      }
+    } else {
+      throw new Error(detail || "Não foi possível publicar o APK.");
+    }
+  }
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(/exp.*claim|timestamp check failed|jwt.*expired/i.test(detail)
+      ? "A sessão administrativa expirou durante o envio. Entre novamente no painel e tente outra vez."
+      : detail || "Não foi possível publicar o APK.");
+  }
   return radioAppDownloadUrl();
 }
 
