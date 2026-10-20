@@ -36,6 +36,9 @@ import {
   type RadioUpdate,
   isRadioAdmin,
   createRadioUser,
+  fetchRadioUsers,
+  updateRadioUserRole,
+  type RadioManagedUser,
   fetchRadioVisitors,
   type RadioVisitorPresence,
   extractYouTubeId, fetchAdminYouTubeVideos, saveYouTubeVideo, deleteYouTubeVideo, saveYouTubeVideoOrder,
@@ -91,6 +94,11 @@ function AdminPage() {
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState<"admin" | "user">("user");
+  const [managedUsers, setManagedUsers] = useState<RadioManagedUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editingUserRole, setEditingUserRole] = useState<"admin" | "user">("user");
+  const [savingUserRole, setSavingUserRole] = useState(false);
   const [radioVisitors, setRadioVisitors] = useState<RadioVisitorPresence[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
   const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
@@ -182,6 +190,17 @@ function AdminPage() {
     setLiveBroadcasting(radioState.settings.live_enabled);
     setRequestAuthor(radioState.settings.request_author || "");
   };
+
+  useEffect(() => {
+    if (activeSection !== "access" || !session) return;
+    let cancelled = false;
+    setUsersLoading(true);
+    fetchRadioUsers(session.access_token)
+      .then((users) => { if (!cancelled) setManagedUsers(users); })
+      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : "Erro ao carregar usuários."); })
+      .finally(() => { if (!cancelled) setUsersLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeSection, session]);
 
   useEffect(() => {
     const existing = getRadioSession();
@@ -944,6 +963,8 @@ function AdminPage() {
                         const created = await createRadioUser(newUserEmail, newUserPassword, newUserRole, session.access_token);
                         setNewUserEmail(""); setNewUserPassword(""); setNewUserRole("user");
                         setMessage(`Conta criada para ${created.email} com permissão de ${created.role === "admin" ? "administrador" : "usuário padrão"}.`);
+                        const refreshedUsers = await fetchRadioUsers(session.access_token);
+                        setManagedUsers(refreshedUsers);
                       } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível criar a conta."); }
                       finally { setLoading(false); }
                     }} className="mt-6 space-y-4 rounded-xl border border p-4 md:p-6">
@@ -971,6 +992,64 @@ function AdminPage() {
                       {newUserRole === "admin" && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Atenção: administradores têm acesso às funções de gerenciamento da rádio. Conceda esta permissão somente a pessoas de confiança.</p>}
                       <button type="submit" disabled={loading || !newUserEmail.trim() || newUserPassword.length < 8} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50 sm:w-auto"><UserPlus className="h-4 w-4" />{loading ? "Criando conta..." : "Criar usuário"}</button>
                     </form>
+                  </section>
+                  <section className="rounded-2xl border border bg-card p-5 md:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-bold">Usuários cadastrados</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">Consulte as contas e altere a permissão quando precisar.</p>
+                      </div>
+                      <button type="button" onClick={async () => {
+                        if (!session) return;
+                        setUsersLoading(true); setError("");
+                        try { setManagedUsers(await fetchRadioUsers(session.access_token)); }
+                        catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar a lista."); }
+                        finally { setUsersLoading(false); }
+                      }} disabled={usersLoading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${usersLoading ? "animate-spin" : ""}`} />Atualizar lista</button>
+                    </div>
+                    {usersLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Carregando usuários...</p> : managedUsers.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Nenhum usuário encontrado.</p> : (
+                      <div className="mt-4 overflow-x-auto">
+                        <table className="w-full min-w-[600px] text-left text-sm">
+                          <thead><tr className="border-b text-muted-foreground"><th className="px-3 py-3 font-semibold">E-mail</th><th className="px-3 py-3 font-semibold">Cadastro</th><th className="px-3 py-3 font-semibold">Permissão</th><th className="px-3 py-3 text-right font-semibold">Ação</th></tr></thead>
+                          <tbody>
+                            {managedUsers.map((managedUser) => (
+                              <tr key={managedUser.id} className="border-b last:border-0">
+                                <td className="px-3 py-4 font-medium">{managedUser.email || "E-mail não informado"}</td>
+                                <td className="px-3 py-4 text-muted-foreground">{managedUser.created_at ? new Date(managedUser.created_at).toLocaleDateString("pt-BR") : "—"}</td>
+                                <td className="px-3 py-4">
+                                  {editingUserId === managedUser.id ? (
+                                    <select value={editingUserRole} onChange={(e) => setEditingUserRole(e.target.value as "admin" | "user")} className="rounded-lg border bg-card px-3 py-2">
+                                      <option value="user">Usuário padrão</option><option value="admin">Administrador</option>
+                                    </select>
+                                  ) : (
+                                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${managedUser.role === "admin" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{managedUser.role === "admin" ? "Administrador" : "Usuário padrão"}</span>
+                                  )}
+                                </td>
+                                <td className="px-3 py-4">
+                                  <div className="flex justify-end gap-2">
+                                    {editingUserId === managedUser.id ? <>
+                                      <button type="button" disabled={savingUserRole} onClick={() => setEditingUserId(null)} className="rounded-lg border px-3 py-2 font-semibold">Cancelar</button>
+                                      <button type="button" disabled={savingUserRole || editingUserRole === managedUser.role} onClick={async () => {
+                                        if (!session) return;
+                                        setSavingUserRole(true); setError(""); setMessage("");
+                                        try {
+                                          await updateRadioUserRole(managedUser.id, editingUserRole, session.access_token);
+                                          setManagedUsers(await fetchRadioUsers(session.access_token));
+                                          setEditingUserId(null);
+                                          setMessage(`Permissão de ${managedUser.email} atualizada com sucesso.`);
+                                        } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível alterar a permissão."); }
+                                        finally { setSavingUserRole(false); }
+                                      }} className="rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-50">{savingUserRole ? "Salvando..." : "Salvar"}</button>
+                                    </> : <button type="button" onClick={() => { setEditingUserId(managedUser.id); setEditingUserRole(managedUser.role); }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold hover:bg-muted"><Pencil className="h-4 w-4" />Editar</button>}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    <p className="mt-3 text-xs leading-5 text-muted-foreground">Por segurança, a conta principal não pode ser rebaixada. As alterações são validadas no servidor antes de serem salvas.</p>
                   </section>
                   <section className="rounded-2xl border border bg-card p-5 md:p-6">
                     <h3 className="font-bold">Como funcionam as permissões?</h3>
