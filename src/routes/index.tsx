@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, Phone, MessageCircle, Mail, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube } from "lucide-react";
+import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
+import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -24,15 +24,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const programas = [
-  { hora: "05:00", nome: "Madrugada de Oração", desc: "Comece o dia em comunhão com Deus." },
-  { hora: "08:00", nome: "Louvor da Manhã", desc: "Os melhores hinos e louvores." },
-  { hora: "12:00", nome: "Palavra ao Meio-Dia", desc: "Estudo bíblico e reflexão." },
-  { hora: "15:00", nome: "Hora da Família", desc: "Músicas e mensagens para o lar." },
-  { hora: "19:00", nome: "Culto ao Vivo", desc: "Transmissão direto da igreja." },
-  { hora: "22:00", nome: "Noite de Adoração", desc: "Louvores para encerrar o dia." },
-];
 
 function Index() {
   const audio = useRef<HTMLAudioElement>(null);
@@ -61,7 +52,7 @@ function Index() {
   const [activeSponsor, setActiveSponsor] = useState(0);
   const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
   const [showAdminLink, setShowAdminLink] = useState(false);
-  const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
+  const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);\n  const [programas, setProgramas] = useState<RadioProgram[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -147,6 +138,17 @@ function Index() {
     };
     void loadVideos();
     const interval = window.setInterval(() => void loadVideos(), 60000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadPrograms = async () => {
+      try { const items = await fetchRadioPrograms(); if (active) setProgramas(items); }
+      catch (error) { console.error("Não foi possível carregar a programação:", error); }
+    };
+    void loadPrograms();
+    const interval = window.setInterval(() => void loadPrograms(), 60000);
     return () => { active = false; window.clearInterval(interval); };
   }, []);
 
@@ -488,9 +490,9 @@ function Index() {
         <p className="mt-2 text-muted-foreground">De segunda a domingo, sempre com você.</p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {programas.map((p) => (
-            <div key={p.nome} className="group rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-glow">
+            <div key={p.id} className="group rounded-2xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-glow">
               <div className="flex items-center gap-2 text-sm font-bold text-sky">
-                <Clock className="h-4 w-4" /> {p.hora}
+                <Clock className="h-4 w-4" /> {p.time_label}
               </div>
               <h3 className="mt-3 font-display text-xl text-primary">{p.nome}</h3>
               <p className="mt-1 text-muted-foreground">{p.desc}</p>
@@ -501,23 +503,13 @@ function Index() {
 
       <section id="contato" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {[
-            { icon: MessageCircle, t: "WhatsApp", v: "(94) 91045-646" },
-            { icon: Phone, t: "Telefone", v: "(00) 0000-0000" },
-            { icon: Mail, t: "E-mail", v: "contato@radioad.com.br" },
-          ].map(({ icon: Icon, t, v }) => (
-            <div key={t} className="flex items-center gap-4 rounded-2xl border bg-card p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-flame-gradient text-primary-foreground">
-                <Icon className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-muted-foreground">{t}</p>
-                <p className="font-bold text-primary">{v}</p>
-                {t === "WhatsApp" && <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Chamar no WhatsApp</a>}
-              </div>
-            </div>
-          ))}
+        <p className="mt-3 max-w-2xl text-muted-foreground">Para falar com a equipe da Rádio Assembleia de Deus Tucumã, entre em contato pelo nosso WhatsApp oficial.</p>
+        <div className="mt-8 max-w-xl rounded-2xl border bg-card p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-flame-gradient text-primary-foreground"><MessageCircle className="h-6 w-6" /></div>
+            <div><p className="text-sm font-bold text-muted-foreground">WhatsApp oficial</p><p className="font-bold text-primary">(94) 91045-646</p></div>
+          </div>
+          <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Chamar no WhatsApp</a>
         </div>
       </section>
 
