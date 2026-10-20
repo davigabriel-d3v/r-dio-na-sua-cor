@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe } from "lucide-react";
 import {
@@ -64,7 +65,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "visitors" | "access">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access">("overview");
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -632,6 +633,7 @@ function AdminPage() {
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
                   { id: "updates", label: "Novidades/Atualizações", detail: `${radioUpdates.length} publicada(s)`, icon: Newspaper },
+                  { id: "publications", label: "Publicações da rádio", detail: "Notícias, eventos e plantão", icon: Newspaper },
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                 ] as const).map((item) => {
@@ -650,6 +652,7 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+              {activeSection === "publications" && session && <RadioPublicationsAdmin session={session} />}
               {activeSection === "visitors" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
