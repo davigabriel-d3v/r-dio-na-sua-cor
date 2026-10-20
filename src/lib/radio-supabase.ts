@@ -506,3 +506,72 @@ export async function fetchRadioVisitors(token: string): Promise<RadioVisitorPre
     token,
   );
 }
+
+
+export type RadioYouTubeVideo = {
+  id: string;
+  youtube_id: string;
+  source_url: string;
+  title: string;
+  description: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export function extractYouTubeId(input: string): string | null {
+  try {
+    const url = new URL(input.trim());
+    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+      if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+      else if (/^\\/(embed|shorts|live)\\//.test(url.pathname)) id = url.pathname.split("/")[2] || "";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchYouTubeVideos(): Promise<RadioYouTubeVideo[]> {
+  return request<RadioYouTubeVideo[]>(
+    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at&is_published=eq.true&order=sort_order.asc,created_at.desc",
+    {}, SUPABASE_KEY,
+  );
+}
+
+export async function fetchAdminYouTubeVideos(token: string): Promise<RadioYouTubeVideo[]> {
+  return request<RadioYouTubeVideo[]>(
+    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at&order=sort_order.asc,created_at.desc",
+    {}, token,
+  );
+}
+
+export async function saveYouTubeVideo(
+  values: { id?: string; youtube_id: string; source_url: string; title: string; description: string; is_published: boolean; sort_order: number },
+  token: string,
+): Promise<RadioYouTubeVideo> {
+  const payload = { ...values, title: values.title.trim(), description: values.description.trim(), updated_at: new Date().toISOString() };
+  const rows = await request<RadioYouTubeVideo[]>(
+    values.id ? `rest/v1/radio_youtube_videos?id=eq.${encodeURIComponent(values.id)}` : "rest/v1/radio_youtube_videos",
+    { method: values.id ? "PATCH" : "POST", body: JSON.stringify(payload) },
+    token,
+  );
+  if (!rows[0]) throw new Error("Não foi possível salvar o vídeo.");
+  return rows[0];
+}
+
+export async function deleteYouTubeVideo(id: string, token: string): Promise<void> {
+  await request(`rest/v1/radio_youtube_videos?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
+}
+
+export async function saveYouTubeVideoOrder(videos: RadioYouTubeVideo[], token: string): Promise<void> {
+  for (let index = 0; index < videos.length; index++) {
+    await request(`rest/v1/radio_youtube_videos?id=eq.${encodeURIComponent(videos[index]!.id)}`, {
+      method: "PATCH", body: JSON.stringify({ sort_order: index + 1, updated_at: new Date().toISOString() }),
+    }, token);
+  }
+}
