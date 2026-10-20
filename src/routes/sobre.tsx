@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Info, Radio, MessageCircle, Code2, Home, ListMusic, Headphones } from "lucide-react";
-import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
-
-const RADIO_LOGO = radioLogoAsset.url;
+// Usa o arquivo público compartilhado com a página inicial para manter a logo consistente.
+const RADIO_LOGO = "/logo-512.png";
 
 export const Route = createFileRoute("/sobre")({
   head: () => ({
