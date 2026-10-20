@@ -8,7 +8,7 @@ const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
 
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
-const RADIO_LOGO = radioLogoAsset.url;
+const RADIO_LOGO = "/logo-512.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
