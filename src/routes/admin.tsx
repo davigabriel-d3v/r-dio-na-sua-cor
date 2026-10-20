@@ -103,6 +103,11 @@ function AdminPage() {
   }, [message, error]);
 
   useEffect(() => {
+    if (!session || activeSection !== "videos") return;
+    void refreshYouTubeVideos();
+  }, [session?.access_token, activeSection]);
+
+  useEffect(() => {
     if (!session || activeSection !== "requests") return;
     void refreshMusicRequests();
     const interval = window.setInterval(() => {
