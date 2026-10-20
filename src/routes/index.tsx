@@ -499,7 +499,7 @@ function Index() {
 
       <footer className="bg-deep text-primary-foreground pb-24 md:pb-0">
         <div className="h-1 bg-flame-gradient" />
-        <div className="flex flex-col items-center justify-center gap-2 py-8 text-sm opacity-70"><p>© {new Date().getFullYear()} Rádio Assembleia de Deus</p><a href="/admin" className="opacity-70 transition hover:opacity-100">Área administrativa</a></div>
+        <div className="flex flex-col items-center justify-center gap-2 py-8 text-sm opacity-70"><p>© {new Date().getFullYear()} Rádio Assembleia de Deus</p></div>
       </footer>
 
       {requestOpen && (
