@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube } from "lucide-react";
+import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2 } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -552,7 +552,7 @@ function Index() {
       <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" aria-label="Fale conosco pelo WhatsApp" className="fixed bottom-24 right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-white shadow-xl transition hover:scale-105 hover:bg-[#1fb95a] md:bottom-6 md:right-6"><MessageCircle className="h-6 w-6" /><span className="hidden sm:inline">WhatsApp</span></a>
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-4xl grid-cols-5">
+        <div className="mx-auto grid max-w-5xl grid-cols-6">
           <a href="#inicio" aria-current={activeSection === "inicio" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setActiveSection("inicio"); setRequestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "inicio" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
@@ -572,6 +572,10 @@ function Index() {
           <Link to="/sobre" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Info className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">SOBRE</span>
+          </Link>
+          <Link to="/compartilhar" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Share2 className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-[10px] font-extrabold sm:text-sm">COMPARTILHAR</span>
           </Link>
         </div>
       </nav>
