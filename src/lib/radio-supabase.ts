@@ -80,7 +80,9 @@ async function refreshRadioSession(): Promise<RadioSession | null> {
 async function request<T>(path: string, init: RequestInit = {}, token?: string, retry = true): Promise<T> {
   // Use the newest token from storage when a component still holds an expired one.
   const storedSession = getRadioSession();
-  const activeToken = storedSession?.access_token || token || SUPABASE_KEY;
+  // Requisições públicas devem usar a chave pública, nunca uma sessão administrativa antiga.
+  // Só usa token de usuário quando a função chamadora o fornece explicitamente.
+  const activeToken = token || SUPABASE_KEY;
   const response = await fetch(`${SUPABASE_URL}/${path}`, {
     ...init,
     headers: {
