@@ -86,8 +86,9 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string, 
     ...init,
     headers: {
       apikey: SUPABASE_KEY,
-      // Publishable keys are API keys, not JWTs. Only send Authorization for a real user session token.
-      ...(token && token !== SUPABASE_KEY ? { Authorization: `Bearer ${token}` } : {}),
+      // Explicitly pass the supplied credential for public reads and authenticated admin calls.
+      // Public sponsor/update reads pass the publishable key, matching the homepage feed request pattern.
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       Prefer: "return=representation",
       ...init.headers,
