@@ -52,7 +52,8 @@ function Index() {
   const [activeSponsor, setActiveSponsor] = useState(0);
   const [radioUpdates, setRadioUpdates] = useState<RadioUpdate[]>([]);
   const [showAdminLink, setShowAdminLink] = useState(false);
-  const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);\n  const [programas, setProgramas] = useState<RadioProgram[]>([]);
+  const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
+  const [programas, setProgramas] = useState<RadioProgram[]>([]);
 
   useEffect(() => {
     let active = true;
