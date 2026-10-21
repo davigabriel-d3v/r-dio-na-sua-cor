@@ -1296,6 +1296,17 @@ function AdminPage() {
                         <span><span className="block font-bold">Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Usa o link salvo na seção abaixo; o navegador pode exigir que o ouvinte aperte Play.</span></span>
                       </label>
                     </div>
+                    <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
+                      <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => setPlaybackSource("uploaded")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                          <span className="block font-extrabold">🎵 Músicas baixadas</span><span className="mt-1 block text-sm text-muted-foreground">Tocar os arquivos enviados na Biblioteca de áudios.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "uploaded" ? "✓ SELECIONADO" : "Selecionar"}</span>
+                        </button>
+                        <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => setPlaybackSource("youtube")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                          <span className="block font-extrabold">▶ Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Tocar o vídeo do link salvo na seção YouTube abaixo.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "youtube" ? "✓ SELECIONADO" : "Selecionar"}</span>
+                        </button>
+                      </div>
+                    </div>
                     <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
                         <AudioLines className="h-6 w-6 text-primary" />
