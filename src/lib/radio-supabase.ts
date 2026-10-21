@@ -202,12 +202,38 @@ export async function uploadJingle(file: File, title: string, token: string, use
 }
 
 export async function deleteJingle(jingle: RadioJingle, token: string): Promise<void> {
-  const storageResponse = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${jingle.storage_path.split("/").map(encodeURIComponent).join("/")}`, {
+  const storagePath = `${SUPABASE_URL}/storage/v1/object/radio-audio/${jingle.storage_path.split("/").map(encodeURIComponent).join("/")}`;
+  const isExpiredTokenError = (detail: string) => /"exp".*timestamp check failed|exp.*claim|JWT expired|token is expired/i.test(detail);
+  const removeStorageObject = (accessToken: string) => fetch(storagePath, {
     method: "DELETE",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
   });
-  if (!storageResponse.ok && storageResponse.status !== 404) throw new Error(await storageResponse.text() || "Não foi possível excluir a vinheta.");
-  await request(`rest/v1/radio_jingles?id=eq.${jingle.id}`, { method: "DELETE" }, token);
+
+  // O upload usa token do Supabase que expira; renovar antes de excluir evita
+  // que o Storage retorne 403 por uma sessão administrativa antiga.
+  const renewed = await refreshRadioSession();
+  let activeToken = renewed?.access_token || getRadioSession()?.access_token || token;
+  let storageResponse = await removeStorageObject(activeToken);
+  if (!storageResponse.ok && storageResponse.status !== 404) {
+    const detail = await storageResponse.text();
+    if ((storageResponse.status === 401 || storageResponse.status === 403) && isExpiredTokenError(detail)) {
+      const retrySession = await refreshRadioSession();
+      if (!retrySession?.access_token) {
+        throw new Error("Sua sessão administrativa expirou. Saia do painel, entre novamente e tente apagar a vinheta.");
+      }
+      activeToken = retrySession.access_token;
+      storageResponse = await removeStorageObject(activeToken);
+      if (!storageResponse.ok && storageResponse.status !== 404) {
+        const retryDetail = await storageResponse.text();
+        throw new Error(isExpiredTokenError(retryDetail)
+          ? "Sua sessão administrativa expirou novamente. Entre no painel e tente apagar a vinheta."
+          : retryDetail || "Não foi possível excluir o arquivo da vinheta.");
+      }
+    } else {
+      throw new Error(detail || "Não foi possível excluir o arquivo da vinheta.");
+    }
+  }
+  await request(`rest/v1/radio_jingles?id=eq.${jingle.id}`, { method: "DELETE" }, activeToken);
 }
 
 export function radioAppDownloadUrl(): string {
