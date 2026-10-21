@@ -222,8 +222,22 @@ function Index() {
       // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
     };
   }, [audioSource, volume]);
+  const radioDuckRef = useRef(false);
+  const duckRadioForJingle = () => {
+    const mainAudio = audio.current;
+    if (!mainAudio || radioDuckRef.current) return;
+    radioDuckRef.current = true;
+    mainAudio.volume = Math.min(mainAudio.volume, 0.12);
+  };
+  const restoreRadioAfterJingle = () => {
+    const mainAudio = audio.current;
+    if (!mainAudio || !radioDuckRef.current) return;
+    radioDuckRef.current = false;
+    mainAudio.volume = volume / 100;
+  };
+
   useEffect(() => {
-    if (audio.current) audio.current.volume = volume / 100;
+    if (audio.current) audio.current.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : volume / 100;
     if (jingleAudio.current) jingleAudio.current.volume = volume / 100;
     liveAudioElementsRef.current.forEach((element) => { element.volume = volume / 100; });
   }, [volume]);
@@ -374,6 +388,7 @@ function Index() {
 
       overlay.src = trackUrl(jingle.storage_path);
       overlay.currentTime = 0;
+      duckRadioForJingle();
       void overlay.play().then(() => {
         lastAutoJingleId.current = jingle.id;
         autoJingleIndex.current = (nextIndex + 1) % list.length;
@@ -415,7 +430,7 @@ function Index() {
 
   return (
     <div className="min-h-screen">
-      <audio ref={jingleAudio} preload="none" aria-hidden="true" />
+      <audio ref={jingleAudio} preload="none" aria-hidden="true" onPlay={duckRadioForJingle} onEnded={restoreRadioAfterJingle} onPause={restoreRadioAfterJingle} onError={restoreRadioAfterJingle} />
       {youtubeMusicId && <div className="mx-auto max-w-6xl px-5 pt-4"><div className="rounded-2xl border bg-card p-4"><p className="mb-2 text-sm font-bold">Música personalizada do YouTube</p><div className="aspect-video max-w-xl"><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=0&playsinline=1&rel=0`} title="Música personalizada do YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full rounded-xl border-0" /></div><p className="mt-2 text-xs text-muted-foreground">Toque em Play no vídeo para ouvir. A reprodução segue as regras do YouTube.</p></div></div>}
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
