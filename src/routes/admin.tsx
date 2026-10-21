@@ -869,10 +869,10 @@ function AdminPage() {
             <p className="mt-4 text-xs text-muted-foreground">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
           </section>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
-            <aside className="h-fit rounded-2xl border border bg-card p-3 shadow-xl lg:sticky lg:top-6">
+          <div className="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)]">
+            <aside className="h-fit rounded-2xl border border bg-card p-3 shadow-xl md:sticky md:top-6">
               <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu de edição</p>
-              <nav aria-label="Categorias administrativas" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1">
+              <nav aria-label="Categorias administrativas" className="grid grid-cols-1 gap-2">
                 {([
                   { id: "overview", label: "Dashboard", detail: "Indicadores e atalhos", icon: LayoutDashboard },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
@@ -896,7 +896,7 @@ function AdminPage() {
                       aria-current={selected ? "page" : undefined}
                       className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${selected ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted"}`}>
                       <Icon className="h-5 w-5 shrink-0" />
-                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`hidden text-xs sm:block lg:block ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
+                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`hidden text-xs md:block ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
                     </button>
                   );
                 })}
