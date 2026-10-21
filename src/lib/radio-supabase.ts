@@ -214,6 +214,22 @@ export function radioAppDownloadUrl(): string {
   return `${trackUrl("radio-assembleia.apk")}?download=Radio-Assembleia-de-Deus-Tucuma.apk`;
 }
 
+export async function deleteRadioApp(token: string): Promise<void> {
+  const refreshed = await refreshRadioSession();
+  const activeToken = refreshed?.access_token || getRadioSession()?.access_token || token;
+  const currentSession = getRadioSession();
+  if (!currentSession?.user?.id || !(await isRadioAdmin(currentSession.user.id, activeToken))) {
+    throw new Error("Somente administradores podem excluir o aplicativo.");
+  }
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/radio-assembleia.apk`, {
+    method: "DELETE",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${activeToken}` },
+  });
+  if (!response.ok && response.status !== 404) {
+    throw new Error(await response.text() || "Não foi possível excluir o APK salvo.");
+  }
+}
+
 export async function uploadRadioApp(file: File, token: string): Promise<string> {
   if (!/\.apk$/i.test(file.name)) throw new Error("Selecione um arquivo APK válido.");
   if (file.size > 100 * 1024 * 1024) throw new Error("O APK deve ter no máximo 100 MB.");
