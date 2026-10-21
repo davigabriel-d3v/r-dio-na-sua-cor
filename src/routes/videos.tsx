@@ -89,10 +89,11 @@ function VideosPage() {
     const initPlayer = () => {
       if (disposed || !w.YT?.Player || playerRef.current) return;
       try {
+        const latestSelected = videos.find(video => video.id === selectedIdRef.current) ?? selected;
         playerRef.current = new w.YT.Player("youtube-featured-player", {
           width: "100%",
           height: "100%",
-          videoId: selected.youtube_id,
+          videoId: latestSelected.youtube_id,
           playerVars: { autoplay: 0, rel: 0, playsinline: 1, origin: window.location.origin },
           events: {
             onStateChange: (event: YouTubePlayerEvent) => {
