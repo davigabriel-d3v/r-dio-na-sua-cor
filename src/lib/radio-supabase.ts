@@ -692,9 +692,14 @@ export async function uploadRadioVideo(file: File, title: string, description: s
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-") || "video.mp4";
   const path = "videos/" + crypto.randomUUID() + "-" + safeName;
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  // Some browsers label MPEG files as video/mpeg, which may be blocked by the
+  // storage bucket MIME allowlist. Send the original bytes with a generic type
+  // and retain the real filename/extension for playback and download handling.
+  const detectedMime = file.type || "application/octet-stream";
+  const uploadMime = detectedMime === "video/mpeg" ? "application/octet-stream" : detectedMime;
   const upload = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": file.type || "video/mp4", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": uploadMime, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Não foi possível enviar o vídeo.");
