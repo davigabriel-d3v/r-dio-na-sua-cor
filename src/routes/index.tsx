@@ -202,6 +202,7 @@ function Index() {
 
   const [audioSource, setAudioSource] = useState(() => typeof document !== "undefined" ? (document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.src || STREAM_URL : STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
+  const [youtubeMusicId, setYoutubeMusicId] = useState("");
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
 
@@ -322,15 +323,21 @@ function Index() {
         if (settings.live_enabled) {
           setTrackTitle("Transmissão ao vivo");
         } else if (!settings.custom_mode) {
+          setYoutubeMusicId("");
           endedTrackId.current = null;
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
+        } else if (settings.youtube_video_url) {
+          const match = settings.youtube_video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+          if (match?.[1]) { setYoutubeMusicId(match[1]); setAudioSource(STREAM_URL); setTrackTitle("Música do YouTube"); }
         } else if (track && endedTrackId.current !== track.id) {
+          setYoutubeMusicId("");
           activeTrackId.current = track.id;
           endedTrackId.current = null;
           setAudioSource(trackUrl(track.storage_path));
           setTrackTitle(track.title);
         } else if (!track) {
+          setYoutubeMusicId("");
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
         }
@@ -406,6 +413,7 @@ function Index() {
   return (
     <div className="min-h-screen">
       <audio ref={jingleAudio} preload="none" aria-hidden="true" />
+      {youtubeMusicId && <div className="mx-auto max-w-6xl px-5 pt-4"><div className="rounded-2xl border bg-card p-4"><p className="mb-2 text-sm font-bold">Música personalizada do YouTube</p><div className="aspect-video max-w-xl"><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=0&playsinline=1&rel=0`} title="Música personalizada do YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full rounded-xl border-0" /></div><p className="mt-2 text-xs text-muted-foreground">Toque em Play no vídeo para ouvir. A reprodução segue as regras do YouTube.</p></div></div>}
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <div className="flex min-w-0 items-center gap-3">
