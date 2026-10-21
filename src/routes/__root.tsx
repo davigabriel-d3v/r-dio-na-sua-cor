@@ -9,7 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -113,6 +113,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [persistentYouTubeId, setPersistentYouTubeId] = useState("");
+  useEffect(() => {
+    const readVideo = () => { try { setPersistentYouTubeId(window.localStorage.getItem("radio_persistent_youtube_id") || ""); } catch { setPersistentYouTubeId(""); } };
+    readVideo(); window.addEventListener("radio-youtube-source-change", readVideo);
+    return () => window.removeEventListener("radio-youtube-source-change", readVideo);
+  }, []);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   useEffect(() => {
@@ -155,6 +161,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Este elemento vive na rota raiz para a transmissão continuar durante a navegação. */}
       <audio id="radio-main-audio" preload="none" />
+{persistentYouTubeId && <div className="fixed bottom-20 right-3 z-[80] w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
+<div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
+<button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
+<div className="aspect-video overflow-hidden rounded-lg"><iframe key={persistentYouTubeId} src={"https://www.youtube-nocookie.com/embed/" + persistentYouTubeId + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1"} title="Player persistente da rádio" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" /></div></div>}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
