@@ -41,6 +41,10 @@ import {
   type RadioManagedUser,
   fetchRadioVisitors,
   type RadioVisitorPresence,
+  fetchRadioSimulatedListeners,
+  addRadioSimulatedListener,
+  removeRadioSimulatedListener,
+  type RadioSimulatedListener,
   extractYouTubeId, fetchAdminYouTubeVideos, saveYouTubeVideo, deleteYouTubeVideo, saveYouTubeVideoOrder, uploadRadioVideo, updateRadioVideoMetadata,
   type RadioYouTubeVideo,
   uploadRadioApp,
@@ -101,10 +105,18 @@ function AdminPage() {
   const [savingUserRole, setSavingUserRole] = useState(false);
   const [radioVisitors, setRadioVisitors] = useState<RadioVisitorPresence[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
-  const [fakeListeners, setFakeListeners] = useState(0);
+  const [simulatedListeners, setSimulatedListeners] = useState<RadioSimulatedListener[]>([]);
   const [fakeListenersOpen, setFakeListenersOpen] = useState(false);
-  useEffect(() => { try { const value = Number(window.localStorage.getItem("radio-admin-simulated-listeners") || 0); if (Number.isFinite(value) && value >= 0) setFakeListeners(Math.floor(value)); } catch { /* local storage unavailable */ } }, []);
-  const changeFakeListeners = (delta: number) => setFakeListeners((current) => { const next = Math.max(0, Math.min(10000, current + delta)); try { window.localStorage.setItem("radio-admin-simulated-listeners", String(next)); } catch { /* local storage unavailable */ } return next; });
+  const fakeListeners = simulatedListeners.length;
+  const refreshSimulatedListeners = async (token: string) => setSimulatedListeners(await fetchRadioSimulatedListeners(token));
+  const changeFakeListeners = async (delta: number) => {
+    if (!session) return;
+    try {
+      if (delta > 0) await addRadioSimulatedListener(session.access_token);
+      else if (simulatedListeners.length > 0) await removeRadioSimulatedListener(simulatedListeners[simulatedListeners.length - 1]!.id, session.access_token);
+      await refreshSimulatedListeners(session.access_token);
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar os ouvintes."); }
+  };
   const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [youtubeTitle, setYoutubeTitle] = useState("");
@@ -147,8 +159,8 @@ function AdminPage() {
     let mounted = true;
     const refreshVisitors = async () => {
       try {
-        const visitors = await fetchRadioVisitors(session.access_token);
-        if (mounted) setRadioVisitors(visitors);
+        const [visitors, simulated] = await Promise.all([fetchRadioVisitors(session.access_token), fetchRadioSimulatedListeners(session.access_token)]);
+        if (mounted) { setRadioVisitors(visitors); setSimulatedListeners(simulated); }
       } catch (e) {
         if (mounted) setError(e instanceof Error ? e.message : "Não foi possível carregar os visitantes conectados.");
       } finally {
@@ -825,7 +837,7 @@ function AdminPage() {
           {session && <button onClick={logout} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><LogOut className="h-4 w-4" /> Sair</button>}
         </div>
       </header>
-      {fakeListenersOpen && session && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFakeListenersOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="fake-listeners-title" className="w-full max-w-md rounded-2xl border bg-card p-6 text-foreground shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-amber-700">Ferramenta administrativa</p><h2 id="fake-listeners-title" className="mt-1 text-xl font-extrabold">Ouvintes simulados</h2></div><button type="button" onClick={() => setFakeListenersOpen(false)} className="rounded-lg px-2 py-1 text-xl hover:bg-muted" aria-label="Fechar">×</button></div><p className="mt-3 text-sm text-muted-foreground">Entradas de demonstração, separadas da audiência real.</p><div className="my-6 rounded-xl bg-muted/50 p-5 text-center"><p className="text-sm text-muted-foreground">Total simulado neste navegador</p><p className="mt-1 text-4xl font-extrabold text-primary">{fakeListeners}</p></div><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => changeFakeListeners(1)} disabled={fakeListeners >= 10000} className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50">+ Adicionar</button><button type="button" onClick={() => changeFakeListeners(-1)} disabled={fakeListeners <= 0} className="rounded-xl border px-4 py-3 font-bold hover:bg-muted disabled:opacity-50">− Remover</button></div><p className="mt-4 text-xs text-muted-foreground">Salvo neste navegador; não representa conexões reais nem sincroniza entre dispositivos.</p></section></div>}
+      {fakeListenersOpen && session && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFakeListenersOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="fake-listeners-title" className="w-full max-w-md rounded-2xl border bg-card p-6 text-foreground shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-amber-700">Ferramenta administrativa</p><h2 id="fake-listeners-title" className="mt-1 text-xl font-extrabold">Ouvintes simulados</h2></div><button type="button" onClick={() => setFakeListenersOpen(false)} className="rounded-lg px-2 py-1 text-xl hover:bg-muted" aria-label="Fechar">×</button></div><p className="mt-3 text-sm text-muted-foreground">Cada ouvinte recebe um código único e fica sincronizado entre os dispositivos do painel.</p><div className="my-6 rounded-xl bg-muted/50 p-5 text-center"><p className="text-sm text-muted-foreground">Ouvintes simulados sincronizados</p><p className="mt-1 text-4xl font-extrabold text-primary">{fakeListeners}</p></div><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => { void changeFakeListeners(1); }} disabled={fakeListeners >= 10000} className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50">+ Adicionar</button><button type="button" onClick={() => { void changeFakeListeners(-1); }} disabled={fakeListeners <= 0} className="rounded-xl border px-4 py-3 font-bold hover:bg-muted disabled:opacity-50">− Remover</button></div><div className="mt-5 max-h-52 space-y-2 overflow-y-auto">{simulatedListeners.map((listener) => <div key={listener.id} className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"><span className="font-mono font-bold">{listener.code}</span><span className="text-muted-foreground">Simulado</span></div>)}</div><p className="mt-4 text-xs text-muted-foreground">Os códigos são únicos e a lista é compartilhada entre os dispositivos que acessam este painel.</p></section></div>}
       <div className="mx-auto w-full max-w-[1600px] px-5 py-7 md:px-8 md:py-9">
         <div className="mb-8 flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm"><Radio className="h-7 w-7" /></div>
@@ -980,14 +992,14 @@ function AdminPage() {
                       <button type="button" onClick={() => { if (!session) return; setVisitorsLoading(true); void fetchRadioVisitors(session.access_token).then(setRadioVisitors).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar visitantes.")).finally(() => setVisitorsLoading(false)); }} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar</button>
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length + fakeListeners}</p><p className="mt-1 text-xs text-muted-foreground">Visitantes ativos e ouvintes adicionados</p></div>
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length + simulatedListeners.length}</p><p className="mt-1 text-xs text-muted-foreground">Visitantes ativos e ouvintes adicionados</p></div>
                       <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Atualização automática</p><p className="mt-1 text-lg font-bold">A cada 15 segundos</p></div>
                     </div>
-                    {radioVisitors.length === 0 && fakeListeners === 0 ? (
+                    {radioVisitors.length === 0 && simulatedListeners.length === 0 ? (
                       <div className="mt-5 rounded-xl border border-dashed p-8 text-center"><Globe className="mx-auto h-8 w-8 text-muted-foreground" /><h3 className="mt-3 font-bold">Nenhum visitante ativo encontrado</h3><p className="mt-1 text-sm text-muted-foreground">Quando alguém abrir o site, aparecerá aqui em alguns segundos.</p></div>
                     ) : (
                       <div className="mt-5 space-y-3">
-                        {Array.from({ length: fakeListeners }, (_, index) => ({ visitor_id: `simulated-${index + 1}`, index })).map((simulated) => (<article key={simulated.visitor_id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {simulated.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">/</span></p></div></div><div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Ativo agora</p></div></article>))}
+                        {simulatedListeners.map((simulated) => (<article key={simulated.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {simulated.code}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">/</span></p></div></div><div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Ativo agora</p></div></article>))}
                         {radioVisitors.map((visitor) => (
                           <article key={visitor.visitor_id} className="flex flex-col gap-3 rounded-xl border border p-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {visitor.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">{visitor.page_path}</span></p></div></div>
