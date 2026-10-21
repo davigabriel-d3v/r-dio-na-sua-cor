@@ -16,10 +16,11 @@ export const Route = createFileRoute("/videos")({
 function getVimeoId(sourceUrl: string | null | undefined): string | null {
   if (!sourceUrl) return null;
   try {
-    const url = new URL(sourceUrl);
-    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
-    if (host === "vimeo.com") return url.pathname.match(/^\\/(\\d+)\\/?$/)?.[1] ?? null;
-    if (host === "player.vimeo.com") return url.pathname.match(/^\\/video\\/(\\d+)\\/?$/)?.[1] ?? null;
+    const url = new URL(sourceUrl.trim());
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (host === "vimeo.com" && parts.length === 1 && /^\d+$/.test(parts[0]!)) return parts[0]!;
+    if (host === "player.vimeo.com" && parts.length === 2 && parts[0] === "video" && /^\d+$/.test(parts[1]!)) return parts[1]!;
   } catch { /* Ignore malformed URLs and treat them as non-Vimeo. */ }
   return null;
 }
