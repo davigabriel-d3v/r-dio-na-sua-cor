@@ -109,6 +109,12 @@ function AdminPage() {
   const [visitorsLoading, setVisitorsLoading] = useState(false);
   const [simulatedListeners, setSimulatedListeners] = useState<RadioSimulatedListener[]>([]);
   const [fakeListenersOpen, setFakeListenersOpen] = useState(false);
+  const [fakeListenersPin, setFakeListenersPin] = useState("");
+  const [fakeListenersUnlocked, setFakeListenersUnlocked] = useState(false);
+  const [fakeListenersPinError, setFakeListenersPinError] = useState("");
+  const openFakeListeners = () => { setFakeListenersOpen(true); setFakeListenersUnlocked(false); setFakeListenersPin(""); setFakeListenersPinError(""); };
+  const closeFakeListeners = () => { setFakeListenersOpen(false); setFakeListenersUnlocked(false); setFakeListenersPin(""); setFakeListenersPinError(""); };
+  const unlockFakeListeners = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (fakeListenersPin === "2240") { setFakeListenersUnlocked(true); setFakeListenersPinError(""); } else { setFakeListenersPinError("PIN incorreto. Tente novamente."); setFakeListenersPin(""); } };
   const fakeListeners = simulatedListeners.length;
   const refreshSimulatedListeners = async (token: string) => setSimulatedListeners(await fetchRadioSimulatedListeners(token));
   const changeFakeListeners = async (delta: number) => {
