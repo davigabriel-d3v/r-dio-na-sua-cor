@@ -979,7 +979,7 @@ function AdminPage() {
                       <button type="button" onClick={() => { if (!session) return; setVisitorsLoading(true); void Promise.all([fetchRadioVisitors(session.access_token), fetchRadioSimulatedListeners(session.access_token)]).then(([visitors, simulated]) => { setRadioVisitors(visitors); setSimulatedListeners(simulated); }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar visitantes.")).finally(() => setVisitorsLoading(false)); }} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar</button>
                     </div>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length + simulatedListeners.length}</p><p className="mt-1 text-xs text-muted-foreground">Visitantes ativos e ouvintes adicionados</p></div>
+                      <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Conectados agora</p><p className="mt-1 text-3xl font-bold text-primary">{radioVisitors.length + simulatedListeners.length}</p><p className="mt-1 text-xs text-muted-foreground">Visitantes ativos</p></div>
                       <div className="rounded-xl bg-muted/50 p-4"><p className="text-sm text-muted-foreground">Atualização automática</p><p className="mt-1 text-lg font-bold">A cada 15 segundos</p></div>
                     </div>
                     {radioVisitors.length === 0 && simulatedListeners.length === 0 ? (
