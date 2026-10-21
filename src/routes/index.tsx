@@ -501,7 +501,6 @@ function Index() {
       </section>
 
 
-      {youtubeMusicId && <div className="mx-auto max-w-6xl px-5 pt-4"><div className="rounded-2xl border bg-card p-4"><p className="mb-2 text-sm font-bold">Música personalizada do YouTube</p><div className="aspect-video max-w-xl"><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`} title="Player da rádio — música do YouTube" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full rounded-xl border-0" /></div><p className="mt-2 text-xs text-muted-foreground">Este é o player que transmite a música escolhida. Se o navegador bloquear o início automático, toque em Play aqui no vídeo; a transmissão ao vivo fica pausada enquanto esta música estiver selecionada.</p></div></div>}
 
       {sponsors.length > 0 && (
         <section aria-labelledby="sponsors-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
@@ -527,6 +526,8 @@ function Index() {
         </section>
       )}
 
+
+      {youtubeMusicId && <div className="mx-auto max-w-6xl px-5 pt-4"><div className="rounded-2xl border bg-card p-4"><p className="mb-2 text-sm font-bold">Música personalizada do YouTube</p><div className="aspect-video max-w-xl"><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`} title="Player da rádio — música do YouTube" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full rounded-xl border-0" /></div><p className="mt-2 text-xs text-muted-foreground">Este é o player que transmite a música escolhida. Se o navegador bloquear o início automático, toque em Play aqui no vídeo; a transmissão ao vivo fica pausada enquanto esta música estiver selecionada.</p></div></div>}
 
       <RadioPublicationsFeed />
 
