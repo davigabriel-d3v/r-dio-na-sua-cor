@@ -1210,7 +1210,7 @@ function AdminPage() {
                         <article key={item.id} className={`rounded-xl border border p-4 ${item.is_read ? "bg-card" : "border-primary/40 bg-primary/5"}`}>
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{item.song_name}</h3><span className={`rounded-full px-2 py-1 text-xs font-bold ${item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>{item.is_read ? "Lido" : "Novo"}</span></div>
+                              <div className="flex flex-wrap items-center gap-2"><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.song_name)}`} target="_blank" rel="noopener noreferrer" title={`Pesquisar "${item.song_name}" no YouTube`} className="font-bold text-primary underline-offset-4 hover:underline focus-visible:underline">{item.song_name}</a><span className={`rounded-full px-2 py-1 text-xs font-bold ${item.is_read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>{item.is_read ? "Lido" : "Novo"}</span></div>
                               <p className="mt-1 text-sm">Pedido por <strong>{item.person_name}</strong></p>
                               {item.message && <p className="mt-3 whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm">{item.message}</p>}
                               <p className="mt-3 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
