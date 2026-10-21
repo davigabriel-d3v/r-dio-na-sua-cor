@@ -37,6 +37,8 @@ function Index() {
   const lastJingleAt = useRef(Date.now());
   const lastJingleSlot = useRef<number>(Math.floor(Date.now() / (15 * 60_000)));
   const lastAutoJingleId = useRef<string | null>(null);
+  const autoJingleIndex = useRef(0);
+  const autoJingleOrderKey = useRef("");
   const lastBroadcastJingleAt = useRef<string | null>(null);
   const broadcastJingleInitialized = useRef(false);
   const [playing, setPlaying] = useState(() => typeof document !== "undefined" && !((document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.paused ?? true));
@@ -234,7 +236,16 @@ function Index() {
       try {
         const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
-        jinglesRef.current = jingles;
+        const orderedJingles = [...jingles].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
+        const orderKey = orderedJingles.map((item) => item.id).join("|");
+        if (orderKey !== autoJingleOrderKey.current) {
+          autoJingleOrderKey.current = orderKey;
+          jinglesRef.current = orderedJingles;
+          const lastIndex = orderedJingles.findIndex((item) => item.id === lastAutoJingleId.current);
+          autoJingleIndex.current = lastIndex >= 0 ? (lastIndex + 1) % Math.max(orderedJingles.length, 1) : 0;
+        } else {
+          jinglesRef.current = orderedJingles;
+        }
         setCurrentRequestAuthor(settings.request_author_track_id && settings.request_author_track_id === track?.id ? (settings.request_author || "") : "");
         const broadcastJingleAt = settings.active_jingle_started_at;
         if (!broadcastJingleInitialized.current) {
@@ -325,16 +336,14 @@ function Index() {
       const currentSlot = Math.floor(now / intervalMs);
       if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
-      // Alinha os disparos de todos os navegadores aos mesmos limites de tempo.
-      if (currentSlot <= lastJingleSlot.current) return;
+      // Conta o intervalo a partir da última vinheta realmente iniciada.
+      if (now - lastJingleAt.current < intervalMs) return;
       lastJingleSlot.current = currentSlot;
       const list = jinglesRef.current;
       if (list.length === 0) return;
 
-      // Sempre avança para a próxima vinheta da lista, sem voltar à primeira
-      // em cada sincronização do rádio.
-      const previousIndex = list.findIndex((item) => item.id === lastAutoJingleId.current);
-      const nextIndex = previousIndex < 0 ? 0 : (previousIndex + 1) % list.length;
+      // Reproduz todas em sequência: a mais antiga primeiro, depois a próxima.
+      const nextIndex = autoJingleIndex.current % list.length;
       const jingle = list[nextIndex];
       if (!jingle) return;
 
@@ -342,6 +351,7 @@ function Index() {
       overlay.currentTime = 0;
       void overlay.play().then(() => {
         lastAutoJingleId.current = jingle.id;
+        autoJingleIndex.current = (nextIndex + 1) % list.length;
         lastJingleAt.current = Date.now();
       }).catch((error) => {
         console.error("Não foi possível reproduzir a vinheta:", jingle.title, error);
