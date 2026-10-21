@@ -65,7 +65,9 @@ function VideosPage() {
       .then(items => {
         if (!active) return;
         setVideos(items);
-        setSelectedId(items[0]?.id ?? null);
+        const requestedVideoId = new URLSearchParams(window.location.search).get("video");
+        const requestedVideo = items.find(video => video.id === requestedVideoId);
+        setSelectedId(requestedVideo?.id ?? items[0]?.id ?? null);
         const audio = radioAudio.current;
         // Pause only when a video is actually available, preserving the previous state.
         if (items.length && audio && !audio.paused) {
