@@ -77,6 +77,7 @@ function AdminPage() {
   const [jingleCountdown, setJingleCountdown] = useState(15 * 60);
   const [selectedTrack, setSelectedTrack] = useState("");
   const [customMode, setCustomMode] = useState(false);
+  const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -211,6 +212,7 @@ function AdminPage() {
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
+    setYoutubeMusicUrl(radioState.settings.youtube_video_url || "");
     setLiveBroadcasting(radioState.settings.live_enabled);
     setRequestAuthor(radioState.settings.request_author || "");
   };
@@ -380,10 +382,10 @@ function AdminPage() {
     setLoading(true);
     setError("");
     try {
-      if (next && !selectedTrack) throw new Error("Selecione ou envie uma música antes de ativar o modo personalizado.");
-      await updateRadioSettings({ custom_mode: next }, session.access_token);
+      if (next && !selectedTrack && !youtubeMusicUrl.trim()) throw new Error("Cole um link do YouTube ou selecione/envie uma música antes de ativar o modo personalizado.");
+      await updateRadioSettings({ custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null }, session.access_token);
       setCustomMode(next);
-      setMessage(next ? "Modo personalizado ativado. A música selecionada será reproduzida no site." : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
+      setMessage(next ? (youtubeMusicUrl.trim() ? "Modo personalizado ativado com o link do YouTube. Os ouvintes precisarão iniciar a reprodução no player incorporado." : "Modo personalizado ativado. A música selecionada será reproduzida no site.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível alterar o modo.");
     } finally {
@@ -1305,6 +1307,18 @@ function AdminPage() {
                       <button type="button" onClick={clearRequestAuthor} disabled={loading} className="rounded-xl border px-5 py-3 font-bold disabled:opacity-50">Apagar nome</button>
                     </form>
                     <p className="mt-3 text-xs text-muted-foreground">Música selecionada: {tracks.find((track) => track.id === selectedTrack)?.title || "nenhuma"}. O nome salvo permanece após sair do painel; você pode editar e salvar outro nome ou usar “Apagar nome”. Ao trocar de música, o campo só será preenchido se houver um nome salvo para aquela faixa.</p>
+                  </section>
+
+                  <section className="rounded-2xl border border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Música pelo YouTube</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Cole o link de uma música do YouTube e salve. A reprodução será feita pelo player oficial incorporado do YouTube.</p>
+                    <form onSubmit={async (event) => { event.preventDefault(); if (!session) return; const url = youtubeMusicUrl.trim(); if (url && !extractYouTubeId(url)) { setError("Cole um link válido do YouTube."); return; } setLoading(true); setError(""); setMessage(""); try { await updateRadioSettings({ youtube_video_url: url || null }, session.access_token); setMessage(url ? "Link do YouTube salvo. Ative a música personalizada para usar este player." : "Link do YouTube removido."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar o link."); } finally { setLoading(false); } }} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <label className="block flex-1 text-sm font-semibold">Link da música no YouTube
+                        <input type="url" value={youtubeMusicUrl} onChange={e => setYoutubeMusicUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="mt-2 w-full rounded-xl border bg-card px-4 py-3 font-normal" />
+                      </label>
+                      <button type="submit" disabled={loading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar link"}</button>
+                    </form>
+                    <p className="mt-3 text-xs text-muted-foreground">O YouTube pode exigir que cada ouvinte aperte Play e alguns vídeos não permitem reprodução incorporada.</p>
                   </section>
 
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
