@@ -650,15 +650,14 @@ function AdminPage() {
     if (!session || loading) return;
     if (!youtubeTitle.trim()) { setError("Informe um título para o vídeo."); return; }
     const vimeoEmbedUrl = normalizeVimeoEmbedUrl(youtubeUrl);
-    const youtubeId = extractYouTubeId(youtubeUrl);
-    if (!vimeoEmbedUrl && !youtubeId) { setError("Cole o link de incorporação do Vimeo (player.vimeo.com/video/...) ou um link válido do YouTube."); return; }
+    if (!vimeoEmbedUrl) { setError("Cole um link de incorporação válido do Vimeo (https://player.vimeo.com/video/...)."); return; }
     setLoading(true); setError(""); setMessage("");
     try {
       let saved: RadioYouTubeVideo;
       const existing = editingYoutubeId ? youtubeVideos.find(v => v.id === editingYoutubeId) : undefined;
       saved = await saveYouTubeVideo({
         ...(editingYoutubeId ? { id: editingYoutubeId } : {}),
-        youtube_id: vimeoEmbedUrl ? "vimeo" : youtubeId!,
+        youtube_id: "vimeo",
         source_url: vimeoEmbedUrl || youtubeUrl.trim(),
         title: youtubeTitle.trim(), description: youtubeDescription.trim(),
         is_published: true, sort_order: existing?.sort_order ?? youtubeVideos.length + 1,
