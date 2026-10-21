@@ -628,8 +628,8 @@ export async function deleteRadioProgram(id: string, token: string): Promise<voi
 
 export type RadioYouTubeVideo = {
   id: string;
-  youtube_id: string;
-  source_url: string;
+  youtube_id: string | null;
+  source_url: string | null;
   title: string;
   description: string;
   is_published: boolean;
@@ -709,6 +709,15 @@ export async function uploadRadioVideo(file: File, title: string, description: s
     await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } }).catch(() => {});
     throw error;
   }
+}
+
+export async function updateRadioVideoMetadata(id: string, title: string, description: string, token: string): Promise<RadioYouTubeVideo> {
+  const rows = await request<RadioYouTubeVideo[]>(`rest/v1/radio_youtube_videos?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ title: title.trim(), description: description.trim(), updated_at: new Date().toISOString() }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível atualizar os dados do vídeo.");
+  return rows[0];
 }
 
 export function radioVideoUrl(path: string): string {
