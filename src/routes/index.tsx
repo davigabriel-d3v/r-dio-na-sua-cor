@@ -328,6 +328,9 @@ function Index() {
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
         } else if (settings.youtube_video_url) {
+          if (audio.current && !audio.current.paused) audio.current.pause();
+          if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
+          setPlaying(false);
           const match = settings.youtube_video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
           if (match?.[1]) { setYoutubeMusicId(match[1]); setAudioSource(STREAM_URL); setTrackTitle("Música do YouTube"); }
         } else if (track && endedTrackId.current !== track.id) {
