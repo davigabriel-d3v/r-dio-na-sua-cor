@@ -665,11 +665,20 @@ function AdminPage() {
   };
 
   const removeYouTubeVideo = async (video: RadioYouTubeVideo) => {
-    if (!session || loading || !window.confirm(`Excluir o vídeo “${video.title}”?`)) return;
+    if (!session || loading) return;
+    if (!video || typeof video.id !== "string" || !video.id.trim() || video.id === "undefined" || video.id === "null") {
+      setError("Não foi possível identificar este vídeo. Atualize a página e tente novamente.");
+      return;
+    }
+    if (!window.confirm(`Excluir o vídeo “${video.title}”?`)) return;
     setLoading(true); setError(""); setMessage("");
-    try { await deleteYouTubeVideo(video.id, session.access_token); setYoutubeVideos(current => current.filter(v => v.id !== video.id)); setMessage("Vídeo excluído."); }
-    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o vídeo."); }
-    finally { setLoading(false); }
+    try {
+      await deleteYouTubeVideo(video, session.access_token);
+      setYoutubeVideos(current => current.filter(v => v.id !== video.id));
+      setMessage("Vídeo excluído.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível excluir o vídeo.");
+    } finally { setLoading(false); }
   };
 
   const moveYouTubeVideo = async (videoId: string, direction: -1 | 1) => {
