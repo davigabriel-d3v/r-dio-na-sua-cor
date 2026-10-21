@@ -162,7 +162,7 @@ function VideosPage() {
 
   // Change the existing player instead of creating duplicate players/event listeners.
   useEffect(() => {
-    if (!selected || selected.video_type === "upload" || !selected.youtube_id || selected.source_url?.includes("player.vimeo.com/video/") || !playerRef.current) return;
+    if (!selected || selected.video_type === "upload" || !selected.youtube_id || Boolean(getVimeoId(selected.source_url)) || !playerRef.current) return;
     try {
       playerRef.current.loadVideoById(selected.youtube_id);
     } catch (reason) {
