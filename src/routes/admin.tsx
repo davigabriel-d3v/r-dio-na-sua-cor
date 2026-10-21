@@ -65,8 +65,8 @@ export const Route = createFileRoute("/admin")({
 function normalizeVimeoEmbedUrl(input: string): string | null {
   try {
     const url = new URL(input.trim());
-    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
-    if (host !== "player.vimeo.com" || !/^\\/video\\/\\d+\\/?$/.test(url.pathname)) return null;
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (host !== "player.vimeo.com" || !/^\/video\/\d+\/?$/.test(url.pathname)) return null;
     return `https://player.vimeo.com${url.pathname}${url.search}`;
   } catch { return null; }
 }
