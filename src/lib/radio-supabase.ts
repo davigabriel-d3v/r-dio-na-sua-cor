@@ -552,6 +552,22 @@ export async function createRadioUser(email: string, password: string, role: "ad
 }
 
 
+export type RadioSimulatedListener = { id: string; code: string; created_at: string };
+
+export async function fetchRadioSimulatedListeners(token: string): Promise<RadioSimulatedListener[]> {
+  return request<RadioSimulatedListener[]>("rest/v1/radio_simulated_listeners?select=id,code,created_at&order=created_at.asc", {}, token);
+}
+
+export async function addRadioSimulatedListener(token: string): Promise<RadioSimulatedListener> {
+  const rows = await request<RadioSimulatedListener[]>("rest/v1/radio_simulated_listeners", { method: "POST", body: JSON.stringify({}) }, token);
+  if (!rows[0]) throw new Error("Não foi possível adicionar ouvinte.");
+  return rows[0];
+}
+
+export async function removeRadioSimulatedListener(id: string, token: string): Promise<void> {
+  await request(`rest/v1/radio_simulated_listeners?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
+}
+
 export type RadioVisitorPresence = {
   visitor_id: string;
   page_path: string;
