@@ -33,7 +33,9 @@ function VideosPage() {
   const wasRadioPlaying = useRef(false);
   const radioAudio = useRef<HTMLAudioElement | null>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
   const selected = videos.find(video => video.id === selectedId) ?? videos[0] ?? null;
+  selectedIdRef.current = selected?.id ?? null;
 
   const resumeRadio = useCallback(() => {
     const audio = radioAudio.current;
@@ -91,7 +93,7 @@ function VideosPage() {
           width: "100%",
           height: "100%",
           videoId: selected.youtube_id,
-          playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: window.location.origin },
+          playerVars: { autoplay: 0, rel: 0, playsinline: 1, origin: window.location.origin },
           events: {
             onStateChange: (event: YouTubePlayerEvent) => {
               if (event.data === 1) {
@@ -117,7 +119,7 @@ function VideosPage() {
     };
 
     const handleApiReady = () => {
-      previousReady?.();
+      // Do not invoke another component’s global callback: it may initialize a second player.
       initPlayer();
     };
 
@@ -143,7 +145,13 @@ function VideosPage() {
 
   // Change the existing player instead of creating duplicate players/event listeners.
   useEffect(() => {
-    if (selected && playerRef.current) playerRef.current.loadVideoById(selected.youtube_id);
+    if (!selected || !playerRef.current) return;
+    try {
+      playerRef.current.loadVideoById(selected.youtube_id);
+    } catch (reason) {
+      console.warn("Não foi possível trocar o vídeo no player do YouTube.", reason);
+      setError("Não foi possível abrir este vídeo agora. Tente novamente ou use Abrir no YouTube.");
+    }
   }, [selected?.youtube_id]);
 
   const playVideo = (video: RadioYouTubeVideo) => {
