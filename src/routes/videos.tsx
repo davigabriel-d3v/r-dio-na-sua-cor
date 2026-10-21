@@ -152,7 +152,6 @@ function VideosPage() {
       playerRef.current.loadVideoById(selected.youtube_id);
     } catch (reason) {
       console.warn("Não foi possível trocar o vídeo no player do YouTube.", reason);
-      setError("Não foi possível abrir este vídeo agora. Tente novamente ou use Abrir no YouTube.");
     }
   }, [selected?.youtube_id, selected?.video_type]);
 
