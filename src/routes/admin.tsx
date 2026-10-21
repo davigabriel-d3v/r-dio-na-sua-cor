@@ -1275,6 +1275,22 @@ function AdminPage() {
               )}
               {activeSection === "playback" && (
                 <>
+                  <section className="rounded-2xl border-2 border-primary bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-extrabold">1. Escolha o que vai tocar na rádio</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Selecione uma opção antes de ativar a música personalizada.</p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => setPlaybackSource("uploaded")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                        <span className="block text-base font-extrabold">🎵 Músicas baixadas / enviadas</span>
+                        <span className="mt-1 block text-sm text-muted-foreground">Usar uma faixa da Biblioteca de áudios.</span>
+                        <span className="mt-3 block text-sm font-bold">{playbackSource === "uploaded" ? "✓ OPÇÃO SELECIONADA" : "Clique para selecionar"}</span>
+                      </button>
+                      <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => setPlaybackSource("youtube")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                        <span className="block text-base font-extrabold">▶ Música do YouTube</span>
+                        <span className="mt-1 block text-sm text-muted-foreground">Usar o link do YouTube configurado abaixo.</span>
+                        <span className="mt-3 block text-sm font-bold">{playbackSource === "youtube" ? "✓ OPÇÃO SELECIONADA" : "Clique para selecionar"}</span>
+                      </button>
+                    </div>
+                  </section>
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
