@@ -78,6 +78,7 @@ function AdminPage() {
   const [selectedTrack, setSelectedTrack] = useState("");
   const [customMode, setCustomMode] = useState(false);
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
+  const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -213,6 +214,7 @@ function AdminPage() {
     setSelectedTrack(radioState.settings.selected_track_id || "");
     setCustomMode(radioState.settings.custom_mode);
     setYoutubeMusicUrl(radioState.settings.youtube_video_url || "");
+    setPlaybackSource(radioState.settings.youtube_video_url ? "youtube" : "uploaded");
     setLiveBroadcasting(radioState.settings.live_enabled);
     setRequestAuthor(radioState.settings.request_author || "");
   };
@@ -382,10 +384,11 @@ function AdminPage() {
     setLoading(true);
     setError("");
     try {
-      if (next && !selectedTrack && !youtubeMusicUrl.trim()) throw new Error("Cole um link do YouTube ou selecione/envie uma música antes de ativar o modo personalizado.");
-      await updateRadioSettings({ custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null }, session.access_token);
+      if (next && playbackSource === "uploaded" && !selectedTrack) throw new Error("Selecione uma música baixada na biblioteca antes de ativar a reprodução.");
+      if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
+      await updateRadioSettings({ custom_mode: next, youtube_video_url: playbackSource === "youtube" ? youtubeMusicUrl.trim() || null : null }, session.access_token);
       setCustomMode(next);
-      setMessage(next ? (youtubeMusicUrl.trim() ? "Modo personalizado ativado com o link do YouTube. Os ouvintes precisarão iniciar a reprodução no player incorporado." : "Modo personalizado ativado. A música selecionada será reproduzida no site.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
+      setMessage(next ? (playbackSource === "youtube" ? "Reprodução ativada usando o player do YouTube. Os ouvintes podem precisar apertar Play no vídeo." : "Reprodução ativada usando a música selecionada na biblioteca.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível alterar o modo.");
     } finally {
@@ -1281,6 +1284,17 @@ function AdminPage() {
                       <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
                         {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
                       </span>
+                    </div>
+                    <div className="mt-5 space-y-3 rounded-xl border p-4">
+                      <p className="font-bold">Escolha a fonte da reprodução</p>
+                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${playbackSource === "uploaded" ? "border-primary bg-primary/5" : ""}`}>
+                        <input type="radio" name="playback-source" value="uploaded" checked={playbackSource === "uploaded"} onChange={() => setPlaybackSource("uploaded")} className="mt-1 accent-primary" />
+                        <span><span className="block font-bold">Músicas baixadas / enviadas</span><span className="mt-1 block text-sm text-muted-foreground">Toca a faixa escolhida na Biblioteca de áudios.</span></span>
+                      </label>
+                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${playbackSource === "youtube" ? "border-primary bg-primary/5" : ""}`}>
+                        <input type="radio" name="playback-source" value="youtube" checked={playbackSource === "youtube"} onChange={() => setPlaybackSource("youtube")} className="mt-1 accent-primary" />
+                        <span><span className="block font-bold">Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Usa o link salvo na seção abaixo; o navegador pode exigir que o ouvinte aperte Play.</span></span>
+                      </label>
                     </div>
                     <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
