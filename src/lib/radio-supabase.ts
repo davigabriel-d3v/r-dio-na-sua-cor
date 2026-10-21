@@ -636,6 +636,10 @@ export type RadioYouTubeVideo = {
   sort_order: number;
   created_at: string;
   updated_at: string;
+  video_type?: "youtube" | "upload";
+  storage_path?: string | null;
+  mime_type?: string | null;
+  file_size?: number | null;
 };
 
 export function extractYouTubeId(input: string): string | null {
@@ -656,14 +660,14 @@ export function extractYouTubeId(input: string): string | null {
 
 export async function fetchYouTubeVideos(): Promise<RadioYouTubeVideo[]> {
   return request<RadioYouTubeVideo[]>(
-    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at&is_published=eq.true&order=sort_order.asc,created_at.desc",
+    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at,video_type,storage_path,mime_type,file_size&is_published=eq.true&order=sort_order.asc,created_at.desc",
     {}, SUPABASE_KEY,
   );
 }
 
 export async function fetchAdminYouTubeVideos(token: string): Promise<RadioYouTubeVideo[]> {
   return request<RadioYouTubeVideo[]>(
-    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at&order=sort_order.asc,created_at.desc",
+    "rest/v1/radio_youtube_videos?select=id,youtube_id,source_url,title,description,is_published,sort_order,created_at,updated_at,video_type,storage_path,mime_type,file_size&order=sort_order.asc,created_at.desc",
     {}, token,
   );
 }
@@ -682,8 +686,42 @@ export async function saveYouTubeVideo(
   return rows[0];
 }
 
-export async function deleteYouTubeVideo(id: string, token: string): Promise<void> {
-  await request(`rest/v1/radio_youtube_videos?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, token);
+export async function uploadRadioVideo(file: File, title: string, description: string, sortOrder: number, token: string): Promise<RadioYouTubeVideo> {
+  if (!file.type.startsWith("video/")) throw new Error("Selecione um arquivo de vídeo válido.");
+  if (file.size > 500 * 1024 * 1024) throw new Error("O vídeo deve ter no máximo 500 MB.");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-") || "video.mp4";
+  const path = "videos/" + crypto.randomUUID() + "-" + safeName;
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  const upload = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": file.type || "video/mp4", "x-upsert": "false" },
+    body: file,
+  });
+  if (!upload.ok) throw new Error(await upload.text() || "Não foi possível enviar o vídeo.");
+  try {
+    const rows = await request<RadioYouTubeVideo[]>("rest/v1/radio_youtube_videos", {
+      method: "POST",
+      body: JSON.stringify({ youtube_id: null, source_url: null, title: title.trim(), description: description.trim(), is_published: true, sort_order: sortOrder, video_type: "upload", storage_path: path, mime_type: file.type || "video/mp4", file_size: file.size, updated_at: new Date().toISOString() }),
+    }, token);
+    if (!rows[0]) throw new Error("Não foi possível registrar o vídeo enviado.");
+    return rows[0];
+  } catch (error) {
+    await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } }).catch(() => {});
+    throw error;
+  }
+}
+
+export function radioVideoUrl(path: string): string {
+  return SUPABASE_URL + "/storage/v1/object/public/radio-audio/" + path.split("/").map(encodeURIComponent).join("/");
+}
+
+export async function deleteYouTubeVideo(video: RadioYouTubeVideo, token: string): Promise<void> {
+  await request("rest/v1/radio_youtube_videos?id=eq." + encodeURIComponent(video.id), { method: "DELETE" }, token);
+  if (video.video_type === "upload" && video.storage_path) {
+    const path = video.storage_path.split("/").map(encodeURIComponent).join("/");
+    const response = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + path, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } });
+    if (!response.ok && response.status !== 404) throw new Error("Vídeo removido da lista, mas não foi possível apagar o arquivo.");
+  }
 }
 
 export async function saveYouTubeVideoOrder(videos: RadioYouTubeVideo[], token: string): Promise<void> {
