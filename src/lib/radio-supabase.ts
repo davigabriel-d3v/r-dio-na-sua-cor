@@ -248,7 +248,7 @@ export async function uploadRadioApp(file: File, token: string): Promise<string>
     headers: {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "audio/mpeg",
+      "Content-Type": "application/vnd.android.package-archive",
       "x-upsert": "true",
     },
     body: file,
