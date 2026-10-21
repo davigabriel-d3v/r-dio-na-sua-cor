@@ -220,7 +220,10 @@ function Index() {
 
   useEffect(() => {
     let active = true;
+    let syncing = false;
     const syncRadio = async () => {
+      if (syncing) return;
+      syncing = true;
       try {
         const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
@@ -300,10 +303,13 @@ function Index() {
         }
       } catch {
         // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
+      } finally {
+        syncing = false;
       }
     };
     void syncRadio();
-    const interval = window.setInterval(() => void syncRadio(), 10000);
+    // Detecta o início/fim da transmissão mais rapidamente sem sobrepor consultas.
+    const interval = window.setInterval(() => void syncRadio(), 2000);
     const jingleScheduler = window.setInterval(() => {
       const mainAudio = audio.current;
       const overlay = jingleAudio.current;
