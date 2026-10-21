@@ -63,8 +63,10 @@ export const Route = createFileRoute("/admin")({
 });
 
 function normalizeVimeoEmbedUrl(input: string): string | null {
+  const iframeSrc = input.match(/<iframe[^>]+src="([^"]+)"/i)?.[1];
+  const candidate = (iframeSrc ?? input).replace(/&amp;/g, "&").trim();
   try {
-    const url = new URL(input.trim());
+    const url = new URL(candidate);
     const host = url.hostname.toLowerCase().replace(/^www\./, "");
     if (host !== "player.vimeo.com" || !/^\/video\/\d+\/?$/.test(url.pathname)) return null;
     return `https://player.vimeo.com${url.pathname}${url.search}`;
@@ -128,6 +130,7 @@ function AdminPage() {
   };
   const [youtubeVideos, setYoutubeVideos] = useState<RadioYouTubeVideo[]>([]);
   const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [vimeoEmbedCode, setVimeoEmbedCode] = useState("");
   const [youtubeTitle, setYoutubeTitle] = useState("");
   const [youtubeDescription, setYoutubeDescription] = useState("");
   const [editingYoutubeId, setEditingYoutubeId] = useState<string | null>(null);
@@ -649,9 +652,10 @@ function AdminPage() {
     event.preventDefault();
     if (!session || loading) return;
     if (!youtubeTitle.trim()) { setError("Informe um título para o vídeo."); return; }
-    const vimeoEmbedUrl = normalizeVimeoEmbedUrl(youtubeUrl);
+    const vimeoEmbedUrl = normalizeVimeoEmbedUrl(vimeoEmbedCode);
     const youtubeId = extractYouTubeId(youtubeUrl);
-    if (!vimeoEmbedUrl && !youtubeId) { setError("Cole um link válido de incorporação do Vimeo ou um link do YouTube."); return; }
+    if (!vimeoEmbedUrl && !youtubeId) { setError("Preencha o link do YouTube ou o código/link de incorporação do Vimeo."); return; }
+    if (vimeoEmbedUrl && youtubeId) { setError("Preencha apenas um campo de vídeo por vez."); return; }
     setLoading(true); setError(""); setMessage("");
     try {
       let saved: RadioYouTubeVideo;
@@ -664,14 +668,14 @@ function AdminPage() {
         is_published: true, sort_order: existing?.sort_order ?? youtubeVideos.length + 1,
       }, session.access_token);
       setYoutubeVideos(current => editingYoutubeId ? current.map(v => v.id === saved.id ? saved : v) : [...current, saved].sort((a, b) => a.sort_order - b.sort_order));
-      setYoutubeUrl(""); setYoutubeTitle(""); setYoutubeDescription(""); setEditingYoutubeId(null);
+      setYoutubeUrl(""); setVimeoEmbedCode(""); setYoutubeTitle(""); setYoutubeDescription(""); setEditingYoutubeId(null);
       setMessage(editingYoutubeId ? "Vídeo atualizado." : "Vídeo publicado com sucesso.");
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar o vídeo."); }
     finally { setLoading(false); }
   };
 
   const editYouTubeVideo = (video: RadioYouTubeVideo) => {
-    setEditingYoutubeId(video.id); setYoutubeUrl(video.source_url ?? ""); setYoutubeTitle(video.title); setYoutubeDescription(video.description); setVideoFile(null);
+    setEditingYoutubeId(video.id); setYoutubeUrl(video.source_url?.includes("player.vimeo.com/video/") ? "" : (video.source_url ?? "")); setVimeoEmbedCode(video.source_url?.includes("player.vimeo.com/video/") ? video.source_url : ""); setYoutubeTitle(video.title); setYoutubeDescription(video.description);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -930,13 +934,13 @@ function AdminPage() {
               {activeSection === "videos" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border bg-card p-6 md:p-8">
-                    <div className="flex items-start gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Youtube className="h-6 w-6" /></div><div><h2 className="text-xl font-bold">Vídeos</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Publique vídeos do YouTube ou Vimeo colando o link correspondente. Apenas administradores podem gerenciar esta lista.</p></div></div>
+                    <div className="flex items-start gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Youtube className="h-6 w-6" /></div><div><h2 className="text-xl font-bold">Vídeos</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Escolha um dos campos abaixo para publicar no YouTube ou no Vimeo.</p></div></div>
                     <form onSubmit={submitYouTubeVideo} className="mt-6 space-y-4 rounded-xl border p-4 md:p-5">
-                      <label className="block text-sm font-semibold">Link do vídeo (YouTube ou Vimeo)<input type="url" required value={youtubeUrl} onChange={e => setYoutubeUrl(e.target.value)} placeholder="YouTube: https://youtu.be/... | Vimeo: https://player.vimeo.com/video/..." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
-                      <p className="text-xs text-muted-foreground">YouTube: cole o link normal do vídeo (youtube.com/watch, youtu.be, Shorts ou /embed/). Vimeo: cole o link de incorporação que começa com https://player.vimeo.com/video/. O vídeo precisa permitir incorporação.</p>
+                      <div className="space-y-4 rounded-xl bg-muted/30 p-4"><h3 className="font-bold">YouTube</h3><label className="block text-sm font-semibold">Link do vídeo do YouTube<input type="url" value={youtubeUrl} onChange={e => setYoutubeUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label><p className="text-xs text-muted-foreground">Cole o link normal do YouTube ou youtu.be.</p></div>
+                      <div className="space-y-4 rounded-xl bg-muted/30 p-4"><h3 className="font-bold">Vimeo</h3><label className="block text-sm font-semibold">Link ou código de incorporação do Vimeo<textarea rows={4} value={vimeoEmbedCode} onChange={e => setVimeoEmbedCode(e.target.value)} placeholder="Cole o código completo de incorporação do Vimeo, incluindo o iframe." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-mono text-xs font-normal" /></label><p className="text-xs text-muted-foreground">Pode colar o código inteiro do Vimeo, incluindo o iframe e script. O site extrai o link do player automaticamente.</p></div>
                       <label className="block text-sm font-semibold">Título personalizado<input required maxLength={160} value={youtubeTitle} onChange={e => setYoutubeTitle(e.target.value)} placeholder="Título que aparecerá no site" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
                       <label className="block text-sm font-semibold">Descrição (opcional)<textarea maxLength={2000} rows={3} value={youtubeDescription} onChange={e => setYoutubeDescription(e.target.value)} placeholder="Informações sobre o vídeo..." className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
-                      <div className="flex flex-wrap gap-2"><button disabled={loading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : editingYoutubeId ? "Salvar alterações" : "Publicar vídeo"}</button>{editingYoutubeId && <button type="button" onClick={() => { setEditingYoutubeId(null); setYoutubeUrl(""); setYoutubeTitle(""); setYoutubeDescription(""); }} className="rounded-xl border px-5 py-3 font-bold">Cancelar edição</button>}</div>
+                      <div className="flex flex-wrap gap-2"><button disabled={loading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : editingYoutubeId ? "Salvar alterações" : "Publicar vídeo"}</button>{editingYoutubeId && <button type="button" onClick={() => { setEditingYoutubeId(null); setYoutubeUrl(""); setVimeoEmbedCode(""); setYoutubeTitle(""); setYoutubeDescription(""); }} className="rounded-xl border px-5 py-3 font-bold">Cancelar edição</button>}</div>
                     </form>
                   </section>
                   <section className="rounded-2xl border bg-card p-6 md:p-8"><div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Vídeos cadastrados ({youtubeVideos.length})</h2><button type="button" onClick={() => void refreshYouTubeVideos()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="h-4 w-4" />Atualizar</button></div>
