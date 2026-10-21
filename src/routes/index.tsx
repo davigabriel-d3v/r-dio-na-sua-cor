@@ -31,6 +31,7 @@ function Index() {
   const liveRoomRef = useRef<any>(null);
   const liveAudioElementsRef = useRef<HTMLAudioElement[]>([]);
   const liveEnabledRef = useRef(false);
+  const resumeRadioAfterLiveRef = useRef(false);
   const jinglesRef = useRef<RadioJingle[]>([]);
   const jinglesEnabledRef = useRef(false);
   const jingleIntervalRef = useRef(15);
@@ -291,7 +292,10 @@ function Index() {
             });
             await room.connect(serverUrl, token);
             liveRoomRef.current = room;
-            audio.current?.pause();
+            // Preserve whether the listener had started the radio before live audio pauses it.
+            const mainAudio = audio.current;
+            resumeRadioAfterLiveRef.current = Boolean(mainAudio && !mainAudio.paused);
+            mainAudio?.pause();
             if (jingleAudio.current) jingleAudio.current.pause();
             setTrackTitle("Transmissão ao vivo");
           } catch (liveError) {
@@ -300,9 +304,20 @@ function Index() {
         } else if (!settings.live_enabled && liveRoomRef.current) {
           try { await liveRoomRef.current.disconnect(); } catch {}
           liveRoomRef.current = null;
-          liveAudioElementsRef.current.forEach((element) => element.remove());
+          liveAudioElementsRef.current.forEach((element) => {
+            try { element.pause(); } catch {}
+            element.remove();
+          });
           liveAudioElementsRef.current = [];
-          if (playing && audio.current) void audio.current.play().catch(() => {});
+          // Resume immediately after the live room is disconnected; don't depend on
+          // React's "playing" state, which becomes false when we pause for the live feed.
+          const shouldResume = resumeRadioAfterLiveRef.current;
+          resumeRadioAfterLiveRef.current = false;
+          if (shouldResume && audio.current) {
+            void audio.current.play().then(() => setPlaying(true)).catch(() => {
+              setAviso("A transmissão ao vivo terminou. Toque em Ouvir para retomar a rádio.");
+            });
+          }
         }
         if (settings.live_enabled) {
           setTrackTitle("Transmissão ao vivo");
