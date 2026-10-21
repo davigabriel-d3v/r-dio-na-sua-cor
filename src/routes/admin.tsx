@@ -381,8 +381,14 @@ function AdminPage() {
       // Cria e mantém a mesma faixa de áudio durante toda a transmissão. Antes,
       // o app pedia permissão, encerrava a faixa e tentava abrir outro microfone depois.
       const liveKitUrl = "https://esm.sh/livekit-client@2.15.0";
-      setLiveMessage("Solicitando acesso ao microfone…");
-      const liveKit = await import(/* @vite-ignore */ liveKitUrl);
+      setLiveMessage("Preparando conexão e microfone…");
+      // Carrega o SDK e solicita as credenciais em paralelo para reduzir o tempo até o ar.
+      const [liveKit, credentials] = await Promise.all([
+        import(/* @vite-ignore */ liveKitUrl),
+        requestLiveKitToken("broadcaster", session.access_token),
+      ]);
+      const { serverUrl, token } = credentials;
+      if (!serverUrl || !token) throw new Error("O LiveKit não retornou os dados de conexão. Confira LIVEKIT_URL, LIVEKIT_API_KEY e LIVEKIT_API_SECRET nos secrets do Supabase.");
       pendingMicrophone = await liveKit.createLocalAudioTrack({
         echoCancellation: true,
         noiseSuppression: true,
@@ -391,7 +397,6 @@ function AdminPage() {
       liveTrackRef.current = pendingMicrophone;
 
       setLiveMessage("Conectando à transmissão…");
-      const { serverUrl, token } = await requestLiveKitToken("broadcaster", session.access_token);
       if (!serverUrl || !token) throw new Error("O LiveKit não retornou os dados de conexão. Confira LIVEKIT_URL, LIVEKIT_API_KEY e LIVEKIT_API_SECRET nos secrets do Supabase.");
       pendingRoom = new liveKit.Room({ adaptiveStream: true, dynacast: true });
       liveRoomRef.current = pendingRoom;
