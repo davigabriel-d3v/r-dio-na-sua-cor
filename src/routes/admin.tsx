@@ -1301,17 +1301,6 @@ function AdminPage() {
                         {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
                       </span>
                     </div>
-                    <div className="mt-5 space-y-3 rounded-xl border p-4">
-                      <p className="font-bold">Escolha a fonte da reprodução</p>
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${playbackSource === "uploaded" ? "border-primary bg-primary/5" : ""}`}>
-                        <input type="radio" name="playback-source" value="uploaded" checked={playbackSource === "uploaded"} onChange={() => setPlaybackSource("uploaded")} className="mt-1 accent-primary" />
-                        <span><span className="block font-bold">Músicas baixadas / enviadas</span><span className="mt-1 block text-sm text-muted-foreground">Toca a faixa escolhida na Biblioteca de áudios.</span></span>
-                      </label>
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${playbackSource === "youtube" ? "border-primary bg-primary/5" : ""}`}>
-                        <input type="radio" name="playback-source" value="youtube" checked={playbackSource === "youtube"} onChange={() => setPlaybackSource("youtube")} className="mt-1 accent-primary" />
-                        <span><span className="block font-bold">Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Usa o link salvo na seção abaixo; o navegador pode exigir que o ouvinte aperte Play.</span></span>
-                      </label>
-                    </div>
                     <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
                       <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
                       <div className="grid gap-3 sm:grid-cols-2">
