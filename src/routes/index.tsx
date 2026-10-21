@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
-import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2 } from "lucide-react";
+import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -41,6 +41,7 @@ function Index() {
   const broadcastJingleInitialized = useRef(false);
   const [playing, setPlaying] = useState(() => typeof document !== "undefined" && !((document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.paused ?? true));
   const [aviso, setAviso] = useState("");
+  const [volume, setVolume] = useState(80);
   const [requestPerson, setRequestPerson] = useState("");
   const [requestSong, setRequestSong] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -206,6 +207,7 @@ function Index() {
     const persistentAudio = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
     if (!persistentAudio) return;
     audio.current = persistentAudio;
+    persistentAudio.volume = volume / 100;
     if (persistentAudio.getAttribute("src") !== audioSource) {
       persistentAudio.src = audioSource;
     }
@@ -215,7 +217,12 @@ function Index() {
       persistentAudio.removeEventListener("ended", onEnded);
       // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
     };
-  }, [audioSource]);
+  }, [audioSource, volume]);
+  useEffect(() => {
+    if (audio.current) audio.current.volume = volume / 100;
+    if (jingleAudio.current) jingleAudio.current.volume = volume / 100;
+    liveAudioElementsRef.current.forEach((element) => { element.volume = volume / 100; });
+  }, [volume]);
   const activeTrackId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -429,6 +436,11 @@ function Index() {
                   {Array.from({ length: 18 }).map((_, i) => (
                     <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
                   ))}
+                </div>
+                <div className="mt-4 flex items-center gap-3" aria-label="Controle de volume">
+                  {volume === 0 ? <VolumeX className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Volume2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
+                  <input type="range" min="0" max="100" step="1" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume da rádio" className="h-2 min-w-0 flex-1 cursor-pointer accent-primary" />
+                  <span className="w-10 text-right text-xs font-semibold tabular-nums text-muted-foreground">{volume}%</span>
                 </div>
               </div>
             </div>
