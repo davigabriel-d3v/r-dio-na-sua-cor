@@ -142,7 +142,7 @@ function VideosPage() {
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, [selected?.video_type, resumeRadio]);
+  }, [selected?.video_type, selected?.source_url, resumeRadio]);
 
   // Change the existing player instead of creating duplicate players/event listeners.
   useEffect(() => {
