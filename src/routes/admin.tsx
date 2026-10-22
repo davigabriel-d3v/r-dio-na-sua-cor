@@ -378,26 +378,21 @@ function AdminPage() {
     } finally { setLoading(false); }
   };
 
-  const switchPlaybackSource = async (source: "uploaded" | "youtube") => {
+  const switchPlaybackSource = (source: "uploaded" | "youtube") => {
     if (source === playbackSource) return;
-    if (!session) return;
-    setLoading(true);
     setError("");
     setMessage("");
-    try {
-      // Desliga a reprodução personalizada antes de trocar a fonte, evitando duas fontes em conflito.
-      if (customMode) {
-        await updateRadioSettings({ custom_mode: false }, session.access_token);
-        setCustomMode(false);
-      }
-      setPlaybackSource(source);
-      setMessage(source === "uploaded"
-        ? "Etapa 1 concluída: biblioteca selecionada. Agora escolha um áudio e depois clique em “Ativar música personalizada”."
-        : "Etapa 1 concluída: YouTube selecionado. Confira o link salvo e depois clique em “Ativar música personalizada”.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível trocar a fonte de reprodução.");
-    } finally {
-      setLoading(false);
+    // A seleção é apenas uma preparação local: não altera a fonte ativa no banco
+    // e não interrompe a música que os ouvintes estão escutando.
+    setPlaybackSource(source);
+    if (source === "uploaded") {
+      setMessage(selectedTrack
+        ? "Biblioteca selecionada e áudio pronto. A música atual continua tocando até você ativar a música personalizada."
+        : "Biblioteca selecionada. Escolha um áudio; a música atual continuará tocando enquanto isso.");
+    } else {
+      setMessage(youtubeMusicUrl.trim() && extractYouTubeId(youtubeMusicUrl)
+        ? "YouTube selecionado e link pronto. A música atual continua tocando até você ativar a música personalizada."
+        : "YouTube selecionado. Salve um link válido; a música atual continuará tocando enquanto isso.");
     }
   };
 
@@ -409,7 +404,7 @@ function AdminPage() {
     try {
       if (next && playbackSource === "uploaded" && !selectedTrack) throw new Error("Selecione uma música baixada na biblioteca antes de ativar a reprodução.");
       if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
-      await updateRadioSettings({ custom_mode: next, youtube_video_url: playbackSource === "youtube" ? youtubeMusicUrl.trim() || null : null }, session.access_token);
+      await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null } : { custom_mode: next }, session.access_token);
       setCustomMode(next);
       setMessage(next ? (playbackSource === "youtube" ? "Reprodução ativada usando o player do YouTube. Os ouvintes podem precisar apertar Play no vídeo." : "Reprodução ativada usando a música selecionada na biblioteca.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
     } catch (e) {
