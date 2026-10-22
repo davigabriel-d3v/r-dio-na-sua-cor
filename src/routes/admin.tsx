@@ -378,6 +378,29 @@ function AdminPage() {
     } finally { setLoading(false); }
   };
 
+  const switchPlaybackSource = async (source: "uploaded" | "youtube") => {
+    if (source === playbackSource) return;
+    if (!session) return;
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      // Desliga a reprodução personalizada antes de trocar a fonte, evitando duas fontes em conflito.
+      if (customMode) {
+        await updateRadioSettings({ custom_mode: false }, session.access_token);
+        setCustomMode(false);
+      }
+      setPlaybackSource(source);
+      setMessage(source === "uploaded"
+        ? "Etapa 1 concluída: biblioteca selecionada. Agora escolha um áudio e depois clique em “Ativar música personalizada”."
+        : "Etapa 1 concluída: YouTube selecionado. Confira o link salvo e depois clique em “Ativar música personalizada”.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível trocar a fonte de reprodução.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const toggleMode = async () => {
     if (!session) return;
     const next = !customMode;
@@ -1288,10 +1311,10 @@ function AdminPage() {
                     <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
                       <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => setPlaybackSource("uploaded")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => void switchPlaybackSource("uploaded")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
                           <span className="block font-extrabold">🎵 Músicas baixadas</span><span className="mt-1 block text-sm text-muted-foreground">Tocar os arquivos enviados na Biblioteca de áudios.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "uploaded" ? "✓ SELECIONADO" : "Selecionar"}</span>
                         </button>
-                        <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => setPlaybackSource("youtube")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                        <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => void switchPlaybackSource("youtube") className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
                           <span className="block font-extrabold">▶ Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Tocar o vídeo do link salvo na seção YouTube abaixo.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "youtube" ? "✓ SELECIONADO" : "Selecionar"}</span>
                         </button>
                       </div>
