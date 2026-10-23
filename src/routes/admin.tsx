@@ -1556,59 +1556,59 @@ function AdminPage() {
                     </div>
                   </div>
                   <div className="rounded-2xl border bg-card p-5 md:p-7">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div><h3 className="text-xl font-bold">Quadro da biblioteca</h3><p className="mt-1 text-sm text-muted-foreground">Segure um cartão e arraste para outra coluna. A mudança é salva automaticamente.</p></div>
-                      <button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="mr-2 inline h-4 w-4" />Atualizar</button>
-                    </div>
+                    <h3 className="text-xl font-bold">Quadro da biblioteca</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Arraste um cartão e solte na seção desejada. A mudança é salva automaticamente.</p>
                     <div className="mt-5 flex items-start gap-4 overflow-x-auto pb-4">
-                      {[{id:"none",name:"Sem seção"}, ...librarySections.map(section => ({id:section.id,name:section.name}))].map(column => {
-                        const columnTracks = tracks.filter(track => (track.section_id || "none") === column.id);
-                        return (
-                          <div key={column.id}
-                            onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
-                            onDrop={async e => {
-                              e.preventDefault();
-                              const trackId = e.dataTransfer.getData("text/plain");
-                              const track = tracks.find(item => item.id === trackId);
-                              if (!track || !session || (track.section_id || "none") === column.id) return;
-                              const oldId = track.section_id || null;
-                              const nextId = column.id === "none" ? null : column.id;
-                              setTracks(current => current.map(item => item.id === trackId ? {...item, section_id: nextId} : item));
-                              try {
-                                await moveTrackToSection(trackId, nextId, session.access_token);
-                                setMessage("Arquivo movido para " + column.name + ".");
-                              } catch (err) {
-                                setTracks(current => current.map(item => item.id === trackId ? {...item, section_id: oldId} : item));
-                                setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo.");
-                              }
-                            }}
-                            className="min-h-[260px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3 transition-colors hover:border-primary hover:bg-primary/5">
-                            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-card p-3 shadow-sm">
-                              <h4 className="font-bold">{column.name}</h4>
-                              <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{columnTracks.length}</span>
-                            </div>
-                            <div className="space-y-3">
-                              {columnTracks.map(track => (
-                                <article key={track.id} draggable
-                                  onDragStart={e => { e.dataTransfer.setData("text/plain", track.id); e.dataTransfer.effectAllowed = "move"; }}
-                                  className="cursor-grab rounded-xl border bg-card p-3 shadow-sm transition hover:shadow-md active:cursor-grabbing">
-                                  <div className="flex items-start gap-2">
-                                    <span className="mt-0.5 select-none text-lg leading-none text-muted-foreground" aria-hidden="true">⠿</span>
-                                    <div className="min-w-0 flex-1"><p title={track.title} className="break-words text-sm font-bold">{track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div>
-                                    <button type="button" onClick={() => removeTrack(track)} disabled={loading} className="rounded-md p-1 text-red-700 hover:bg-red-50" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button>
-                                  </div>
-                                  <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
-                                  <button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
-                                </article>
-                              ))}
-                              {columnTracks.length === 0 && <p className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">Solte os arquivos aqui</p>}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {librarySections.length === 0 && <div className="flex min-w-[220px] items-center justify-center rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Crie uma seção para começar a organizar seus arquivos.</div>}
+                      <div className="min-h-[240px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3"
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={async (event) => {
+                          event.preventDefault();
+                          const id = event.dataTransfer.getData("text/plain");
+                          const track = tracks.find((item) => item.id === id);
+                          if (!track || !session || !track.section_id) return;
+                          const previous = track.section_id;
+                          setTracks((items) => items.map((item) => item.id === id ? { ...item, section_id: null } : item));
+                          try { await moveTrackToSection(id, null, session.access_token); setMessage("Arquivo movido para Sem seção."); }
+                          catch (err) { setTracks((items) => items.map((item) => item.id === id ? { ...item, section_id: previous } : item)); setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo."); }
+                        }}>
+                        <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">Sem seção</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{tracks.filter((track) => !track.section_id).length}</span></div>
+                        {tracks.filter((track) => !track.section_id).map((track) => (
+                          <article key={track.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} className="mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing">
+                            <p className="break-words text-sm font-bold">⠿ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
+                            <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
+                            <button type="button" onClick={() => void chooseTrack(track.id)} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-bold">{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
+                            <button type="button" onClick={() => removeTrack(track)} disabled={loading} className="mt-2 rounded-md p-1 text-red-700" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button>
+                          </article>
+                        ))}
+                      </div>
+                      {librarySections.map((section) => (
+                        <div key={section.id} className="min-h-[240px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3"
+                          onDragOver={(event) => event.preventDefault()}
+                          onDrop={async (event) => {
+                            event.preventDefault();
+                            const id = event.dataTransfer.getData("text/plain");
+                            const track = tracks.find((item) => item.id === id);
+                            if (!track || !session || track.section_id === section.id) return;
+                            const previous = track.section_id || null;
+                            setTracks((items) => items.map((item) => item.id === id ? { ...item, section_id: section.id } : item));
+                            try { await moveTrackToSection(id, section.id, session.access_token); setMessage("Arquivo movido para " + section.name + "."); }
+                            catch (err) { setTracks((items) => items.map((item) => item.id === id ? { ...item, section_id: previous } : item)); setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo."); }
+                          }}>
+                          <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">{section.name}</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{tracks.filter((track) => track.section_id === section.id).length}</span></div>
+                          {tracks.filter((track) => track.section_id === section.id).map((track) => (
+                            <article key={track.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} className="mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing">
+                              <p className="break-words text-sm font-bold">⠿ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
+                              <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
+                              <button type="button" onClick={() => void chooseTrack(track.id)} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-bold">{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
+                              <button type="button" onClick={() => removeTrack(track)} disabled={loading} className="mt-2 rounded-md p-1 text-red-700" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button>
+                            </article>
+                          ))}
+                          {tracks.filter((track) => track.section_id === section.id).length === 0 && <p className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">Solte os arquivos aqui</p>}
+                        </div>
+                      ))}
                     </div>
-                  </div>                  </div>
+                  </div>
+                  </div>
                 </section>
               )}
             </div>
