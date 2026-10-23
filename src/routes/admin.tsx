@@ -289,7 +289,10 @@ function AdminPage() {
     setMessage("");
     try {
       const uploaded = await uploadTrack(file, title, session.access_token, session.user.id);
-      const nextTracks = [uploaded, ...tracks];
+      const destinationSectionId = activeLibrarySection === "all" || activeLibrarySection === "none" ? null : activeLibrarySection;
+      if (destinationSectionId) await moveTrackToSection(uploaded.id, destinationSectionId, session.access_token);
+      const categorizedUpload = { ...uploaded, section_id: destinationSectionId };
+      const nextTracks = [categorizedUpload, ...tracks];
       setTracks(nextTracks);
       // Uploadar apenas adiciona o arquivo à biblioteca; não seleciona nem inicia a reprodução.
       setTitle("");
