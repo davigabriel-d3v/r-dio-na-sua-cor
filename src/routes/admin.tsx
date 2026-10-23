@@ -339,16 +339,21 @@ function AdminPage() {
 
   const chooseTrack = async (trackId: string) => {
     if (!session) return;
+    const clearingSelection = !trackId;
     setSelectedTrack(trackId);
     setError("");
     setMessage("");
     try {
       const currentState = await fetchRadioState();
-      setRequestAuthor(currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
-      await updateRadioSettings({ selected_track_id: trackId || null, ...(customMode && playbackSource === "uploaded" ? { playback_started_at: new Date().toISOString() } : {}) }, session.access_token);
-      setMessage("Música selecionada.");
+      setRequestAuthor(!clearingSelection && currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
+      await updateRadioSettings({
+        selected_track_id: trackId || null,
+        ...(customMode && playbackSource === "uploaded" ? { playback_started_at: clearingSelection ? null : new Date().toISOString() } : {}),
+        ...(clearingSelection ? { request_author: null, request_author_track_id: null } : {}),
+      }, session.access_token);
+      setMessage(clearingSelection ? "Seleção de música removida." : "Música selecionada.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível selecionar a música.");
+      setError(e instanceof Error ? e.message : "Não foi possível atualizar a seleção da música.");
     }
   };
 
@@ -1429,7 +1434,7 @@ function AdminPage() {
                             {customMode && playbackSource === "uploaded" && selectedTrack === track.id && <div className="w-full rounded-xl border bg-card p-3 sm:max-w-[420px]"><div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold"><span>Progresso da música na rádio</span><span className="tabular-nums">{formatPlaybackTime(trackElapsed)} / {formatPlaybackTime(trackDuration)}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${trackDuration ? Math.min(100, trackElapsed / trackDuration * 100) : 0}%` }} /></div><p className="mt-2 text-xs text-muted-foreground">{trackDuration > 0 && playbackStartedAt ? `Tempo restante: ${formatPlaybackTime(Math.max(0, trackDuration - trackElapsed))}` : "Carregando duração da faixa…"}</p></div>}
                             <div className="flex flex-wrap gap-2">
                               <button type="button" onClick={() => void editTrackTitle(track)} disabled={loading} aria-label={`Editar título de ${track.title}`} title="Editar título" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
-                        <button type="button" onClick={() => chooseTrack(track.id)} disabled={loading} aria-label={customMode ? `Tocar ${track.title} no site` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? (customMode ? "Selecionada para tocar" : "Selecionada") : (customMode ? "Tocar agora" : "Selecionar")}</button>
+                        <button type="button" onClick={() => chooseTrack(selectedTrack === track.id ? "" : track.id)} disabled={loading} aria-label={selectedTrack === track.id ? `Desmarcar ${track.title}` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? "Desmarcar seleção" : (customMode ? "Tocar agora" : "Selecionar")}</button>
                               <button type="button" onClick={() => removeTrack(track)} disabled={loading} aria-label={`Excluir ${track.title}`} className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
                             </div>
                           </div>
