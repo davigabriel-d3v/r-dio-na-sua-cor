@@ -1506,8 +1506,9 @@ function AdminPage() {
                       </div>
                     </div>
                     {showPlaybackSettings && (
-                      <div className="mt-4 rounded-xl border bg-card p-4 shadow-sm">
-                        <div className="mb-3 flex items-center justify-between gap-3"><div><h3 className="font-bold">Configurações de reprodução</h3><p className="text-sm text-muted-foreground">Personalize como a Biblioteca será usada.</p></div><button type="button" onClick={() => setShowPlaybackSettings(false)} className="rounded-lg border px-3 py-1.5 text-sm">Fechar</button></div>
+                      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowPlaybackSettings(false); }}>
+                        <div role="dialog" aria-modal="true" aria-labelledby="playback-settings-title" className="w-full max-w-xl rounded-2xl border bg-card p-5 shadow-2xl md:p-6">
+                        <div className="mb-5 flex items-start justify-between gap-3"><div><h3 id="playback-settings-title" className="text-lg font-bold">Configurações de reprodução</h3><p className="mt-1 text-sm text-muted-foreground">Escolha como os áudios serão organizados e selecionados.</p></div><button type="button" aria-label="Fechar configurações" onClick={() => setShowPlaybackSettings(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-lg hover:bg-muted">×</button></div>
                         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4">
                           <span><span className="block text-sm font-semibold">Usar Biblioteca de áudios como padrão</span><span className="mt-1 block text-xs text-muted-foreground">Ao abrir Reprodução, a opção “Músicas baixadas” ficará selecionada por padrão.</span></span>
                           <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={libraryDefault} onChange={(event) => { const value = event.target.checked; setLibraryDefault(value); try { window.localStorage.setItem("radio-playback-library-default", String(value)); } catch {} if (value) void switchPlaybackSource("uploaded"); }} />
@@ -1516,6 +1517,8 @@ function AdminPage() {
                           <span><span className="block text-sm font-semibold">Usar a organização da seção Biblioteca</span><span className="mt-1 block text-xs text-muted-foreground">Respeitar as seções e a organização dos áudios definidas na Biblioteca do painel.</span></span>
                           <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={useLibrarySections} onChange={(event) => { const value = event.target.checked; setUseLibrarySections(value); try { window.localStorage.setItem("radio-playback-use-library-sections", String(value)); } catch {} }} />
                         </label>
+                        <div className="mt-5 flex justify-end"><button type="button" onClick={() => setShowPlaybackSettings(false)} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Concluir</button></div>
+                        </div>
                       </div>
                     )}
                     <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
