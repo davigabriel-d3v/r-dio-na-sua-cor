@@ -598,7 +598,7 @@ function Index() {
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Apoie nossa rádio e fortaleça a divulgação do seu negócio.</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">📲 Entre em contato para conhecer os planos e garantir seu espaço como patrocinador!</p>
             <p className="mt-3 font-bold">Rádio Assembleia de Deus Tucumã — sua marca em sintonia com nossos ouvintes!</p>
-            <a href="https://wa.me/559491045646?text=Ol%C3%A1%21%20Tenho%20interesse%20nos%20planos%20de%20patroc%C3%ADnio%20da%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3.%20Gostaria%20de%20conhecer%20os%20planos%20a%20partir%20de%20R%24%2050%2C00%20por%20m%C3%AAs." target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Quero patrocinar</a>
+            <Link to="/patrocinar" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Quero patrocinar</Link>
           </article>
 
         </div>
