@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
