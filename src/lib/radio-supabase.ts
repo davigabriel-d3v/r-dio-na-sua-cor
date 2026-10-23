@@ -7,7 +7,10 @@ export type RadioTrack = {
   storage_path: string;
   created_at: string;
   sort_order?: number;
+  section_id?: string | null;
 };
+
+export type RadioLibrarySection = { id: string; name: string; sort_order: number; created_at: string };
 
 export type RadioSettings = {
   custom_mode: boolean;
@@ -134,7 +137,32 @@ export async function fetchRadioState(): Promise<{ settings: RadioSettings; trac
 }
 
 export async function fetchTracks(token: string): Promise<RadioTrack[]> {
-  return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at,sort_order&order=sort_order.asc,created_at.desc", {}, token);
+  return request<RadioTrack[]>("rest/v1/radio_tracks?select=id,title,storage_path,created_at,sort_order,section_id&order=sort_order.asc,created_at.desc", {}, token);
+}
+
+export async function fetchRadioLibrarySections(token: string): Promise<RadioLibrarySection[]> {
+  return request<RadioLibrarySection[]>("rest/v1/radio_library_sections?select=id,name,sort_order,created_at&order=sort_order.asc,name.asc", {}, token);
+}
+
+export async function createRadioLibrarySection(name: string, token: string): Promise<RadioLibrarySection> {
+  const sections = await fetchRadioLibrarySections(token);
+  const rows = await request<RadioLibrarySection[]>("rest/v1/radio_library_sections", {
+    method: "POST",
+    body: JSON.stringify({ name: name.trim(), sort_order: sections.length + 1 }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível criar a seção.");
+  return rows[0];
+}
+
+export async function deleteRadioLibrarySection(id: string, token: string): Promise<void> {
+  await request(`rest/v1/radio_library_sections?id=eq.${id}`, { method: "DELETE" }, token);
+}
+
+export async function moveTrackToSection(trackId: string, sectionId: string | null, token: string): Promise<void> {
+  await request(`rest/v1/radio_tracks?id=eq.${trackId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ section_id: sectionId }),
+  }, token);
 }
 
 export async function renameTrack(trackId: string, title: string, token: string): Promise<RadioTrack> {
