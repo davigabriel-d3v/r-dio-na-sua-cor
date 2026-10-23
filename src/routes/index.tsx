@@ -598,7 +598,7 @@ function Index() {
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Apoie nossa rádio e fortaleça a divulgação do seu negócio.</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">📲 Entre em contato para conhecer os planos e garantir seu espaço como patrocinador!</p>
             <p className="mt-3 font-bold">Rádio Assembleia de Deus Tucumã — sua marca em sintonia com nossos ouvintes!</p>
-            <Link to="/patrocinar" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Saiba Mais</Link>
+            <Link to="/patrocinar" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Saiba Mais</Link>
           </article>
 
         </div>
