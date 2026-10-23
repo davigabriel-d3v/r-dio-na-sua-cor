@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import { Moon, Sun } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -114,6 +115,15 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [persistentYouTubeId, setPersistentYouTubeId] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "light";
+    try { return window.localStorage.getItem("radio-site-theme") === "dark" ? "dark" : "light"; } catch { return "light"; }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    try { window.localStorage.setItem("radio-site-theme", theme); } catch {}
+  }, [theme]);
   useEffect(() => {
     const readVideo = () => { try { setPersistentYouTubeId(window.localStorage.getItem("radio_persistent_youtube_id") || ""); } catch { setPersistentYouTubeId(""); } };
     readVideo(); window.addEventListener("radio-youtube-source-change", readVideo);
@@ -161,6 +171,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Este elemento vive na rota raiz para a transmissão continuar durante a navegação. */}
       <audio id="radio-main-audio" preload="none" />
+      <button
+        type="button"
+        onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+        aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+        title={theme === "dark" ? "Tema claro" : "Tema escuro"}
+        className="fixed right-4 top-4 z-[100] inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/95 px-4 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        <span>{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
+      </button>
 {persistentYouTubeId && <div className="fixed bottom-20 right-3 z-[80] w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
 <div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
 <button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
