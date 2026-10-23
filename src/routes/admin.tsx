@@ -1567,9 +1567,6 @@ function AdminPage() {
                   </div>
                 </section>
               )}
-
-            </section>
-              )}
             </div>
           </div>
 
