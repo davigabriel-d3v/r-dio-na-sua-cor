@@ -1591,7 +1591,7 @@ function AdminPage() {
                       <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
                       <button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
                     </div>
-                    {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
+                    {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : !useLibrarySections ? (
                       <div className="mt-5 divide-y">
                         {tracks.map((track) => (
                           <div key={track.id} className="flex flex-col gap-2 py-4">
@@ -1606,6 +1606,25 @@ function AdminPage() {
                             </div>
                           </div>
                         ))}
+                      </div>
+                    ) : (
+                      <div className="mt-5 rounded-2xl border bg-card p-4 md:p-6">
+                        <h3 className="text-lg font-bold">Quadro da biblioteca</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">Organizado pelas mesmas seções da Biblioteca. Selecione um áudio para tocar na rádio.</p>
+                        <div className="mt-5 flex items-start gap-4 overflow-x-auto pb-4">
+                          {[{ id: "none", name: "Sem seção", tracks: tracks.filter((track) => !track.section_id) }, ...librarySections.map((section) => ({ id: section.id, name: section.name, tracks: tracks.filter((track) => track.section_id === section.id) }))].map((group) => (
+                            <div key={group.id} className="min-h-[220px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3">
+                              <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">{group.name}</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{group.tracks.length}</span></div>
+                              {group.tracks.length === 0 ? <div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">Solte os arquivos aqui</div> : group.tracks.map((track) => (
+                                <article key={track.id} className={`mb-3 rounded-xl border bg-card p-3 shadow-sm ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
+                                  <p className="break-words text-sm font-bold">♫ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
+                                  <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
+                                  <button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border hover:bg-muted"}`}>{selectedTrack === track.id ? "✓ Selecionada para a rádio" : customMode ? "Tocar agora" : "Selecionar áudio"}</button>
+                                </article>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </section>
