@@ -154,6 +154,22 @@ export async function createRadioLibrarySection(name: string, token: string): Pr
   return rows[0];
 }
 
+export async function renameRadioLibrarySection(id: string, name: string, token: string): Promise<RadioLibrarySection> {
+  const rows = await request<RadioLibrarySection[]>(`rest/v1/radio_library_sections?id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name: name.trim() }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível renomear a seção.");
+  return rows[0];
+}
+
+export async function reorderRadioLibrarySections(sections: RadioLibrarySection[], token: string): Promise<void> {
+  await Promise.all(sections.map((section, index) => request(`rest/v1/radio_library_sections?id=eq.${section.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ sort_order: index + 1 }),
+  }, token)));
+}
+
 export async function deleteRadioLibrarySection(id: string, token: string): Promise<void> {
   await request(`rest/v1/radio_library_sections?id=eq.${id}`, { method: "DELETE" }, token);
 }
