@@ -599,17 +599,7 @@ function Index() {
             <p className="mt-3 font-bold">Rádio Assembleia de Deus Tucumã — sua marca em sintonia com nossos ouvintes!</p>
             <a href="https://wa.me/559491045646?text=Ol%C3%A1%21%20Tenho%20interesse%20nos%20planos%20de%20patroc%C3%ADnio%20da%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3.%20Gostaria%20de%20conhecer%20os%20planos%20a%20partir%20de%20R%24%2050%2C00%20por%20m%C3%AAs." target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Quero patrocinar</a>
           </article>
-          <article className="rounded-2xl border-2 border-primary/20 bg-card p-6">
-            <div className="flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Radio className="h-6 w-6" /></div><div><p className="text-sm font-bold uppercase tracking-wide text-primary">Apoie nosso projeto</p><h3 className="text-xl font-extrabold">Patrocine a rádio</h3></div></div>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Sua empresa ou negócio pode apoiar a Rádio Assembleia de Deus Tucumã e ajudar a manter este projeto levando louvores e mensagens aos ouvintes.</p>
-            <p className="mt-4 font-bold">O que podemos combinar para o patrocinador:</p>
-            <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
-              <li>• Divulgação do nome da empresa em chamadas ou agradecimentos durante a programação, conforme combinado.</li>
-              <li>• Exibição de banner e nome na área de patrocinadores do site, mediante envio e aprovação do material.</li>
-              <li>• Definição personalizada do formato, frequência e período de divulgação diretamente com a equipe.</li>
-            </ul>
-            <a href="https://wa.me/559491045646?text=Ol%C3%A1%21%20Tenho%20interesse%20em%20patrocinar%20a%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3.%20Gostaria%20de%20saber%20as%20op%C3%A7%C3%B5es%20de%20divulga%C3%A7%C3%A3o." target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1fb95a]"><MessageCircle className="h-4 w-4" /> Quero patrocinar</a>
-          </article>
+
         </div>
       </section>
 
