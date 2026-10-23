@@ -103,7 +103,12 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
+    if (typeof window === "undefined") return "overview";
+    const savedSection = window.localStorage.getItem("radio-admin-active-section");
+    const validSections = ["overview", "playback", "library", "jingles", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
+    return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
+  });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -159,6 +164,10 @@ function AdminPage() {
   const [programDescription, setProgramDescription] = useState("");
   const [programDays, setProgramDays] = useState("Todos os dias");
   const [programPublished, setProgramPublished] = useState(true);
+
+  useEffect(() => {
+    window.localStorage.setItem("radio-admin-active-section", activeSection);
+  }, [activeSection]);
 
   useEffect(() => {
     if (!message && !error) return;
