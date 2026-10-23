@@ -26,10 +26,7 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
             Go home
           </Link>
         </div>
@@ -48,28 +45,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Something went wrong on our end. You can try refreshing or head back home.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+          <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Try again</button>
+          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Go home</a>
         </div>
       </div>
     </div>
@@ -101,13 +81,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
+      <head><HeadContent /></head>
+      <body>{children}<Scripts /></body>
     </html>
   );
 }
@@ -133,9 +108,6 @@ function RootComponent() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    // Mantém um identificador anônimo por aba e usa fallback para navegadores
-    // que não oferecem crypto.randomUUID().
     let visitorId = window.sessionStorage.getItem("radio_visitor_id");
     if (!visitorId) {
       visitorId = typeof window.crypto?.randomUUID === "function"
@@ -143,23 +115,17 @@ function RootComponent() {
         : `visitor-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
       window.sessionStorage.setItem("radio_visitor_id", visitorId);
     }
-
     const sendHeartbeat = () => {
       const currentPath = window.location.pathname;
       void recordRadioPresence(visitorId!, currentPath).catch((error: unknown) => {
-        // Não deixa falhas de conexão invisíveis durante o diagnóstico.
         console.warn("[radio-presence] Não foi possível atualizar a presença:", error);
       });
     };
-
     sendHeartbeat();
     const interval = window.setInterval(sendHeartbeat, 25_000);
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") sendHeartbeat();
-    };
+    const handleVisibility = () => { if (document.visibilityState === "visible") sendHeartbeat(); };
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("focus", sendHeartbeat);
-
     return () => {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -169,23 +135,20 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Este elemento vive na rota raiz para a transmissão continuar durante a navegação. */}
       <audio id="radio-main-audio" preload="none" />
       <button
         type="button"
         onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
         aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
         title={theme === "dark" ? "Tema claro" : "Tema escuro"}
-        className="fixed right-4 top-4 z-[100] inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card/95 px-4 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="fixed right-4 top-[4.5rem] z-[100] inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/95 p-0 text-foreground shadow-md backdrop-blur transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        <span>{theme === "dark" ? "Tema claro" : "Tema escuro"}</span>
+        {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
       </button>
-{persistentYouTubeId && <div className="fixed bottom-20 right-3 z-[80] w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
-<div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
-<button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
-<div className="aspect-video overflow-hidden rounded-lg"><iframe key={persistentYouTubeId} src={"https://www.youtube-nocookie.com/embed/" + persistentYouTubeId + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1"} title="Player persistente da rádio" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" /></div></div>}
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {persistentYouTubeId && <div className="fixed bottom-20 right-3 z-[80] w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
+        <div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
+          <button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
+        <div className="aspect-video overflow-hidden rounded-lg"><iframe key={persistentYouTubeId} src={"https://www.youtube-nocookie.com/embed/" + persistentYouTubeId + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1"} title="Player persistente da rádio" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" /></div></div>}
       <Outlet />
     </QueryClientProvider>
   );
