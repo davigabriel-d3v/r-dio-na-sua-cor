@@ -1004,7 +1004,7 @@ function AdminPage() {
                       aria-current={selected ? "page" : undefined}
                       className={`flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${selected ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-muted"}`}>
                       <Icon className="h-5 w-5 shrink-0" />
-                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`${item.id === "videos" || item.id === "visitors" ? "block" : "hidden md:block"} text-xs ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
+                      <span className="min-w-0"><span className="block text-sm font-bold">{item.label}</span><span className={`${(item.id === "videos" || item.id === "visitors") ? "block" : "hidden md:block"} text-xs ${selected ? "opacity-80" : "text-muted-foreground"}`}>{item.detail}</span></span>
                     </button>
                   );
                 })}
