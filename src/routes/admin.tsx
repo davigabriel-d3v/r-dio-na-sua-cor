@@ -992,9 +992,9 @@ function AdminPage() {
                   if (item.id === "vozpraja") {
                     return (
                       <a key={item.id} href="https://vozpraja.aurorastudio.app/" target="_blank" rel="noopener noreferrer"
-                        className="group flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-600/70 bg-emerald-950/40 px-3 py-3 text-left text-emerald-300 transition-colors hover:bg-emerald-950/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15"><Icon className="h-5 w-5" /></span>
-                        <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{item.label}</span><span className="block text-xs text-emerald-100/80">{item.detail}</span></span>
+                        className="group flex min-w-0 items-center gap-3 rounded-2xl border border-blue-600/70 bg-blue-950/40 px-3 py-3 text-left text-blue-300 transition-colors hover:bg-blue-950/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15"><Icon className="h-5 w-5" /></span>
+                        <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{item.label}</span><span className="block text-xs text-blue-100/80">{item.detail}</span></span>
                         <ArrowLeft className="h-4 w-4 shrink-0 rotate-180 transition-transform group-hover:translate-x-0.5" />
                       </a>
                     );
