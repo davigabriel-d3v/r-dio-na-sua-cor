@@ -195,6 +195,9 @@ function AdminPage() {
   const progressAudioRef = useRef<HTMLAudioElement | null>(null);
   const [customMode, setCustomMode] = useState(false);
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
+  const [showPlaybackSettings, setShowPlaybackSettings] = useState(false);
+  const [libraryDefault, setLibraryDefault] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("radio-playback-library-default") === "true");
+  const [useLibrarySections, setUseLibrarySections] = useState(() => typeof window === "undefined" || window.localStorage.getItem("radio-playback-use-library-sections") !== "false");
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [activePlaybackSource, setActivePlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [title, setTitle] = useState("");
@@ -1493,10 +1496,28 @@ function AdminPage() {
                         <h2 className="text-xl font-bold">Modo de reprodução</h2>
                         <p className="mt-1 text-sm text-muted-foreground">Ao desligar ou terminar a música, o site retorna à transmissão Zeno.</p>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
-                        {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
-                      </span>
+                      <div className="relative flex items-center gap-3">
+                        <button type="button" aria-label="Configurações de reprodução" title="Configurações de reprodução" onClick={() => setShowPlaybackSettings((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-xl border bg-card text-foreground transition hover:border-primary hover:bg-primary/5">
+                          <Settings2 className="h-5 w-5" />
+                        </button>
+                        <span className={`rounded-full px-3 py-1 text-xs font-bold ${customMode ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
+                          {customMode ? "MÚSICA PERSONALIZADA" : "RÁDIO AO VIVO"}
+                        </span>
+                      </div>
                     </div>
+                    {showPlaybackSettings && (
+                      <div className="mt-4 rounded-xl border bg-card p-4 shadow-sm">
+                        <div className="mb-3 flex items-center justify-between gap-3"><div><h3 className="font-bold">Configurações de reprodução</h3><p className="text-sm text-muted-foreground">Personalize como a Biblioteca será usada.</p></div><button type="button" onClick={() => setShowPlaybackSettings(false)} className="rounded-lg border px-3 py-1.5 text-sm">Fechar</button></div>
+                        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4">
+                          <span><span className="block text-sm font-semibold">Usar Biblioteca de áudios como padrão</span><span className="mt-1 block text-xs text-muted-foreground">Ao abrir Reprodução, a opção “Músicas baixadas” ficará selecionada por padrão.</span></span>
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={libraryDefault} onChange={(event) => { const value = event.target.checked; setLibraryDefault(value); try { window.localStorage.setItem("radio-playback-library-default", String(value)); } catch {} if (value) void switchPlaybackSource("uploaded"); }} />
+                        </label>
+                        <label className="mt-3 flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4">
+                          <span><span className="block text-sm font-semibold">Usar a organização da seção Biblioteca</span><span className="mt-1 block text-xs text-muted-foreground">Respeitar as seções e a organização dos áudios definidas na Biblioteca do painel.</span></span>
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={useLibrarySections} onChange={(event) => { const value = event.target.checked; setUseLibrarySections(value); try { window.localStorage.setItem("radio-playback-use-library-sections", String(value)); } catch {} }} />
+                        </label>
+                      </div>
+                    )}
                     <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
                       <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
                       <div className="grid gap-3 sm:grid-cols-2">
