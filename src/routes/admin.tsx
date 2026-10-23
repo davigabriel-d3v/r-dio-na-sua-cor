@@ -975,7 +975,7 @@ function AdminPage() {
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
-                  { id: "vozpraja", label: "VozPraJá", detail: "VozEstudio Essencial", icon: Mic },
+                  { id: "vozpraja", label: "VozPraJá", detail: "VozEstudio Essencial", icon: Volume2 },
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
@@ -1553,7 +1553,7 @@ function AdminPage() {
                 <section className="rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-4">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white"><Mic className="h-7 w-7" /></div>
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white"><Volume2 className="h-7 w-7" /></div>
                       <div>
                         <h2 className="text-2xl font-extrabold">VozPraJá</h2>
                         <p className="mt-2 text-sm text-muted-foreground">VozEstudio Essencial</p>
@@ -1561,7 +1561,7 @@ function AdminPage() {
                       </div>
                     </div>
                     <a href="https://vozpraja.aurorastudio.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
-                      <Mic className="h-5 w-5" /> Abrir VozPraJá
+                      <Volume2 className="h-5 w-5" /> Abrir VozPraJá
                     </a>
                   </div>
                 </section>
