@@ -282,8 +282,7 @@ function AdminPage() {
       const uploaded = await uploadTrack(file, title, session.access_token, session.user.id);
       const nextTracks = [uploaded, ...tracks];
       setTracks(nextTracks);
-      setSelectedTrack(uploaded.id);
-      await updateRadioSettings({ selected_track_id: uploaded.id }, session.access_token);
+      // Uploadar apenas adiciona o arquivo à biblioteca; não seleciona nem inicia a reprodução.
       setTitle("");
       setFile(null);
       const input = document.getElementById("audio-file") as HTMLInputElement | null;
