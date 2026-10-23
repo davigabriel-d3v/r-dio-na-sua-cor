@@ -76,6 +76,10 @@ function AdminPage() {
   const [jingleInterval, setJingleInterval] = useState(15);
   const [jingleCountdown, setJingleCountdown] = useState(15 * 60);
   const [selectedTrack, setSelectedTrack] = useState("");
+  const [playbackStartedAt, setPlaybackStartedAt] = useState<string | null>(null);
+  const [trackDuration, setTrackDuration] = useState(0);
+  const [trackElapsed, setTrackElapsed] = useState(0);
+  const progressAudioRef = useRef<HTMLAudioElement | null>(null);
   const [customMode, setCustomMode] = useState(false);
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
@@ -212,6 +216,7 @@ function AdminPage() {
     setJinglesEnabled(radioState.settings.jingles_enabled);
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
+    setPlaybackStartedAt(radioState.settings.playback_started_at || null);
     setCustomMode(radioState.settings.custom_mode);
     setYoutubeMusicUrl(radioState.settings.youtube_video_url || "");
     setPlaybackSource(radioState.settings.youtube_video_url ? "youtube" : "uploaded");
@@ -340,7 +345,7 @@ function AdminPage() {
     try {
       const currentState = await fetchRadioState();
       setRequestAuthor(currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
-      await updateRadioSettings({ selected_track_id: trackId || null }, session.access_token);
+      await updateRadioSettings({ selected_track_id: trackId || null, ...(customMode && playbackSource === "uploaded" ? { playback_started_at: new Date().toISOString() } : {}) }, session.access_token);
       setMessage("Música selecionada.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível selecionar a música.");
@@ -396,6 +401,45 @@ function AdminPage() {
     }
   };
 
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    const syncPlaybackClock = async () => {
+      try {
+        const { settings } = await fetchRadioState();
+        if (!active) return;
+        setPlaybackStartedAt(settings.playback_started_at || null);
+      } catch { /* Mantém a última posição conhecida se houver falha de rede. */ }
+    };
+    void syncPlaybackClock();
+    const poll = window.setInterval(() => void syncPlaybackClock(), 3000);
+    const clock = window.setInterval(() => {
+      if (!playbackStartedAt || !trackDuration) { setTrackElapsed(0); return; }
+      setTrackElapsed(Math.min(trackDuration, Math.max(0, (Date.now() - new Date(playbackStartedAt).getTime()) / 1000)));
+    }, 500);
+    return () => { active = false; window.clearInterval(poll); window.clearInterval(clock); };
+  }, [session?.access_token, playbackStartedAt, trackDuration]);
+
+  useEffect(() => {
+    setTrackDuration(0);
+    setTrackElapsed(0);
+    const track = tracks.find((item) => item.id === selectedTrack);
+    if (!track) return;
+    const probe = new Audio();
+    progressAudioRef.current = probe;
+    probe.preload = "metadata";
+    probe.src = trackUrl(track.storage_path);
+    const onMetadata = () => { if (Number.isFinite(probe.duration)) setTrackDuration(probe.duration); };
+    probe.addEventListener("loadedmetadata", onMetadata);
+    probe.load();
+    return () => { probe.removeEventListener("loadedmetadata", onMetadata); probe.pause(); probe.removeAttribute("src"); };
+  }, [selectedTrack, tracks]);
+
+  const formatPlaybackTime = (seconds: number) => {
+    const safe = Math.max(0, Math.floor(seconds || 0));
+    return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
+  };
+
   const toggleMode = async () => {
     if (!session) return;
     const next = !customMode;
@@ -404,7 +448,7 @@ function AdminPage() {
     try {
       if (next && playbackSource === "uploaded" && !selectedTrack) throw new Error("Selecione uma música baixada na biblioteca antes de ativar a reprodução.");
       if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
-      await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null } : { custom_mode: next }, session.access_token);
+      await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null, playback_started_at: next ? new Date().toISOString() : null } : { custom_mode: next, playback_started_at: next ? new Date().toISOString() : null }, session.access_token);
       setCustomMode(next);
       setMessage(next ? (playbackSource === "youtube" ? "Reprodução ativada usando o player do YouTube. Os ouvintes podem precisar apertar Play no vídeo." : "Reprodução ativada usando a música selecionada na biblioteca.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
     } catch (e) {
@@ -1382,6 +1426,7 @@ function AdminPage() {
                           <div key={track.id} className="flex flex-col gap-2 py-4">
                             <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p title={track.title} className="block min-w-0 max-w-full truncate whitespace-nowrap font-bold leading-6">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
                             <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
+                            {customMode && playbackSource === "uploaded" && selectedTrack === track.id && <div className="w-full rounded-xl border bg-card p-3 sm:max-w-[420px]"><div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold"><span>Progresso da música na rádio</span><span className="tabular-nums">{formatPlaybackTime(trackElapsed)} / {formatPlaybackTime(trackDuration)}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${trackDuration ? Math.min(100, trackElapsed / trackDuration * 100) : 0}%` }} /></div><p className="mt-2 text-xs text-muted-foreground">{trackDuration > 0 && playbackStartedAt ? `Tempo restante: ${formatPlaybackTime(Math.max(0, trackDuration - trackElapsed))}` : "Carregando duração da faixa…"}</p></div>
                             <div className="flex flex-wrap gap-2">
                               <button type="button" onClick={() => void editTrackTitle(track)} disabled={loading} aria-label={`Editar título de ${track.title}`} title="Editar título" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
                         <button type="button" onClick={() => chooseTrack(track.id)} disabled={loading} aria-label={customMode ? `Tocar ${track.title} no site` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? (customMode ? "Selecionada para tocar" : "Selecionada") : (customMode ? "Tocar agora" : "Selecionar")}</button>
