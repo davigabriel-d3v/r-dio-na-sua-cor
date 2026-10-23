@@ -432,11 +432,11 @@ function Index() {
     <div className="min-h-screen">
       <audio ref={jingleAudio} preload="none" aria-hidden="true" onPlay={duckRadioForJingle} onEnded={restoreRadioAfterJingle} onPause={restoreRadioAfterJingle} onError={restoreRadioAfterJingle} />
       <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate text-sm font-extrabold uppercase tracking-wide text-primary sm:text-base">ASSEMBLÉIA DE DEUS TUCUMÃ</span>
+        <div className="mx-auto flex max-w-6xl min-w-0 items-center justify-between gap-2 px-3 py-3 sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
+            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-9 w-9 shrink-0 object-contain sm:h-12 sm:w-12" />
+            <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+              <span className="min-w-0 text-[10px] font-extrabold uppercase leading-tight tracking-normal text-primary sm:truncate sm:text-base sm:tracking-wide">ASSEMBLÉIA DE DEUS <span className="block sm:inline">TUCUMÃ</span></span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Verificado" className="h-6 w-6 shrink-0">
                 <path fill="#1689ff" stroke="#1689ff" strokeWidth="1.5" strokeLinejoin="round" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
                 <path d="m16 9-5.5 5.5L8 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -450,9 +450,9 @@ function Index() {
             <a href="#contato">Contato</a>
             {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
           </nav>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {showAdminLink && <Link to="/admin" className="inline-flex items-center justify-center rounded-full border border-primary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 md:hidden">Admin</Link>}
-            <button onClick={toggle} className="flex items-center gap-2 rounded-full bg-flame-gradient px-3 py-2 text-sm font-bold text-primary-foreground shadow-glow sm:px-5">
+            <button onClick={toggle} className="flex shrink-0 items-center gap-1.5 rounded-full bg-flame-gradient px-2.5 py-2 text-xs font-bold text-primary-foreground shadow-glow sm:gap-2 sm:px-5 sm:text-sm">
               <Radio className="h-4 w-4" /> <span className="hidden xs:inline">Ao vivo</span><span className="xs:hidden">Ouvir</span>
             </button>
           </div>
@@ -465,7 +465,7 @@ function Index() {
             <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> No ar agora
             </span>
-            <h1 className="mt-6 font-display text-5xl leading-tight md:text-6xl">
+            <h1 className="mt-6 break-words font-display text-4xl leading-tight sm:text-5xl md:text-6xl">
               Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
             </h1>
             <p className="mt-5 max-w-md text-lg opacity-80">
@@ -473,22 +473,22 @@ function Index() {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-card p-5 text-foreground shadow-glow sm:p-8">
-            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-32 w-32 max-w-full object-contain sm:h-40 sm:w-40" />
-            <div className="mt-6 flex min-w-0 items-center gap-4 sm:gap-5">
-              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
+          <div className="min-w-0 rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8">
+            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full object-contain sm:h-40 sm:w-40" />
+            <div className="mt-5 flex min-w-0 items-start gap-3 sm:mt-6 sm:items-center sm:gap-5">
+              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
                 {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
               </button>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
-                <p className="mt-1 break-words font-display text-lg text-primary sm:text-xl">{trackTitle}</p>
+                <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
-                <div className="mt-2 flex h-8 items-end gap-1">
+                <div className="mt-2 flex h-8 max-w-full items-end gap-1 overflow-hidden">
                   {Array.from({ length: 18 }).map((_, i) => (
                     <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
                   ))}
                 </div>
-                <div className="mt-4 flex items-center gap-3" aria-label="Controle de volume">
+                <div className="mt-4 flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Controle de volume">
                   {volume === 0 ? <VolumeX className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Volume2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
                   <input type="range" min="0" max="100" step="1" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume da rádio" className="h-2 min-w-0 flex-1 cursor-pointer accent-primary" />
                   <span className="w-10 text-right text-xs font-semibold tabular-nums text-muted-foreground">{volume}%</span>
