@@ -18,6 +18,7 @@ export type RadioSettings = {
   youtube_video_url: string | null;
   active_jingle_id: string | null;
   active_jingle_started_at: string | null;
+  playback_started_at?: string | null;
   request_author: string | null;
   request_author_track_id: string | null;
 };
