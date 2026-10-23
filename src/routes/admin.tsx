@@ -97,6 +97,7 @@ function AdminPage() {
   const [customMode, setCustomMode] = useState(false);
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
+  const [activePlaybackSource, setActivePlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -234,7 +235,9 @@ function AdminPage() {
     setPlaybackStartedAt(radioState.settings.playback_started_at || null);
     setCustomMode(radioState.settings.custom_mode);
     setYoutubeMusicUrl(radioState.settings.youtube_video_url || "");
-    setPlaybackSource(radioState.settings.youtube_video_url ? "youtube" : "uploaded");
+    const savedSource = radioState.settings.youtube_video_url ? "youtube" : "uploaded";
+    setPlaybackSource(savedSource);
+    setActivePlaybackSource(savedSource);
     setLiveBroadcasting(radioState.settings.live_enabled);
     setRequestAuthor(radioState.settings.request_author || "");
   };
@@ -464,7 +467,7 @@ function AdminPage() {
 
   const toggleMode = async () => {
     if (!session) return;
-    const next = !customMode;
+    const next = !(customMode && playbackSource === activePlaybackSource);
     setLoading(true);
     setError("");
     try {
@@ -472,6 +475,7 @@ function AdminPage() {
       if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
       await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null, playback_started_at: next ? new Date().toISOString() : null } : { custom_mode: next, playback_started_at: next ? new Date().toISOString() : null }, session.access_token);
       setCustomMode(next);
+      if (next) setActivePlaybackSource(playbackSource);
       setMessage(next ? (playbackSource === "youtube" ? "Reprodução ativada usando o player do YouTube. Os ouvintes podem precisar apertar Play no vídeo." : "Reprodução ativada usando a música selecionada na biblioteca.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível alterar o modo.");
@@ -1389,7 +1393,7 @@ function AdminPage() {
                         </div>
                       </div>
                       <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border border bg-card" : "bg-primary text-primary-foreground"}`}>
-                        {customMode ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
+                        {customMode && playbackSource === activePlaybackSource ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
                       </button>
                     </div>
                   </section>
