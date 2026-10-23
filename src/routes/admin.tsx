@@ -1556,15 +1556,59 @@ function AdminPage() {
                     </div>
                   </div>
                   <div className="rounded-2xl border bg-card p-5 md:p-7">
-                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-bold">Seus arquivos</h3><p className="mt-1 text-sm text-muted-foreground">Mova os arquivos entre seções sem precisar enviá-los novamente.</p></div><button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="mr-2 inline h-4 w-4" />Atualizar</button></div>
-                    <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => setActiveLibrarySection("all")} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === "all" ? "bg-primary text-primary-foreground" : "border"}`}>Todos ({tracks.length})</button><button type="button" onClick={() => setActiveLibrarySection("none")} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === "none" ? "bg-primary text-primary-foreground" : "border"}`}>Sem seção ({tracks.filter(track => !track.section_id).length})</button>{librarySections.map(section => <button type="button" key={section.id} onClick={() => setActiveLibrarySection(section.id)} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === section.id ? "bg-primary text-primary-foreground" : "border"}`}>{section.name} ({tracks.filter(track => track.section_id === section.id).length})</button>)}</div>
-                    {tracks.filter(track => activeLibrarySection === "all" || (activeLibrarySection === "none" ? !track.section_id : track.section_id === activeLibrarySection)).length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhum arquivo nesta seção. Envie um áudio ou escolha outra seção.</div> : <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{tracks.filter(track => activeLibrarySection === "all" || (activeLibrarySection === "none" ? !track.section_id : track.section_id === activeLibrarySection)).map(track => <article key={track.id} className="min-w-0 rounded-xl border p-4">
-                      <div className="flex items-start gap-3"><div className="rounded-xl bg-primary/10 p-3 text-primary"><Music2 className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p title={track.title} className="truncate font-bold">{track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p><span className="mt-2 inline-flex max-w-full rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{librarySections.find(section => section.id === track.section_id)?.name || "Sem seção"}</span></div></div>
-                      <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-4 h-10 w-full" />
-                      <label className="mt-3 block text-xs font-semibold text-muted-foreground">Mover para seção<select value={track.section_id || ""} onChange={async e => { if (!session) return; const sectionId = e.target.value || null; const oldId = track.section_id || null; setTracks(current => current.map(item => item.id === track.id ? {...item, section_id: sectionId} : item)); try { await moveTrackToSection(track.id, sectionId, session.access_token); setMessage("Arquivo movido de seção."); } catch (err) { setTracks(current => current.map(item => item.id === track.id ? {...item, section_id: oldId} : item)); setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo."); } }} className="mt-1 w-full rounded-lg border bg-background px-3 py-2"><option value="">Sem seção</option>{librarySections.map(section => <option key={section.id} value={section.id}>{section.name}</option>)}</select></label>
-                      <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? "Selecionada" : "Selecionar"}</button><button type="button" onClick={() => removeTrack(track)} disabled={loading} className="rounded-lg border border-red-200 p-2 text-red-700" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button></div>
-                    </article>)}</div>}
-                  </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div><h3 className="text-xl font-bold">Quadro da biblioteca</h3><p className="mt-1 text-sm text-muted-foreground">Segure um cartão e arraste para outra coluna. A mudança é salva automaticamente.</p></div>
+                      <button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="mr-2 inline h-4 w-4" />Atualizar</button>
+                    </div>
+                    <div className="mt-5 flex items-start gap-4 overflow-x-auto pb-4">
+                      {[{id:"none",name:"Sem seção"}, ...librarySections.map(section => ({id:section.id,name:section.name}))].map(column => {
+                        const columnTracks = tracks.filter(track => (track.section_id || "none") === column.id);
+                        return (
+                          <div key={column.id}
+                            onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
+                            onDrop={async e => {
+                              e.preventDefault();
+                              const trackId = e.dataTransfer.getData("text/plain");
+                              const track = tracks.find(item => item.id === trackId);
+                              if (!track || !session || (track.section_id || "none") === column.id) return;
+                              const oldId = track.section_id || null;
+                              const nextId = column.id === "none" ? null : column.id;
+                              setTracks(current => current.map(item => item.id === trackId ? {...item, section_id: nextId} : item));
+                              try {
+                                await moveTrackToSection(trackId, nextId, session.access_token);
+                                setMessage("Arquivo movido para " + column.name + ".");
+                              } catch (err) {
+                                setTracks(current => current.map(item => item.id === trackId ? {...item, section_id: oldId} : item));
+                                setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo.");
+                              }
+                            }}
+                            className="min-h-[260px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3 transition-colors hover:border-primary hover:bg-primary/5">
+                            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-card p-3 shadow-sm">
+                              <h4 className="font-bold">{column.name}</h4>
+                              <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{columnTracks.length}</span>
+                            </div>
+                            <div className="space-y-3">
+                              {columnTracks.map(track => (
+                                <article key={track.id} draggable
+                                  onDragStart={e => { e.dataTransfer.setData("text/plain", track.id); e.dataTransfer.effectAllowed = "move"; }}
+                                  className="cursor-grab rounded-xl border bg-card p-3 shadow-sm transition hover:shadow-md active:cursor-grabbing">
+                                  <div className="flex items-start gap-2">
+                                    <span className="mt-0.5 select-none text-lg leading-none text-muted-foreground" aria-hidden="true">⠿</span>
+                                    <div className="min-w-0 flex-1"><p title={track.title} className="break-words text-sm font-bold">{track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div>
+                                    <button type="button" onClick={() => removeTrack(track)} disabled={loading} className="rounded-md p-1 text-red-700 hover:bg-red-50" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button>
+                                  </div>
+                                  <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
+                                  <button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
+                                </article>
+                              ))}
+                              {columnTracks.length === 0 && <p className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">Solte os arquivos aqui</p>}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {librarySections.length === 0 && <div className="flex min-w-[220px] items-center justify-center rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Crie uma seção para começar a organizar seus arquivos.</div>}
+                    </div>
+                  </div>                  </div>
                 </section>
               )}
             </div>
