@@ -103,10 +103,10 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
     if (typeof window === "undefined") return "overview";
     const savedSection = window.localStorage.getItem("radio-admin-active-section");
-    const validSections = ["overview", "playback", "library", "jingles", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
+    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
@@ -975,6 +975,7 @@ function AdminPage() {
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
+                  { id: "vozpraja", label: "VozPraJá", detail: "VozEstudio Essencial", icon: Mic },
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
@@ -1548,6 +1549,24 @@ function AdminPage() {
                   </section>
                 </div>
               )}
+              {activeSection === "vozpraja" && (
+                <section className="rounded-2xl border bg-card p-6 md:p-8">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white"><Mic className="h-7 w-7" /></div>
+                      <div>
+                        <h2 className="text-2xl font-extrabold">VozPraJá</h2>
+                        <p className="mt-2 text-sm text-muted-foreground">VozEstudio Essencial</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Acesse a plataforma VozPraJá para criar suas locuções.</p>
+                      </div>
+                    </div>
+                    <a href="https://vozpraja.aurorastudio.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-bold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+                      <Mic className="h-5 w-5" /> Abrir VozPraJá
+                    </a>
+                  </div>
+                </section>
+              )}
+
               {activeSection === "library" && (
                 <section className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 md:p-8">
