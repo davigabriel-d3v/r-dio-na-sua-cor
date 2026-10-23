@@ -1622,25 +1622,20 @@ function AdminPage() {
                                 <article key={track.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => event.preventDefault()} onDrop={async (event) => {
                                   event.preventDefault();
                                   const movingId = event.dataTransfer.getData("text/plain");
-                                  if (!movingId || movingId === track.id) return;
-                                  const movingTrack = tracks.find((item) => item.id === movingId);
-                                  if (!movingTrack) return;
-                                  const destinationSection = track.section_id || null;
-                                  const sourceSection = movingTrack.section_id || null;
-                                  if (sourceSection !== destinationSection) {
-                                    const moved = await updateRadioTrack(movingId, { section_id: destinationSection });
-                                    if (!moved) return;
-                                  }
-                                  const targetList = tracks.filter((item) => (item.section_id || null) === destinationSection);
-                                  const from = targetList.findIndex((item) => item.id === movingId);
-                                  const to = targetList.findIndex((item) => item.id === track.id);
-                                  if (from >= 0 && to >= 0) {
-                                    const reordered = [...targetList];
-                                    const [item] = reordered.splice(from, 1);
-                                    reordered.splice(to, 0, item);
-                                    await Promise.all(reordered.map((item, index) => updateRadioTrack(item.id, { sort_order: index })));
-                                  }
-                                }} className={`mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
+                                  if (!movingId || movingId === track.id || !session) return;
+                                  const ordered = [...tracks];
+                                  const from = ordered.findIndex((item) => item.id === movingId);
+                                  const to = ordered.findIndex((item) => item.id === track.id);
+                                  if (from < 0 || to < 0) return;
+                                  const [moving] = ordered.splice(from, 1);
+                                  ordered.splice(to, 0, moving!);
+                                  const previous = tracks;
+                                  setTracks(ordered);
+                                  setLoading(true); setError(""); setMessage("");
+                                  try { await saveTrackOrder(ordered, session.access_token); setMessage("Ordem dos áudios salva."); }
+                                  catch (err) { setTracks(previous); setError(err instanceof Error ? err.message : "Não foi possível salvar a ordem."); }
+                                  finally { setLoading(false); }
+                                } className={`mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
                                   <p className="break-words text-sm font-bold">⠿ ♫ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
                                   <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
                                   <button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border hover:bg-muted"}`}>{selectedTrack === track.id ? "✓ Selecionada para a rádio" : customMode ? "Tocar agora" : "Selecionar áudio"}</button>
