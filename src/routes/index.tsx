@@ -446,6 +446,7 @@ function Index() {
           <nav className="hidden items-center gap-8 text-sm font-bold text-primary md:flex">
             <a href="#programacao">Programação</a>
             <Link to="/sobre">Sobre</Link>
+            <Link to="/patrocinar">Patrocinar</Link>
             <a href="#contato">Contato</a>
             {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
           </nav>
