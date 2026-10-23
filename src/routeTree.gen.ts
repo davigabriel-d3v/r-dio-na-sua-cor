@@ -53,6 +53,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
+  '/compartilhar': typeof CompartilharRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -66,8 +67,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/sobre'
-  id: '__root__' | '/' | '/admin' | '/sobre'
+  to: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
+  id: '__root__' | '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -75,6 +76,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   SobreRoute: typeof SobreRoute
   VideosRoute: typeof VideosRoute
+  CompartilharRoute: typeof CompartilharRoute
 }
 
 declare module '@tanstack/react-router' {
