@@ -103,10 +103,10 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "settings">(() => {
     if (typeof window === "undefined") return "overview";
     const savedSection = window.localStorage.getItem("radio-admin-active-section");
-    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
+    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "settings"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
@@ -986,6 +986,7 @@ function AdminPage() {
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length + simulatedListeners.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                   { id: "sharing", label: "Compartilhamento", detail: "Link da rádio e aplicativo", icon: Globe },
+                  { id: "settings", label: "Configurações", detail: "Notificações, segurança e sistema", icon: Settings2 },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -1123,6 +1124,10 @@ function AdminPage() {
                     <p className="mt-5 text-xs leading-5 text-muted-foreground">Privacidade: os visitantes aparecem como identificadores anônimos por aba do navegador. O painel não mostra nome real, e-mail nem endereço IP. Uma pessoa com várias abas pode aparecer mais de uma vez. A presença é considerada ativa por até 90 segundos.</p>
                   </section>
                 </div>
+              )}
+
+              {activeSection === "settings" && (
+                <AdminSettingsPanel session={session} />
               )}
 
               {activeSection === "access" && (
