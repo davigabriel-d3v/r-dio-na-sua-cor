@@ -1407,6 +1407,51 @@ function AdminPage() {
                     </div>
                   </section>
 
+                  <section className="rounded-2xl border bg-card p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Gerenciamento de músicas</p>
+                        <h2 className="mt-1 text-xl font-bold">Músicas da reprodução</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">Adicione, edite, organize, selecione e exclua faixas aqui, usando os mesmos arquivos da Biblioteca. As alterações ficam sincronizadas.</p>
+                      </div>
+                      <span className="rounded-xl bg-muted px-4 py-3 text-center"><span className="block text-2xl font-extrabold">{tracks.length}</span><span className="text-xs text-muted-foreground">músicas</span></span>
+                    </div>
+                    <form onSubmit={handleUpload} className="mt-5 grid gap-4 rounded-xl border bg-background p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+                      <label className="block text-sm font-semibold">Título da música (opcional)
+                        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Louvor de abertura" className="mt-2 w-full rounded-xl border bg-card px-4 py-3 font-normal" />
+                      </label>
+                      <label className="block text-sm font-semibold">Arquivo de áudio
+                        <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                      </label>
+                      <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" />{loading ? "Enviando..." : "Adicionar música"}</button>
+                    </form>
+                    <div className="mt-5">
+                      {tracks.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhuma música na Biblioteca ainda. Envie um arquivo acima para começar.</p> : <div className="divide-y rounded-xl border">
+                        {tracks.map((track, index) => (
+                          <article key={track.id} className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              <div className="flex shrink-0 flex-col gap-1">
+                                <button type="button" title="Mover para cima" aria-label={"Mover " + track.title + " para cima"} disabled={loading || index === 0} onClick={() => void moveTrack(track.id, -1)} className="rounded-md border p-1.5 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                                <button type="button" title="Mover para baixo" aria-label={"Mover " + track.title + " para baixo"} disabled={loading || index === tracks.length - 1} onClick={() => void moveTrack(track.id, 1)} className="rounded-md border p-1.5 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p title={track.title} className="truncate font-bold">{track.title}</p>
+                                <p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}{track.section_id ? " · " + (librarySections.find((section) => section.id === track.section_id)?.name || "Seção") : " · Sem seção"}</p>
+                                {previewTrackId === track.id && <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-10 w-full" />}
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" onClick={() => setPreviewTrackId(previewTrackId === track.id ? null : track.id)} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold"><Play className="h-4 w-4" />{previewTrackId === track.id ? "Ocultar prévia" : "Ouvir prévia"}</button>
+                              <button type="button" onClick={() => void editTrackTitle(track)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" />Editar título</button>
+                              <button type="button" onClick={() => void chooseTrack(selectedTrack === track.id ? "" : track.id)} disabled={loading} className={"inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 " + (selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border")}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? "Selecionada" : customMode && playbackSource === "uploaded" ? "Selecionar música" : "Selecionar"}</button>
+                              <button type="button" onClick={() => void removeTrack(track)} disabled={loading} aria-label={"Excluir " + track.title} title="Excluir música" className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>}
+                    </div>
+                  </section>
+
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Quem pediu a música?</h2></div>
                     <p className="mt-1 text-sm text-muted-foreground">Informe o nome de quem pediu a música selecionada. O nome aparecerá no player público junto à faixa correspondente.</p>
