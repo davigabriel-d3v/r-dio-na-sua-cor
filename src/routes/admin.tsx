@@ -196,6 +196,7 @@ function AdminPage() {
   const [customMode, setCustomMode] = useState(false);
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [showPlaybackSettings, setShowPlaybackSettings] = useState(false);
+  const [showYoutubeListWarning, setShowYoutubeListWarning] = useState(false);
   const [libraryDefault, setLibraryDefault] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("radio-playback-library-default") === "true");
   const [useLibrarySections, setUseLibrarySections] = useState(() => typeof window === "undefined" || window.localStorage.getItem("radio-playback-use-library-sections") !== "false");
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
@@ -1505,6 +1506,16 @@ function AdminPage() {
                         </span>
                       </div>
                     </div>
+                    {showYoutubeListWarning && (
+                      <div className="fixed inset-0 z-[120] flex items-center justify-center bg-red-950/70 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true" aria-labelledby="youtube-list-warning-title">
+                        <div className="w-full max-w-md animate-pulse rounded-2xl border-4 border-red-600 bg-red-50 p-6 text-center shadow-2xl">
+                          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-3xl font-black text-white">!</div>
+                          <h2 id="youtube-list-warning-title" className="text-lg font-extrabold text-red-800">Apague o link do YouTube pra mudar de lista de reprodução</h2>
+                          <p className="mt-2 text-sm text-red-700">Enquanto houver um link do YouTube salvo, as músicas baixadas ficam bloqueadas. Exclua o link na seção “Música pelo YouTube” para voltar à Biblioteca.</p>
+                          <button type="button" onClick={() => setShowYoutubeListWarning(false)} className="mt-5 rounded-xl bg-red-700 px-5 py-2.5 font-bold text-white hover:bg-red-800">Entendi</button>
+                        </div>
+                      </div>
+                    )}
                     {showPlaybackSettings && (
                       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowPlaybackSettings(false); }}>
                         <div role="dialog" aria-modal="true" aria-labelledby="playback-settings-title" className="w-full max-w-xl rounded-2xl border bg-card p-5 shadow-2xl md:p-6">
@@ -1524,7 +1535,7 @@ function AdminPage() {
                     <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
                       <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => void switchPlaybackSource("uploaded")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
+                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => { if (youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; } void switchPlaybackSource("uploaded"); }} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
                           <span className="block font-extrabold">🎵 Músicas baixadas</span><span className="mt-1 block text-sm text-muted-foreground">Tocar os arquivos enviados na Biblioteca de áudios.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "uploaded" ? "✓ SELECIONADO" : "Selecionar"}</span>
                         </button>
                         <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => void switchPlaybackSource("youtube")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
@@ -1638,7 +1649,7 @@ function AdminPage() {
                                 } className={`mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
                                   <p className="break-words text-sm font-bold">⠿ ♫ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
                                   <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
-                                  <button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border hover:bg-muted"}`}>{selectedTrack === track.id ? "✓ Selecionada para a rádio" : customMode ? "Tocar agora" : "Selecionar áudio"}</button>
+                                  <button type="button" onClick={() => { if (youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; } void chooseTrack(track.id); }} disabled={loading || Boolean(youtubeMusicUrl.trim())} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border hover:bg-muted"}`}>{selectedTrack === track.id ? "✓ Selecionada para a rádio" : customMode ? "Tocar agora" : "Selecionar áudio"}</button>
                                 </article>
                               ))}
                             </div>
