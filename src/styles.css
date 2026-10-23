@@ -152,6 +152,49 @@
   --shadow-glow: 0 20px 50px -15px color-mix(in oklab, var(--flame-orange) 60%, transparent);
 }
 
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.12 0.015 255);
+  --foreground: oklch(0.96 0.008 255);
+  --card: oklch(0.17 0.018 255);
+  --card-foreground: oklch(0.96 0.008 255);
+  --popover: oklch(0.17 0.018 255);
+  --popover-foreground: oklch(0.96 0.008 255);
+  --primary: oklch(0.72 0.14 245);
+  --primary-foreground: oklch(0.12 0.015 255);
+  --secondary: oklch(0.23 0.02 255);
+  --secondary-foreground: oklch(0.96 0.008 255);
+  --muted: oklch(0.23 0.02 255);
+  --muted-foreground: oklch(0.72 0.025 255);
+  --accent: oklch(0.25 0.025 255);
+  --accent-foreground: oklch(0.96 0.008 255);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.98 0.005 255);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.72 0.14 245);
+  --sidebar: oklch(0.15 0.018 255);
+  --sidebar-foreground: oklch(0.96 0.008 255);
+  --sidebar-primary: oklch(0.72 0.14 245);
+  --sidebar-primary-foreground: oklch(0.12 0.015 255);
+  --sidebar-accent: oklch(0.23 0.02 255);
+  --sidebar-accent-foreground: oklch(0.96 0.008 255);
+  --sidebar-border: oklch(1 0 0 / 14%);
+  --sidebar-ring: oklch(0.72 0.14 245);
+  --sky: oklch(0.72 0.14 245);
+  --flame-yellow: oklch(0.82 0.16 95);
+  --flame-orange: oklch(0.72 0.18 50);
+  --flame-red: oklch(0.62 0.2 25);
+  --royal: oklch(0.55 0.18 280);
+  --deep: oklch(0.12 0.015 255);
+  --shadow-glow: 0 20px 50px -15px color-mix(in oklab, var(--flame-orange) 25%, transparent);
+}
+
+html, body {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
 @theme inline {
   --color-sky: var(--sky);
   --color-flame: var(--flame-orange);
