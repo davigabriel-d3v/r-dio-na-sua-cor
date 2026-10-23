@@ -54,6 +54,11 @@ import {
   saveRadioProgram,
   deleteRadioProgram,
   type RadioProgram,
+  fetchRadioLibrarySections,
+  createRadioLibrarySection,
+  deleteRadioLibrarySection,
+  moveTrackToSection,
+  type RadioLibrarySection,
 } from "@/lib/radio-supabase";
 
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
@@ -69,6 +74,9 @@ function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tracks, setTracks] = useState<RadioTrack[]>([]);
+  const [librarySections, setLibrarySections] = useState<RadioLibrarySection[]>([]);
+  const [newLibrarySectionName, setNewLibrarySectionName] = useState("");
+  const [activeLibrarySection, setActiveLibrarySection] = useState<string>("all");
   const [jingles, setJingles] = useState<RadioJingle[]>([]);
   const [jingleTitle, setJingleTitle] = useState("");
   const [jingleFile, setJingleFile] = useState<File | null>(null);
@@ -208,8 +216,9 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não tem permissão de administrador para acessar o painel.");
     }
-    const [trackList, radioState, jingleList, requests, sponsorList, updateList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token), fetchAdminRadioUpdates(activeSession.access_token)]);
+    const [trackList, radioState, jingleList, requests, sponsorList, updateList, librarySectionList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token), fetchAdminRadioUpdates(activeSession.access_token), fetchRadioLibrarySections(activeSession.access_token)]);
     setTracks(trackList);
+    setLibrarySections(librarySectionList);
     setJingles(jingleList);
     setMusicRequests(requests);
     setSponsors(sponsorList);
@@ -287,7 +296,7 @@ function AdminPage() {
       setFile(null);
       const input = document.getElementById("audio-file") as HTMLInputElement | null;
       if (input) input.value = "";
-      setMessage("Áudio enviado e selecionado. Ative o modo de música personalizada para colocá-lo no ar.");
+      setMessage("Áudio enviado para a Biblioteca. Ele não foi colocado no ar automaticamente.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao enviar o arquivo.");
     } finally {
@@ -1519,29 +1528,43 @@ function AdminPage() {
                 </div>
               )}
               {activeSection === "library" && (
-<section className="rounded-2xl border border bg-card p-6 md:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><h2 className="text-xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">{tracks.length} música(s) cadastrada(s)</p></div>
-                <button onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold">Atualizar lista</button>
-              </div>
-              {tracks.length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhuma música enviada ainda.</div> : (
-                <div className="mt-5 divide-y">
-                  {tracks.map((track) => (
-                    <div key={track.id} className="flex flex-col gap-2 py-4">
-                      <div className="flex min-w-0 flex-1 items-center gap-3"><Music2 className="h-5 w-5 shrink-0 text-primary" /><div className="min-w-0"><p title={track.title} className="block min-w-0 max-w-full truncate whitespace-nowrap font-bold leading-6">{track.title}</p><p className="text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p></div></div>
-                      <audio controls preload="none" src={trackUrl(track.storage_path)} className="h-10 w-full sm:max-w-[260px]" />
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="flex gap-1">
-                          <button type="button" onClick={() => void moveTrack(track.id, -1)} disabled={loading || tracks[0]?.id === track.id} aria-label={`Mover ${track.title} para cima`} title="Mover para cima" className="rounded-lg border p-2 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
-                          <button type="button" onClick={() => void moveTrack(track.id, 1)} disabled={loading || tracks[tracks.length - 1]?.id === track.id} aria-label={`Mover ${track.title} para baixo`} title="Mover para baixo" className="rounded-lg border p-2 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
-                        </div>
-                        <button type="button" onClick={() => chooseTrack(track.id)} disabled={loading} aria-label={customMode ? `Tocar ${track.title} no site` : `Selecionar ${track.title}`} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? (customMode ? "Selecionada para tocar" : "Selecionada") : (customMode ? "Tocar agora" : "Selecionar")}</button>
-                        <button onClick={() => removeTrack(track)} disabled={loading} aria-label={`Excluir ${track.title}`} className="rounded-lg border border-red-200 p-2 text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /></button>
+                <section className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 md:p-8">
+                    <div><p className="text-sm font-semibold uppercase tracking-wider text-primary">Organização da biblioteca</p><h2 className="mt-1 text-2xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">Gerencie seus arquivos por seções, como em um CRM. As seções ficam salvas para todos os administradores.</p></div>
+                    <div className="rounded-xl bg-muted px-4 py-3 text-center"><p className="text-2xl font-extrabold">{tracks.length}</p><p className="text-xs text-muted-foreground">arquivos</p></div>
+                  </div>
+                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
+                    <form onSubmit={handleUpload} className="rounded-2xl border bg-card p-5 md:p-6">
+                      <h3 className="text-lg font-bold">Enviar novo áudio</h3><p className="mt-1 text-sm text-muted-foreground">O arquivo será guardado na seção escolhida e não começará a tocar automaticamente.</p>
+                      <div className="mt-4 grid gap-4">
+                        <label className="text-sm font-semibold">Nome do arquivo (opcional)<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Abertura da programação" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
+                        <label className="text-sm font-semibold">Seção de destino<select value={activeLibrarySection === "all" ? "" : activeLibrarySection} onChange={e => setActiveLibrarySection(e.target.value || "all")} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal"><option value="">Sem seção</option>{librarySections.map(section => <option key={section.id} value={section.id}>{section.name}</option>)}</select></label>
+                        <label className="text-sm font-semibold">Arquivo de áudio<input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" /></label>
+                        <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" />{loading ? "Enviando..." : "Enviar para a biblioteca"}</button>
                       </div>
+                    </form>
+                    <div className="rounded-2xl border bg-card p-5 md:p-6">
+                      <h3 className="text-lg font-bold">Seções personalizadas</h3><p className="mt-1 text-sm text-muted-foreground">Crie categorias do jeito que sua rádio precisa. Ex.: Aberturas, Louvores, Vinhetas, Programas.</p>
+                      <form onSubmit={async e => { e.preventDefault(); if (!session || !newLibrarySectionName.trim()) return; setLoading(true); setError(""); setMessage(""); try { const section = await createRadioLibrarySection(newLibrarySectionName, session.access_token); setLibrarySections(current => [...current, section].sort((a,b) => a.sort_order-b.sort_order || a.name.localeCompare(b.name)); setNewLibrarySectionName(""); setActiveLibrarySection(section.id); setMessage("Seção criada com sucesso."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível criar a seção."); } finally { setLoading(false); } }} className="mt-4 flex gap-2">
+                        <input value={newLibrarySectionName} onChange={e => setNewLibrarySectionName(e.target.value)} maxLength={80} placeholder="Nome da nova seção" className="min-w-0 flex-1 rounded-xl border bg-background px-3 py-2.5" />
+                        <button disabled={loading || !newLibrarySectionName.trim()} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Criar</button>
+                      </form>
+                      <div className="mt-4 space-y-2">{librarySections.length === 0 ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Nenhuma seção criada ainda.</p> : librarySections.map(section => <div key={section.id} className="flex items-center justify-between gap-3 rounded-xl border px-3 py-3"><div className="min-w-0"><p className="truncate font-semibold">{section.name}</p><p className="text-xs text-muted-foreground">{tracks.filter(track => track.section_id === section.id).length} arquivo(s)</p></div><button type="button" disabled={loading} onClick={async () => { if (!session || !window.confirm(`Apagar a seção “${section.name}”? Os arquivos serão mantidos em “Sem seção”.`)) return; setLoading(true); setError(""); setMessage(""); try { await deleteRadioLibrarySection(section.id, session.access_token); setLibrarySections(current => current.filter(item => item.id !== section.id)); setTracks(current => current.map(track => track.section_id === section.id ? {...track, section_id: null} : track)); if (activeLibrarySection === section.id) setActiveLibrarySection("all"); setMessage("Seção apagada. Os arquivos foram mantidos na biblioteca."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível apagar a seção."); } finally { setLoading(false); } }} className="rounded-lg border border-red-200 p-2 text-red-700" title="Apagar seção"><Trash2 className="h-4 w-4" /></button></div>)}</div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                  <div className="rounded-2xl border bg-card p-5 md:p-7">
+                    <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-xl font-bold">Seus arquivos</h3><p className="mt-1 text-sm text-muted-foreground">Mova os arquivos entre seções sem precisar enviá-los novamente.</p></div><button type="button" onClick={() => session && loadAdminData(session).catch((e: unknown) => setError(e instanceof Error ? e.message : "Erro ao atualizar."))} className="rounded-lg border px-3 py-2 text-sm font-bold"><RefreshCw className="mr-2 inline h-4 w-4" />Atualizar</button></div>
+                    <div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={() => setActiveLibrarySection("all")} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === "all" ? "bg-primary text-primary-foreground" : "border"}`}>Todos ({tracks.length})</button><button type="button" onClick={() => setActiveLibrarySection("none")} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === "none" ? "bg-primary text-primary-foreground" : "border"}`}>Sem seção ({tracks.filter(track => !track.section_id).length})</button>{librarySections.map(section => <button type="button" key={section.id} onClick={() => setActiveLibrarySection(section.id)} className={`rounded-full px-4 py-2 text-sm font-bold ${activeLibrarySection === section.id ? "bg-primary text-primary-foreground" : "border"}`}>{section.name} ({tracks.filter(track => track.section_id === section.id).length})</button>)}</div>
+                    {tracks.filter(track => activeLibrarySection === "all" || (activeLibrarySection === "none" ? !track.section_id : track.section_id === activeLibrarySection)).length === 0 ? <div className="mt-5 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"><Music2 className="mx-auto mb-2 h-8 w-8" />Nenhum arquivo nesta seção. Envie um áudio ou escolha outra seção.</div> : <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{tracks.filter(track => activeLibrarySection === "all" || (activeLibrarySection === "none" ? !track.section_id : track.section_id === activeLibrarySection)).map(track => <article key={track.id} className="min-w-0 rounded-xl border p-4">
+                      <div className="flex items-start gap-3"><div className="rounded-xl bg-primary/10 p-3 text-primary"><Music2 className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p title={track.title} className="truncate font-bold">{track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p><span className="mt-2 inline-flex max-w-full rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{librarySections.find(section => section.id === track.section_id)?.name || "Sem seção"}</span></div></div>
+                      <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-4 h-10 w-full" />
+                      <label className="mt-3 block text-xs font-semibold text-muted-foreground">Mover para seção<select value={track.section_id || ""} onChange={async e => { if (!session) return; const sectionId = e.target.value || null; const oldId = track.section_id || null; setTracks(current => current.map(item => item.id === track.id ? {...item, section_id: sectionId} : item)); try { await moveTrackToSection(track.id, sectionId, session.access_token); setMessage("Arquivo movido de seção."); } catch (err) { setTracks(current => current.map(item => item.id === track.id ? {...item, section_id: oldId} : item)); setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo."); } }} className="mt-1 w-full rounded-lg border bg-background px-3 py-2"><option value="">Sem seção</option>{librarySections.map(section => <option key={section.id} value={section.id}>{section.name}</option>)}</select></label>
+                      <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => void chooseTrack(track.id)} disabled={loading} className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-bold ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border"}`}>{selectedTrack === track.id ? <CheckCircle2 className="h-4 w-4" /> : <Play className="h-4 w-4" />}{selectedTrack === track.id ? "Selecionada" : "Selecionar"}</button><button type="button" onClick={() => removeTrack(track)} disabled={loading} className="rounded-lg border border-red-200 p-2 text-red-700" title="Excluir arquivo"><Trash2 className="h-4 w-4" /></button></div>
+                    </article>)}</div>}
+                  </div>
+                </section>
               )}
+
             </section>
               )}
             </div>
