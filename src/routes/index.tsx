@@ -43,6 +43,7 @@ function Index() {
   const lastBroadcastJingleAt = useRef<string | null>(null);
   const broadcastJingleInitialized = useRef(false);
   const [playing, setPlaying] = useState(() => typeof document !== "undefined" && !((document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.paused ?? true));
+  const [isConnecting, setIsConnecting] = useState(false);
   const [aviso, setAviso] = useState("");
   const [volume, setVolume] = useState(80);
   const [requestPerson, setRequestPerson] = useState("");
@@ -250,17 +251,20 @@ function Index() {
     };
     const onStreamError = () => recoverStream();
     const onStalled = () => recoverStream();
-    const onPlaying = () => { retryCount = 0; clearRetry(); };
+    const onPlaying = () => { retryCount = 0; clearRetry(); setIsConnecting(false); };
+    const onPause = () => { if (persistentAudio.paused) setIsConnecting(false); };
     persistentAudio.addEventListener("ended", onEnded);
     persistentAudio.addEventListener("error", onStreamError);
     persistentAudio.addEventListener("stalled", onStalled);
     persistentAudio.addEventListener("playing", onPlaying);
+    persistentAudio.addEventListener("pause", onPause);
     return () => {
       clearRetry();
       persistentAudio.removeEventListener("ended", onEnded);
       persistentAudio.removeEventListener("error", onStreamError);
       persistentAudio.removeEventListener("stalled", onStalled);
       persistentAudio.removeEventListener("playing", onPlaying);
+      persistentAudio.removeEventListener("pause", onPause);
       // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
     };
   }, [audioSource, volume, playing]);
@@ -466,8 +470,8 @@ function Index() {
       setAviso("Transmissão em breve!");
       return;
     }
-    if (playing) { audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); liveAudioElementsRef.current.forEach((element) => element.pause()); setPlaying(false); }
-    else { try { if (!liveEnabledRef.current) await audio.current.play(); else liveAudioElementsRef.current.forEach((element) => void element.play().catch(() => {})); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setAviso("Não foi possível conectar."); } }
+    if (playing) { setIsConnecting(false); audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); liveAudioElementsRef.current.forEach((element) => element.pause()); setPlaying(false); }
+    else { setAviso(""); setIsConnecting(true); try { if (!liveEnabledRef.current) await audio.current.play(); else liveAudioElementsRef.current.forEach((element) => void element.play().catch(() => {})); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setIsConnecting(false); setAviso("Não foi possível conectar."); } }
   };
 
   return (
@@ -524,6 +528,7 @@ function Index() {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
                 <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
+                {isConnecting && <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><span>Conectando</span><span className="radio-connecting-dots" aria-hidden="true">...</span></p>}
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
                 <div className="mt-2 flex h-8 max-w-full items-end gap-1 overflow-hidden">
                   {Array.from({ length: 18 }).map((_, i) => (
