@@ -1527,12 +1527,26 @@ function AdminPage() {
                         <p className="mt-1 text-sm text-muted-foreground">Organizado pelas mesmas seções da Biblioteca. Selecione um áudio para tocar na rádio.</p>
                         <div className="mt-5 flex items-start gap-4 overflow-x-auto pb-4">
                           {[{ id: "none", name: "Sem seção", tracks: tracks.filter((track) => !track.section_id) }, ...librarySections.map((section) => ({ id: section.id, name: section.name, tracks: tracks.filter((track) => track.section_id === section.id) }))].map((group) => (
-                            <div key={group.id} className="min-h-[220px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3">
+                            <div key={group.id} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={async (event) => {
+                              event.preventDefault();
+                              const movingId = event.dataTransfer.getData("text/plain") || draggedTrackId;
+                              if (!movingId || !session) return;
+                              const movingTrack = tracks.find((item) => item.id === movingId);
+                              const destinationId = group.id === "none" ? null : group.id;
+                              if (!movingTrack || (movingTrack.section_id || null) === destinationId) return;
+                              const previous = tracks;
+                              setTracks((items) => items.map((item) => item.id === movingId ? { ...item, section_id: destinationId } : item));
+                              setDraggedTrackId(null); setLoading(true); setError(""); setMessage("");
+                              try { await moveTrackToSection(movingId, destinationId, session.access_token); setMessage("Áudio movido para " + group.name + "."); }
+                              catch (err) { setTracks(previous); setError(err instanceof Error ? err.message : "Não foi possível mudar a seção do áudio."); }
+                              finally { setLoading(false); }
+                            }} className="min-h-[220px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3 transition-colors hover:border-primary hover:bg-primary/5">
                               <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">{group.name}</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{group.tracks.length}</span></div>
                               {group.tracks.length === 0 ? <div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">Solte os arquivos aqui</div> : group.tracks.map((track) => (
-                                <article key={track.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => event.preventDefault()} onDrop={async (event) => {
+                                <article key={track.id} draggable onDragStart={(event) => { setDraggedTrackId(track.id); event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.setData("text/uri-list", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDraggedTrackId(null)} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={async (event) => {
                                   event.preventDefault();
-                                  const movingId = event.dataTransfer.getData("text/plain");
+                                  event.stopPropagation();
+                                  const movingId = event.dataTransfer.getData("text/plain") || draggedTrackId;
                                   if (!movingId || movingId === track.id || !session) return;
                                   const ordered = [...tracks];
                                   const from = ordered.findIndex((item) => item.id === movingId);
