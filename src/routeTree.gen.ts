@@ -15,6 +15,7 @@ import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as CompartilharRouteImport } from './routes/compartilhar'
 import { Route as RenovarRouteImport } from './routes/renovar'
+import { Route as RenovacaoConfirmadaRouteImport } from './routes/renovacao-confirmada'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const RenovarRoute = RenovarRouteImport.update({
   path: '/renovar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RenovacaoConfirmadaRoute = RenovacaoConfirmadaRouteImport.update({
+  id: '/renovacao-confirmada',
+  path: '/renovacao-confirmada',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/videos': typeof VideosRoute
   '/compartilhar': typeof CompartilharRoute
   '/renovar': typeof RenovarRoute
+  '/renovacao-confirmada': typeof RenovacaoConfirmadaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +93,7 @@ export interface RootRouteChildren {
   VideosRoute: typeof VideosRoute
   CompartilharRoute: typeof CompartilharRoute
   RenovarRoute: typeof RenovarRoute
+  RenovacaoConfirmadaRoute: typeof RenovacaoConfirmadaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -132,6 +140,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RenovarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/renovacao-confirmada': {
+      id: '/renovacao-confirmada'
+      path: '/renovacao-confirmada'
+      fullPath: '/renovacao-confirmada'
+      preLoaderRoute: typeof RenovacaoConfirmadaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -142,6 +157,7 @@ const rootRouteChildren: RootRouteChildren = {
   VideosRoute: VideosRoute,
   CompartilharRoute: CompartilharRoute,
   RenovarRoute: RenovarRoute,
+  RenovacaoConfirmadaRoute: RenovacaoConfirmadaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
