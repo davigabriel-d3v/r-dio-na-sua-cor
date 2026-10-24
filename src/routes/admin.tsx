@@ -1719,7 +1719,25 @@ function AdminPage() {
                         }}>
                         <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">Sem seção</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{tracks.filter((track) => !track.section_id).length}</span></div>
                         {tracks.filter((track) => !track.section_id).map((track) => (
-                          <article key={track.id} draggable onDragStart={(event) => { setDraggedTrackId(track.id); event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.setData("text/uri-list", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDraggedTrackId(null)} className="mb-3 cursor-grab select-none rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing">
+                          <article key={track.id} draggable onDragStart={(event) => { setDraggedTrackId(track.id); event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.setData("text/uri-list", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDraggedTrackId(null)} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={async (event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              const movingId = event.dataTransfer.getData("text/plain") || draggedTrackId;
+                              if (!movingId || movingId === track.id || !session) return;
+                              const movingTrack = tracks.find((item) => item.id === movingId);
+                              const destinationSectionId = track.section_id || null;
+                              if (!movingTrack || (movingTrack.section_id || null) === destinationSectionId) return;
+                              const previous = tracks;
+                              setTracks((items) => items.map((item) => item.id === movingId ? { ...item, section_id: destinationSectionId } : item));
+                              setDraggedTrackId(null); setLoading(true); setError(""); setMessage("");
+                              try {
+                                await moveTrackToSection(movingId, destinationSectionId, session.access_token);
+                                setMessage("Arquivo movido para " + (librarySections.find((item) => item.id === destinationSectionId)?.name || "Sem seção") + ".");
+                              } catch (err) {
+                                setTracks(previous);
+                                setError(err instanceof Error ? err.message : "Não foi possível mover o arquivo.");
+                              } finally { setLoading(false); }
+                            }} className="mb-3 cursor-grab select-none rounded-xl border bg-card p-3 shadow-sm transition-colors hover:border-primary active:cursor-grabbing">
                             <p className="break-words text-sm font-bold">⠿ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
                             <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
                             <button type="button" onClick={() => void chooseTrack(track.id)} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-bold">{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
