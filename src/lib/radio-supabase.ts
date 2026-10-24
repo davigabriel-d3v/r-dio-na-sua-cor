@@ -34,21 +34,24 @@ export type RadioJingle = {
 };
 
 export type RadioSiteStatus = "lancado" | "vencido";
+export type RadioRenewalInfo = { status: RadioSiteStatus; expires_at: string | null; renewal_url: string };
 
-export async function fetchRadioSiteStatus(): Promise<RadioSiteStatus> {
-  const rows = await request<Array<{ status: RadioSiteStatus }>>(
-    "rest/v1/radio_site_status?select=status&id=eq.1",
-  );
-  return rows[0]?.status === "vencido" ? "vencido" : "lancado";
+export async function fetchRadioRenewalInfo(): Promise<RadioRenewalInfo> {
+  const rows = await request<RadioRenewalInfo[]>("rest/v1/radio_site_status?select=status,expires_at,renewal_url&id=eq.1");
+  return { status: rows[0]?.status === "vencido" ? "vencido" : "lancado", expires_at: rows[0]?.expires_at ?? null, renewal_url: rows[0]?.renewal_url || "https://pay.lowify.com.br/checkout?product_id=VxjFnE" };
 }
-
+export async function fetchRadioSiteStatus(): Promise<RadioSiteStatus> {
+  return (await fetchRadioRenewalInfo()).status;
+}
 export async function saveRadioSiteStatus(status: RadioSiteStatus, token: string): Promise<void> {
-  const rows = await request<Array<{ id: number }>>(
-    "rest/v1/radio_site_status?id=eq.1",
-    { method: "PATCH", body: JSON.stringify({ status, updated_at: new Date().toISOString() }) },
-    token,
-  );
-  if (!rows.length) throw new Error("Não foi possível salvar o status do site.");
+  await request<Array<{ id: number }>>("rest/v1/radio_site_status?id=eq.1", {
+    method: "PATCH", body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
+  }, token);
+}
+export async function saveRadioRenewalDate(expiresAt: string | null, token: string): Promise<void> {
+  await request<Array<{ id: number }>>("rest/v1/radio_site_status?id=eq.1", {
+    method: "PATCH", body: JSON.stringify({ expires_at: expiresAt, updated_at: new Date().toISOString() }),
+  }, token);
 }
 
 export type RadioSession = {
