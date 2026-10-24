@@ -1359,9 +1359,9 @@ function AdminPage() {
               {activeSection === "renewal" && (
                 <section className="space-y-6">
                   <div className="rounded-2xl bg-gradient-to-r from-[#071438] via-[#12316b] to-[#1457a6] p-6 text-white md:p-8">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Controle da assinatura</p>
-                    <h2 className="mt-2 text-3xl font-extrabold">Renovação</h2>
-                    <p className="mt-2 max-w-2xl text-sm text-white/80">Consulte a validade do site e renove antecipadamente para evitar interrupções.</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Hospedagem e manutenção do site</p>
+                    <h2 className="mt-2 text-3xl font-extrabold">Renovação da hospedagem e manutenção</h2>
+                    <p className="mt-2 max-w-2xl text-sm text-white/80">Acompanhe o vencimento da hospedagem e dos serviços de manutenção do site da Rádio Assembleia de Deus Tucumã e renove antecipadamente para evitar interrupções.</p>
                   </div>
                   <div className="grid gap-4 md:grid-cols-2">
                     <article className="rounded-2xl border bg-card p-5 md:p-6">
@@ -1376,8 +1376,8 @@ function AdminPage() {
                     </article>
                   </div>
                   <article className="rounded-2xl border bg-card p-5 md:p-6">
-                    <h3 className="text-lg font-extrabold">Configurar vencimento</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">Informe a data acordada para a próxima renovação. Essa informação ficará salva para todos os administradores.</p>
+                    <h3 className="text-lg font-extrabold">Vencimento da hospedagem e manutenção</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Informe a data de vencimento da hospedagem e da manutenção do site. Essa informação ficará salva para todos os administradores.</p>
                     <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={async (event) => { event.preventDefault(); if (!session) return; setRenewalSaving(true); try { await saveRadioRenewalDate(renewalDate || null, session.access_token); setMessage("Data de vencimento salva."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar a data."); } finally { setRenewalSaving(false); } }}>
                       <label className="flex-1 text-sm font-semibold">Vencimento
                         <input type="date" value={renewalDate} onChange={(event) => setRenewalDate(event.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" />
@@ -1386,7 +1386,7 @@ function AdminPage() {
                     </form>
                   </article>
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-yellow-400/60 bg-yellow-50 p-5 dark:bg-yellow-950/20 md:flex-row md:items-center md:p-6">
-                    <div><h3 className="text-lg font-extrabold">Renovar antecipadamente</h3><p className="mt-1 text-sm text-muted-foreground">Faça o pagamento antes do vencimento para ajudar a manter o site disponível sem interrupções.</p></div>
+                    <div><h3 className="text-lg font-extrabold">Renovar hospedagem e manutenção</h3><p className="mt-1 text-sm text-muted-foreground">Pague antecipadamente a hospedagem e os serviços de manutenção do site para ajudar a manter a rádio disponível, atualizada e funcionando sem interrupções.</p></div>
                     <a href="https://pay.lowify.com.br/checkout?product_id=VxjFnE" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
                   </article>
                 </section>
