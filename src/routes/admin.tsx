@@ -1542,7 +1542,7 @@ function AdminPage() {
                                   try { await saveTrackOrder(ordered, session.access_token); setMessage("Ordem dos áudios salva."); }
                                   catch (err) { setTracks(previous); setError(err instanceof Error ? err.message : "Não foi possível salvar a ordem."); }
                                   finally { setLoading(false); }
-                                } className={`mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
+                                }} className={`mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing ${selectedTrack === track.id ? "ring-2 ring-primary" : ""}`}>
                                   <p className="break-words text-sm font-bold">⠿ ♫ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
                                   <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
                                   <button type="button" onClick={() => { if (youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; } void chooseTrack(track.id); }} disabled={loading || Boolean(youtubeMusicUrl.trim())} className={`mt-2 w-full rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 ${selectedTrack === track.id ? "bg-emerald-100 text-emerald-800" : "border hover:bg-muted"}`}>{selectedTrack === track.id ? "✓ Selecionada para a rádio" : customMode ? "Tocar agora" : "Selecionar áudio"}</button>
