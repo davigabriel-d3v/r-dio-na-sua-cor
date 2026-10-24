@@ -14,7 +14,7 @@ import { Moon, Sun } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { recordRadioPresence } from "@/lib/radio-supabase";
+import { recordRadioPresence, fetchRadioSiteStatus } from "@/lib/radio-supabase";
 
 function NotFoundComponent() {
   return (
@@ -106,24 +106,33 @@ function RootComponent() {
   }, []);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  // Quando o status estiver vencido, direciona as páginas públicas para /renovar.
-  // O painel administrativo e a própria página de renovação permanecem acessíveis.
+  // O status é consultado no Supabase para que a regra valha para todos os visitantes.
+  // /admin e /renovar permanecem acessíveis mesmo quando o site está vencido.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const enforceSiteStatus = () => {
-      let status = "lancado";
-      try { status = window.localStorage.getItem("radio-site-status") || "lancado"; } catch {}
-      const currentPath = window.location.pathname;
-      if (status === "vencido" && currentPath !== "/admin" && currentPath !== "/renovar") {
-        window.location.replace("/renovar");
+    let active = true;
+    const enforceSiteStatus = async () => {
+      try {
+        const status = await fetchRadioSiteStatus();
+        if (!active) return;
+        const currentPath = window.location.pathname;
+        if (status === "vencido" && currentPath !== "/admin" && currentPath !== "/renovar") {
+          window.location.replace("/renovar");
+        } else if (status === "lancado" && currentPath === "/renovar") {
+          // Não redireciona automaticamente de /renovar; o visitante pode sair por conta própria.
+        }
+      } catch (error) {
+        console.warn("[radio-site-status] Não foi possível consultar o status:", error);
       }
     };
-    enforceSiteStatus();
-    window.addEventListener("radio-site-status-change", enforceSiteStatus);
-    window.addEventListener("storage", enforceSiteStatus);
+    void enforceSiteStatus();
+    const handleStatusChange = () => void enforceSiteStatus();
+    window.addEventListener("radio-site-status-change", handleStatusChange);
+    window.addEventListener("focus", handleStatusChange);
     return () => {
-      window.removeEventListener("radio-site-status-change", enforceSiteStatus);
-      window.removeEventListener("storage", enforceSiteStatus);
+      active = false;
+      window.removeEventListener("radio-site-status-change", handleStatusChange);
+      window.removeEventListener("focus", handleStatusChange);
     };
   }, [pathname]);
 
