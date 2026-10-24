@@ -466,12 +466,41 @@ function Index() {
   };
 
   const toggle = async () => {
-    if (!STREAM_URL || !audio.current) {
-      setAviso("Transmissão em breve!");
+    // Resolve o player persistente no próprio clique para evitar ref/state desatualizado.
+    const player = audio.current ?? (typeof document !== "undefined" ? document.getElementById("radio-main-audio") as HTMLAudioElement | null : null);
+    if (!player) {
+      setAviso("O reprodutor ainda está carregando. Tente novamente.");
       return;
     }
-    if (playing) { setIsConnecting(false); audio.current.pause(); if (jingleAudio.current) jingleAudio.current.pause(); liveAudioElementsRef.current.forEach((element) => element.pause()); setPlaying(false); }
-    else { setAviso(""); setIsConnecting(true); try { if (!liveEnabledRef.current) await audio.current.play(); else liveAudioElementsRef.current.forEach((element) => void element.play().catch(() => {})); lastJingleAt.current = Date.now(); setPlaying(true); } catch { setIsConnecting(false); setAviso("Não foi possível conectar."); } }
+    audio.current = player;
+    const isActuallyPlaying = !player.paused && !player.ended;
+    if (isActuallyPlaying || playing) {
+      setIsConnecting(false);
+      player.pause();
+      if (jingleAudio.current) jingleAudio.current.pause();
+      liveAudioElementsRef.current.forEach((element) => element.pause());
+      setPlaying(false);
+      return;
+    }
+    setAviso("");
+    setIsConnecting(true);
+    try {
+      if (!liveEnabledRef.current) {
+        if (!player.src || player.src === window.location.href) player.src = STREAM_URL;
+        await player.play();
+      } else {
+        const tracks = liveAudioElementsRef.current;
+        if (!tracks.length) throw new Error("Transmissão ao vivo indisponível");
+        await Promise.all(tracks.map((element) => element.play()));
+      }
+      lastJingleAt.current = Date.now();
+      setPlaying(true);
+    } catch (error) {
+      setIsConnecting(false);
+      setPlaying(false);
+      setAviso("Não foi possível iniciar a rádio. Tente novamente.");
+      console.warn("[radio-playback] Não foi possível iniciar a reprodução:", error);
+    }
   };
 
   return (
