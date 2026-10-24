@@ -1548,6 +1548,17 @@ function AdminPage() {
                                   event.stopPropagation();
                                   const movingId = event.dataTransfer.getData("text/plain") || draggedTrackId;
                                   if (!movingId || movingId === track.id || !session) return;
+                                  const movingTrack = tracks.find((item) => item.id === movingId);
+                                  const destinationSectionId = track.section_id || null;
+                                  if (movingTrack && (movingTrack.section_id || null) !== destinationSectionId) {
+                                    const previous = tracks;
+                                    setTracks((items) => items.map((item) => item.id === movingId ? { ...item, section_id: destinationSectionId } : item));
+                                    setDraggedTrackId(null); setLoading(true); setError(""); setMessage("");
+                                    try { await moveTrackToSection(movingId, destinationSectionId, session.access_token); setMessage("Áudio movido para a seção " + (librarySections.find((item) => item.id === destinationSectionId)?.name || "Sem seção") + "."); }
+                                    catch (err) { setTracks(previous); setError(err instanceof Error ? err.message : "Não foi possível mudar a seção do áudio."); }
+                                    finally { setLoading(false); }
+                                    return;
+                                  }
                                   const ordered = [...tracks];
                                   const from = ordered.findIndex((item) => item.id === movingId);
                                   const to = ordered.findIndex((item) => item.id === track.id);
