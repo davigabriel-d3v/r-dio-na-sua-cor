@@ -215,13 +215,55 @@ function Index() {
     if (persistentAudio.getAttribute("src") !== audioSource) {
       persistentAudio.src = audioSource;
     }
-    const onEnded = () => handleAudioEnded();
+    let retryTimer: number | null = null;
+    let retryCount = 0;
+    const clearRetry = () => {
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      retryTimer = null;
+    };
+    const recoverStream = () => {
+      // Só reconecta automaticamente a transmissão contínua; não interfere em
+      // músicas personalizadas nem em pausas feitas pelo próprio ouvinte.
+      if (audioSource !== STREAM_URL || !playing || liveEnabledRef.current || document.visibilityState === "prerender") return;
+      clearRetry();
+      const delay = Math.min(1500 + retryCount * 1000, 8000);
+      retryTimer = window.setTimeout(async () => {
+        if (audioSource !== STREAM_URL || !playing || liveEnabledRef.current || !audio.current) return;
+        retryCount = Math.min(retryCount + 1, 6);
+        const player = audio.current;
+        try {
+          player.src = STREAM_URL;
+          player.load();
+          await player.play();
+          retryCount = 0;
+          setAviso("");
+          setPlaying(true);
+        } catch (error) {
+          console.warn("[radio-playback] Reconexão automática será tentada novamente:", error);
+          recoverStream();
+        }
+      }, delay);
+    };
+    const onEnded = () => {
+      handleAudioEnded();
+      if (audioSource === STREAM_URL) recoverStream();
+    };
+    const onStreamError = () => recoverStream();
+    const onStalled = () => recoverStream();
+    const onPlaying = () => { retryCount = 0; clearRetry(); };
     persistentAudio.addEventListener("ended", onEnded);
+    persistentAudio.addEventListener("error", onStreamError);
+    persistentAudio.addEventListener("stalled", onStalled);
+    persistentAudio.addEventListener("playing", onPlaying);
     return () => {
+      clearRetry();
       persistentAudio.removeEventListener("ended", onEnded);
+      persistentAudio.removeEventListener("error", onStreamError);
+      persistentAudio.removeEventListener("stalled", onStalled);
+      persistentAudio.removeEventListener("playing", onPlaying);
       // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
     };
-  }, [audioSource, volume]);
+  }, [audioSource, volume, playing]);
   const radioDuckRef = useRef(false);
   const duckRadioForJingle = () => {
     const mainAudio = audio.current;
