@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
 
-const PAYMENT_URL = "https://pay.lowify.com.br/checkout?product_id=LSrFni";
+const PAYMENT_URL = "https://pay.lowify.com.br/checkout?product_id=VxjFnE";
 
 export const Route = createFileRoute("/renovar")({
   component: RenewPage,
