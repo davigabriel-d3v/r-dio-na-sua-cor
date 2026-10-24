@@ -364,14 +364,39 @@ export async function updateRadioSettings(
 }
 
 export async function deleteTrack(track: RadioTrack, token: string): Promise<void> {
-  const storageResponse = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${track.storage_path.split("/").map(encodeURIComponent).join("/")}`, {
+  const storagePath = `${SUPABASE_URL}/storage/v1/object/radio-audio/${track.storage_path.split("/").map(encodeURIComponent).join("/")}`;
+  const isExpiredTokenError = (detail: string) => /"exp".*timestamp check failed|exp.*claim|JWT expired|token is expired/i.test(detail);
+  const removeStorageObject = (accessToken: string) => fetch(storagePath, {
     method: "DELETE",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
   });
+
+  // Atualiza a sessão antes da exclusão, pois o painel pode ficar aberto até o JWT vencer.
+  const renewed = await refreshRadioSession();
+  let activeToken = renewed?.access_token || getRadioSession()?.access_token || token;
+  let storageResponse = await removeStorageObject(activeToken);
+
   if (!storageResponse.ok && storageResponse.status !== 404) {
-    throw new Error(await storageResponse.text() || "Não foi possível excluir o áudio.");
+    const detail = await storageResponse.text();
+    if ((storageResponse.status === 401 || storageResponse.status === 403) && isExpiredTokenError(detail)) {
+      const retrySession = await refreshRadioSession();
+      if (!retrySession?.access_token) {
+        throw new Error("Sua sessão administrativa expirou. Entre novamente no painel e tente apagar o áudio.");
+      }
+      activeToken = retrySession.access_token;
+      storageResponse = await removeStorageObject(activeToken);
+      if (!storageResponse.ok && storageResponse.status !== 404) {
+        const retryDetail = await storageResponse.text();
+        throw new Error(isExpiredTokenError(retryDetail)
+          ? "Sua sessão administrativa expirou novamente. Entre no painel e tente apagar o áudio."
+          : retryDetail || "Não foi possível excluir o arquivo de áudio.");
+      }
+    } else {
+      throw new Error(detail || "Não foi possível excluir o arquivo de áudio.");
+    }
   }
-  await request(`rest/v1/radio_tracks?id=eq.${track.id}`, { method: "DELETE" }, token);
+
+  await request(`rest/v1/radio_tracks?id=eq.${track.id}`, { method: "DELETE" }, activeToken);
 }
 
 
