@@ -81,6 +81,7 @@ function AdminPage() {
   const [editingLibrarySectionId, setEditingLibrarySectionId] = useState<string | null>(null);
   const [editingLibrarySectionName, setEditingLibrarySectionName] = useState("");
   const [draggedLibrarySectionId, setDraggedLibrarySectionId] = useState<string | null>(null);
+  const [draggedTrackId, setDraggedTrackId] = useState<string | null>(null);
   const [activeLibrarySection, setActiveLibrarySection] = useState<string>("all");
   const [jingles, setJingles] = useState<RadioJingle[]>([]);
   const [jingleTitle, setJingleTitle] = useState("");
@@ -1680,10 +1681,10 @@ function AdminPage() {
                     <p className="mt-1 text-sm text-muted-foreground">Arraste um cartão e solte na seção desejada. A mudança é salva automaticamente.</p>
                     <div className="mt-5 flex items-start gap-4 overflow-x-auto pb-4">
                       <div className="min-h-[240px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3"
-                        onDragOver={(event) => event.preventDefault()}
+                        onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
                         onDrop={async (event) => {
                           event.preventDefault();
-                          const id = event.dataTransfer.getData("text/plain");
+                          const id = event.dataTransfer.getData("text/plain") || draggedTrackId;
                           const track = tracks.find((item) => item.id === id);
                           if (!track || !session || !track.section_id) return;
                           const previous = track.section_id;
@@ -1693,7 +1694,7 @@ function AdminPage() {
                         }}>
                         <div className="mb-3 flex items-center justify-between rounded-lg bg-card p-3"><h4 className="font-bold">Sem seção</h4><span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{tracks.filter((track) => !track.section_id).length}</span></div>
                         {tracks.filter((track) => !track.section_id).map((track) => (
-                          <article key={track.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} className="mb-3 cursor-grab rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing">
+                          <article key={track.id} draggable onDragStart={(event) => { setDraggedTrackId(track.id); event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.setData("text/uri-list", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDraggedTrackId(null)} className="mb-3 cursor-grab select-none rounded-xl border bg-card p-3 shadow-sm active:cursor-grabbing">
                             <p className="break-words text-sm font-bold">⠿ {track.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(track.created_at).toLocaleDateString("pt-BR")}</p>
                             <audio controls preload="none" src={trackUrl(track.storage_path)} className="mt-3 h-9 w-full" />
                             <button type="button" onClick={() => void chooseTrack(track.id)} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-bold">{selectedTrack === track.id ? "Selecionada para reprodução" : "Selecionar para reprodução"}</button>
@@ -1703,10 +1704,10 @@ function AdminPage() {
                       </div>
                       {librarySections.map((section) => (
                         <div key={section.id} className="min-h-[240px] w-[280px] min-w-[280px] rounded-xl border border-dashed bg-muted/50 p-3"
-                          onDragOver={(event) => event.preventDefault()}
+                          onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
                           onDrop={async (event) => {
                             event.preventDefault();
-                            const id = event.dataTransfer.getData("text/plain");
+                            const id = event.dataTransfer.getData("text/plain") || draggedTrackId;
                             const track = tracks.find((item) => item.id === id);
                             if (!track || !session || track.section_id === section.id) return;
                             const previous = track.section_id || null;
