@@ -56,6 +56,8 @@ import {
   type RadioProgram,
   fetchRadioLibrarySections,
   fetchRadioSiteStatus,
+  fetchRadioRenewalInfo,
+  saveRadioRenewalDate,
   saveRadioSiteStatus,
   createRadioLibrarySection,
   deleteRadioLibrarySection,
@@ -110,10 +112,10 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
+  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
     if (typeof window === "undefined") return "overview";
     const savedSection = window.localStorage.getItem("radio-admin-active-section");
-    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
+    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
@@ -144,6 +146,8 @@ function AdminPage() {
   const [fakeListenersOpen, setFakeListenersOpen] = useState(false);
   const [siteStatusSectionOpen, setSiteStatusSectionOpen] = useState(false);
   const [siteStatus, setSiteStatus] = useState<"lancado" | "vencido">("lancado");
+  const [renewalDate, setRenewalDate] = useState("");
+  const [renewalSaving, setRenewalSaving] = useState(false);
   const [fakeListenersPin, setFakeListenersPin] = useState("");
   const [fakeListenersUnlocked, setFakeListenersUnlocked] = useState(false);
   const [fakeListenersPinError, setFakeListenersPinError] = useState("");
@@ -258,7 +262,7 @@ function AdminPage() {
     setActivePlaybackSource(savedSource);
     setLiveBroadcasting(radioState.settings.live_enabled);
     setRequestAuthor(radioState.settings.request_author || "");
-    try { setSiteStatus(await fetchRadioSiteStatus()); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar o status do site."); }
+    try { const renewal = await fetchRadioRenewalInfo(); setSiteStatus(renewal.status); setRenewalDate(renewal.expires_at || ""); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar o status do site."); }
   };
 
   useEffect(() => {
@@ -985,6 +989,7 @@ function AdminPage() {
               <nav aria-label="Categorias administrativas" className="grid grid-cols-1 gap-2">
                 {([
                   { id: "overview", label: "Dashboard", detail: "Indicadores e atalhos", icon: LayoutDashboard },
+                  { id: "renewal", label: "Renovação", detail: "Vencimento e pagamento", icon: CalendarClock },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
                   { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
@@ -1348,6 +1353,42 @@ function AdminPage() {
                       ))}
                     </div>
                   )}
+                </section>
+              )}
+
+              {activeSection === "renewal" && (
+                <section className="space-y-6">
+                  <div className="rounded-2xl bg-gradient-to-r from-[#071438] via-[#12316b] to-[#1457a6] p-6 text-white md:p-8">
+                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Controle da assinatura</p>
+                    <h2 className="mt-2 text-3xl font-extrabold">Renovação</h2>
+                    <p className="mt-2 max-w-2xl text-sm text-white/80">Consulte a validade do site e renove antecipadamente para evitar interrupções.</p>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <article className="rounded-2xl border bg-card p-5 md:p-6">
+                      <p className="text-sm text-muted-foreground">Status atual do site</p>
+                      <p className={`mt-2 text-2xl font-extrabold ${siteStatus === "lancado" ? "text-emerald-600" : "text-red-600"}`}>{siteStatus === "lancado" ? "Lançado · Ativo" : "Vencido · Renovação necessária"}</p>
+                      <p className="mt-2 text-sm text-muted-foreground">O status controla se os visitantes acessam a rádio normalmente ou veem a página de renovação.</p>
+                    </article>
+                    <article className="rounded-2xl border bg-card p-5 md:p-6">
+                      <p className="text-sm text-muted-foreground">Data de vencimento</p>
+                      <p className="mt-2 text-2xl font-extrabold">{renewalDate ? new Date(`${renewalDate}T12:00:00`).toLocaleDateString("pt-BR") : "Data não configurada"}</p>
+                      {renewalDate && <p className="mt-1 text-sm text-muted-foreground">{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
+                    </article>
+                  </div>
+                  <article className="rounded-2xl border bg-card p-5 md:p-6">
+                    <h3 className="text-lg font-extrabold">Configurar vencimento</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Informe a data acordada para a próxima renovação. Essa informação ficará salva para todos os administradores.</p>
+                    <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={async (event) => { event.preventDefault(); if (!session) return; setRenewalSaving(true); try { await saveRadioRenewalDate(renewalDate || null, session.access_token); setMessage("Data de vencimento salva."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar a data."); } finally { setRenewalSaving(false); } }}>
+                      <label className="flex-1 text-sm font-semibold">Vencimento
+                        <input type="date" value={renewalDate} onChange={(event) => setRenewalDate(event.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3" />
+                      </label>
+                      <button disabled={renewalSaving} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{renewalSaving ? "Salvando..." : "Salvar vencimento"}</button>
+                    </form>
+                  </article>
+                  <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-yellow-400/60 bg-yellow-50 p-5 dark:bg-yellow-950/20 md:flex-row md:items-center md:p-6">
+                    <div><h3 className="text-lg font-extrabold">Renovar antecipadamente</h3><p className="mt-1 text-sm text-muted-foreground">Faça o pagamento antes do vencimento para ajudar a manter o site disponível sem interrupções.</p></div>
+                    <a href="https://pay.lowify.com.br/checkout?product_id=VxjFnE" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
+                  </article>
                 </section>
               )}
 
