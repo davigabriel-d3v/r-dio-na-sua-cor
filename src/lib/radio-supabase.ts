@@ -33,6 +33,24 @@ export type RadioJingle = {
   created_at: string;
 };
 
+export type RadioSiteStatus = "lancado" | "vencido";
+
+export async function fetchRadioSiteStatus(): Promise<RadioSiteStatus> {
+  const rows = await request<Array<{ status: RadioSiteStatus }>>(
+    "rest/v1/radio_site_status?select=status&id=eq.1",
+  );
+  return rows[0]?.status === "vencido" ? "vencido" : "lancado";
+}
+
+export async function saveRadioSiteStatus(status: RadioSiteStatus, token: string): Promise<void> {
+  const rows = await request<Array<{ id: number }>>(
+    "rest/v1/radio_site_status?id=eq.1",
+    { method: "PATCH", body: JSON.stringify({ status, updated_at: new Date().toISOString() }) },
+    token,
+  );
+  if (!rows.length) throw new Error("Não foi possível salvar o status do site.");
+}
+
 export type RadioSession = {
   access_token: string;
   refresh_token: string;
