@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as CompartilharRouteImport } from './routes/compartilhar'
+import { Route as RenovarRouteImport } from './routes/renovar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const CompartilharRoute = CompartilharRouteImport.update({
   path: '/compartilhar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RenovarRoute = RenovarRouteImport.update({
+  id: '/renovar',
+  path: '/renovar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
   '/compartilhar': typeof CompartilharRoute
+  '/renovar': typeof RenovarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
   '/compartilhar': typeof CompartilharRoute
+  '/renovar': typeof RenovarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -65,10 +73,10 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
+  fullPaths: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
-  id: '__root__' | '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar'
+  to: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
+  id: '__root__' | '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +85,7 @@ export interface RootRouteChildren {
   SobreRoute: typeof SobreRoute
   VideosRoute: typeof VideosRoute
   CompartilharRoute: typeof CompartilharRoute
+  RenovarRoute: typeof RenovarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompartilharRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/renovar': {
+      id: '/renovar'
+      path: '/renovar'
+      fullPath: '/renovar'
+      preLoaderRoute: typeof RenovarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +141,7 @@ const rootRouteChildren: RootRouteChildren = {
   SobreRoute: SobreRoute,
   VideosRoute: VideosRoute,
   CompartilharRoute: CompartilharRoute,
+  RenovarRoute: RenovarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
