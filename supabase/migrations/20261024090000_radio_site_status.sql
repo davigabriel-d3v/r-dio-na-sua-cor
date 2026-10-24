@@ -38,3 +38,7 @@ with check (
 
 grant select on public.radio_site_status to anon, authenticated;
 grant update on public.radio_site_status to authenticated;
+
+-- Informações usadas pela seção Renovação do painel administrativo.
+alter table public.radio_site_status add column if not exists expires_at date;
+alter table public.radio_site_status add column if not exists renewal_url text not null default 'https://pay.lowify.com.br/checkout?product_id=VxjFnE';
