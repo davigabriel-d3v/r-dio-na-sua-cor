@@ -25,7 +25,7 @@ function RenewPage() {
         </a>
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-slate-300">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
-          <p>Após realizar o pagamento, aguarde a confirmação e a atualização do status do site pelo administrador.</p>
+          <p>Após realizar o pagamento, aguarde a confirmação e a atualização do status do site.</p>
         </div>
         <Link to="/admin" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white">
           <CheckCircle2 className="h-4 w-4" /> Acesso administrativo
