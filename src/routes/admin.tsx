@@ -71,105 +71,6 @@ export const Route = createFileRoute("/admin")({
 });
 
 
-function AdminSettingsPanel({ session }: { session: RadioSession | null }) {
-  const [notifications, setNotifications] = useState(() => {
-    if (typeof window === "undefined") return { musicRequests: true, playbackErrors: true, systemAlerts: true };
-    try { return { musicRequests: true, playbackErrors: true, systemAlerts: true, ...JSON.parse(window.localStorage.getItem("radio-admin-notification-settings") || "{}") }; }
-    catch { return { musicRequests: true, playbackErrors: true, systemAlerts: true }; }
-  });
-  const [dbStatus, setDbStatus] = useState<"checking" | "connected" | "error">("checking");
-  const [dbMessage, setDbMessage] = useState("Verificando conexão...");
-  const [password, setPassword] = useState("");
-  const [passwordMessage, setPasswordMessage] = useState("");
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [auditEntries, setAuditEntries] = useState<Array<{ action: string; date: string; email: string }>>([]);
-  const [showAudit, setShowAudit] = useState(false);
-
-  useEffect(() => {
-    try { setAuditEntries(JSON.parse(window.localStorage.getItem("radio-admin-audit-log") || "[]")); } catch { setAuditEntries([]); }
-    let active = true;
-    fetch("https://cirtlwptslnyzymzdurs.supabase.co/rest/v1/", {
-      headers: { apikey: "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8" }
-    }).then((response) => {
-      if (!active) return;
-      if (response.ok || response.status === 404) { setDbStatus("connected"); setDbMessage("Supabase respondeu à verificação de conexão."); }
-      else { setDbStatus("error"); setDbMessage("O Supabase respondeu com status " + response.status + "."); }
-    }).catch(() => { if (active) { setDbStatus("error"); setDbMessage("Não foi possível alcançar o Supabase. Verifique a conexão."); } });
-    return () => { active = false; };
-  }, []);
-
-  const recordAction = (action: string) => {
-    const entry = { action, date: new Date().toISOString(), email: session?.user?.email || "Administrador" };
-    const next = [entry, ...auditEntries].slice(0, 50);
-    setAuditEntries(next);
-    try { window.localStorage.setItem("radio-admin-audit-log", JSON.stringify(next)); } catch {}
-  };
-  const saveNotifications = (next: typeof notifications) => {
-    setNotifications(next);
-    try { window.localStorage.setItem("radio-admin-notification-settings", JSON.stringify(next)); } catch {}
-    recordAction("Atualizou preferências de notificações");
-  };
-  const changePassword = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!session?.access_token || password.length < 8) { setPasswordMessage("A senha deve ter pelo menos 8 caracteres."); return; }
-    setSavingPassword(true); setPasswordMessage("");
-    try {
-      const response = await fetch("https://cirtlwptslnyzymzdurs.supabase.co/auth/v1/user", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", apikey: "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ password })
-      });
-      if (!response.ok) {
-        const detail = await response.json().catch(() => ({}));
-        throw new Error(detail.message || detail.msg || "Não foi possível alterar a senha.");
-      }
-      setPassword(""); setPasswordMessage("Senha alterada com sucesso."); recordAction("Alterou a própria senha");
-    } catch (error) { setPasswordMessage(error instanceof Error ? error.message : "Erro ao alterar senha."); }
-    finally { setSavingPassword(false); }
-  };
-
-  return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border bg-card p-5 md:p-7">
-        <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Settings2 className="h-5 w-5" /></div><div><h2 className="text-xl font-bold">Configurações administrativas</h2><p className="text-sm text-muted-foreground">Preferências internas da Rádio Assembleia de Deus Tucumã.</p></div></div>
-        <h3 className="mb-3 font-semibold">Notificações</h3>
-        <div className="space-y-3">
-          {([{ key: "musicRequests", label: "Novos pedidos de música", description: "Avisos sobre pedidos enviados pelos ouvintes." }, { key: "playbackErrors", label: "Falhas de reprodução", description: "Avisos para ajudar a identificar problemas no áudio." }, { key: "systemAlerts", label: "Alertas do sistema", description: "Avisos administrativos e de funcionamento." }] as const).map((item) => (
-            <label key={item.key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4">
-              <span><span className="block text-sm font-semibold">{item.label}</span><span className="block text-xs text-muted-foreground">{item.description}</span></span>
-              <input type="checkbox" className="h-4 w-4 accent-primary" checked={notifications[item.key]} onChange={(event) => saveNotifications({ ...notifications, [item.key]: event.target.checked })} />
-            </label>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">As preferências ficam salvas neste navegador e são exclusivas desta área administrativa.</p>
-      </section>
-
-      <section className="rounded-2xl border bg-card p-5 md:p-7">
-        <div className="mb-4 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-5 w-5" /></div><div><h2 className="text-lg font-bold">Segurança</h2><p className="text-sm text-muted-foreground">Proteja o acesso à sua conta administrativa.</p></div></div>
-        <form onSubmit={changePassword} className="max-w-xl space-y-3">
-          <label className="block text-sm font-medium" htmlFor="admin-new-password">Nova senha (mínimo 8 caracteres)</label>
-          <input id="admin-new-password" type="password" minLength={8} autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border bg-background px-3 py-2 text-sm" placeholder="Digite uma nova senha" />
-          <button type="submit" disabled={savingPassword} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{savingPassword ? "Alterando..." : "Alterar minha senha"}</button>
-          {passwordMessage && <p role="status" className="text-sm text-muted-foreground">{passwordMessage}</p>}
-        </form>
-        <div className="mt-5 rounded-xl border p-4"><p className="text-sm font-semibold">Sessão atual</p><p className="mt-1 text-sm text-muted-foreground">{session?.user?.email || "Conta administrativa"} — sessão deste navegador.</p><p className="mt-2 text-xs text-muted-foreground">A lista de outras sessões depende dos recursos de autenticação disponíveis no projeto.</p></div>
-        <div className="mt-4"><button type="button" onClick={() => setShowAudit(!showAudit)} className="rounded-lg border px-4 py-2 text-sm font-semibold">{showAudit ? "Ocultar histórico" : "Ver histórico de ações"}</button>
-          {showAudit && <div className="mt-3 space-y-2">{auditEntries.length ? auditEntries.map((entry, index) => <div key={entry.date + index} className="rounded-lg bg-muted/50 p-3 text-sm"><p className="font-medium">{entry.action}</p><p className="text-xs text-muted-foreground">{entry.email} · {new Date(entry.date).toLocaleString("pt-BR")}</p></div>) : <p className="text-sm text-muted-foreground">Nenhuma ação registrada neste navegador ainda.</p>}</div>}
-        </div>
-      </section>
-
-      <section className="rounded-2xl border bg-card p-5 md:p-7">
-        <div className="mb-4 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Radio className="h-5 w-5" /></div><div><h2 className="text-lg font-bold">Banco de dados e sistema</h2><p className="text-sm text-muted-foreground">Diagnóstico básico da conexão.</p></div></div>
-        <div className="flex flex-wrap items-center gap-2"><span className={"h-2.5 w-2.5 rounded-full " + (dbStatus === "connected" ? "bg-green-500" : dbStatus === "error" ? "bg-red-500" : "bg-amber-500")} /><span className="text-sm font-semibold">{dbStatus === "connected" ? "Conexão respondendo" : dbStatus === "error" ? "Falha na conexão" : "Verificando..."}</span></div>
-        <p className="mt-2 text-sm text-muted-foreground">{dbMessage}</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">Aplicativo</p><p className="mt-1 font-semibold">Rádio Assembleia de Deus Tucumã</p></div><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">Ambiente</p><p className="mt-1 font-semibold">Produção</p></div></div>
-        <button type="button" onClick={() => { setDbStatus("checking"); setDbMessage("Verificando conexão..."); fetch("https://cirtlwptslnyzymzdurs.supabase.co/rest/v1/", { headers: { apikey: "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8" } }).then((response) => { setDbStatus(response.ok || response.status === 404 ? "connected" : "error"); setDbMessage(response.ok || response.status === 404 ? "Supabase respondeu à verificação de conexão." : "O Supabase respondeu com status " + response.status + "."); }).catch(() => { setDbStatus("error"); setDbMessage("Não foi possível alcançar o Supabase."); }); }} className="mt-4 inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold"><RefreshCw className="h-4 w-4" /> Testar conexão novamente</button>
-        <p className="mt-3 text-xs text-muted-foreground">Este teste verifica a resposta do serviço; não confirma a integridade de todas as tabelas ou políticas de acesso.</p>
-      </section>
-    </div>
-  );
-}
-
 function AdminPage() {
   const [session, setSession] = useState<RadioSession | null>(null);
   const [email, setEmail] = useState("");
@@ -206,10 +107,10 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "settings">(() => {
+  const [activeSection, setActiveSection] = useState<"overview" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
     if (typeof window === "undefined") return "overview";
     const savedSection = window.localStorage.getItem("radio-admin-active-section");
-    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "settings"];
+    const validSections = ["overview", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
@@ -1089,7 +990,6 @@ function AdminPage() {
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length + simulatedListeners.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                   { id: "sharing", label: "Compartilhamento", detail: "Link da rádio e aplicativo", icon: Globe },
-                  { id: "settings", label: "Configurações", detail: "Notificações, segurança e sistema", icon: Settings2 },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -1227,10 +1127,6 @@ function AdminPage() {
                     <p className="mt-5 text-xs leading-5 text-muted-foreground">Privacidade: os visitantes aparecem como identificadores anônimos por aba do navegador. O painel não mostra nome real, e-mail nem endereço IP. Uma pessoa com várias abas pode aparecer mais de uma vez. A presença é considerada ativa por até 90 segundos.</p>
                   </section>
                 </div>
-              )}
-
-              {activeSection === "settings" && (
-                <AdminSettingsPanel session={session} />
               )}
 
               {activeSection === "access" && (
