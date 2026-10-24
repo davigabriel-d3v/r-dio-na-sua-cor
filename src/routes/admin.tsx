@@ -371,6 +371,7 @@ function AdminPage() {
   };
 
   const chooseTrack = async (trackId: string) => {
+    if (trackId && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; }
     if (!session) return;
     const clearingSelection = !trackId;
     setSelectedTrack(trackId);
@@ -422,6 +423,7 @@ function AdminPage() {
   };
 
   const switchPlaybackSource = (source: "uploaded" | "youtube") => {
+    if (source === "uploaded" && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; }
     if (source === playbackSource) return;
     setError("");
     setMessage("");
@@ -484,6 +486,7 @@ function AdminPage() {
     setLoading(true);
     setError("");
     try {
+      if (next && playbackSource === "uploaded" && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; }
       if (next && playbackSource === "uploaded" && !selectedTrack) throw new Error("Selecione uma música baixada na biblioteca antes de ativar a reprodução.");
       if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
       await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null, playback_started_at: next ? new Date().toISOString() : null } : { custom_mode: next, playback_started_at: next ? new Date().toISOString() : null }, session.access_token);
@@ -1418,7 +1421,7 @@ function AdminPage() {
                         <div className="mb-5 flex items-start justify-between gap-3"><div><h3 id="playback-settings-title" className="text-lg font-bold">Configurações de reprodução</h3><p className="mt-1 text-sm text-muted-foreground">Escolha como os áudios serão organizados e selecionados.</p></div><button type="button" aria-label="Fechar configurações" onClick={() => setShowPlaybackSettings(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-lg hover:bg-muted">×</button></div>
                         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4">
                           <span><span className="block text-sm font-semibold">Usar Biblioteca de áudios como padrão</span><span className="mt-1 block text-xs text-muted-foreground">Ao abrir Reprodução, a opção “Músicas baixadas” ficará selecionada por padrão.</span></span>
-                          <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={libraryDefault} onChange={(event) => { const value = event.target.checked; setLibraryDefault(value); if (value) { setUseLibrarySections(false); try { window.localStorage.setItem("radio-playback-use-library-sections", "false"); } catch {} void switchPlaybackSource("uploaded"); } try { window.localStorage.setItem("radio-playback-library-default", String(value)); } catch {} }} />
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={libraryDefault} onChange={(event) => { const value = event.target.checked; if (value && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; } setLibraryDefault(value); if (value) { setUseLibrarySections(false); try { window.localStorage.setItem("radio-playback-use-library-sections", "false"); } catch {} void switchPlaybackSource("uploaded"); } try { window.localStorage.setItem("radio-playback-library-default", String(value)); } catch {} }} />
                         </label>
                         <label className="mt-3 flex cursor-pointer items-start justify-between gap-4 rounded-xl border p-4">
                           <span><span className="block text-sm font-semibold">Usar a organização da seção Biblioteca</span><span className="mt-1 block text-xs text-muted-foreground">Respeitar as seções e a organização dos áudios definidas na Biblioteca do painel.</span></span>
