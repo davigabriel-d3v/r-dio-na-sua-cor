@@ -106,6 +106,27 @@ function RootComponent() {
   }, []);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
+  // Quando o status estiver vencido, direciona as páginas públicas para /renovar.
+  // O painel administrativo e a própria página de renovação permanecem acessíveis.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const enforceSiteStatus = () => {
+      let status = "lancado";
+      try { status = window.localStorage.getItem("radio-site-status") || "lancado"; } catch {}
+      const currentPath = window.location.pathname;
+      if (status === "vencido" && currentPath !== "/admin" && currentPath !== "/renovar") {
+        window.location.replace("/renovar");
+      }
+    };
+    enforceSiteStatus();
+    window.addEventListener("radio-site-status-change", enforceSiteStatus);
+    window.addEventListener("storage", enforceSiteStatus);
+    return () => {
+      window.removeEventListener("radio-site-status-change", enforceSiteStatus);
+      window.removeEventListener("storage", enforceSiteStatus);
+    };
+  }, [pathname]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     let visitorId = window.sessionStorage.getItem("radio_visitor_id");
