@@ -1007,6 +1007,17 @@ function AdminPage() {
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
+                  if (item.id === "renewal") {
+                    return (
+                      <button key={item.id} type="button" onClick={() => setActiveSection(item.id)}
+                        aria-current={selected ? "page" : undefined}
+                        className={`group flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-500/70 bg-emerald-100 px-3 py-3 text-left text-foreground transition-colors hover:bg-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${selected ? "ring-2 ring-emerald-500 ring-offset-1" : ""}`}>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700"><Icon className="h-5 w-5" /></span>
+                        <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{item.label}</span><span className="block text-xs text-muted-foreground">{item.detail}</span></span>
+                        <ArrowLeft className="h-4 w-4 shrink-0 rotate-180 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    );
+                  }
                   if (item.id === "vozpraja") {
                     return (
                       <a key={item.id} href="https://vozpraja.aurorastudio.app/" target="_blank" rel="noopener noreferrer"
