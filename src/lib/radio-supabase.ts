@@ -50,7 +50,7 @@ export async function saveRadioSiteStatus(status: RadioSiteStatus, token: string
 }
 export async function saveRadioRenewalDate(expiresAt: string | null, token: string): Promise<void> {
   await request<Array<{ id: number }>>("rest/v1/radio_site_status?id=eq.1", {
-    method: "PATCH", body: JSON.stringify({ expires_at: expiresAt, updated_at: new Date().toISOString() }),
+    method: "PATCH", body: JSON.stringify({ expires_at: expiresAt, automation_enabled: true, manual_override: false, updated_at: new Date().toISOString() }),
   }, token);
 }
 
