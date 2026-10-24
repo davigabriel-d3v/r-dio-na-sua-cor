@@ -528,7 +528,7 @@ function Index() {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
                 <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
-                {isConnecting && <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><span>Conectando</span><span className="radio-connecting-dots" aria-hidden="true">...</span></p>}
+                {isConnecting && <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><span>Conectando</span><span aria-hidden="true">..</span><span className="animate-pulse" aria-hidden="true">.</span></p>}
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
                 <div className="mt-2 flex h-8 max-w-full items-end gap-1 overflow-hidden">
                   {Array.from({ length: 18 }).map((_, i) => (
