@@ -1375,6 +1375,13 @@ function AdminPage() {
                       {renewalDate && <p className="mt-1 text-sm text-muted-foreground">{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
                     </article>
                   </div>
+                  <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-blue-300/70 bg-blue-50 p-5 dark:bg-blue-950/20 md:flex-row md:items-center md:p-6">
+                    <div>
+                      <h3 className="text-lg font-extrabold">Reprodução da Rádio</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">Acesse os planos de streaming de áudio para a reprodução da rádio.</p>
+                    </div>
+                    <a href="https://www.alfastream.com.br/Xcast-de-audio?utm_source=chatgpt.com#planos" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-extrabold text-white hover:bg-blue-700">Ver planos de reprodução <ArrowLeft className="h-4 w-4 rotate-180" /></a>
+                  </article>
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-yellow-400/60 bg-yellow-50 p-5 dark:bg-yellow-950/20 md:flex-row md:items-center md:p-6">
                     <div><h3 className="text-lg font-extrabold">Renovar hospedagem e manutenção</h3><p className="mt-1 text-sm text-muted-foreground">Pague antecipadamente a hospedagem e os serviços de manutenção do site para ajudar a manter a rádio disponível, atualizada e funcionando sem interrupções.</p></div>
                     <a href="https://pay.lowify.com.br/checkout?product_id=VxjFnE" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
