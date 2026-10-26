@@ -435,7 +435,7 @@ function Index() {
           }
           if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
           setTrackTitle(target.title);
-        } else if (target.mode === "library" && track && target.trackId) {
+        } else if (target.mode === "library" && track && target.trackId && endedTrackId.current !== target.trackId) {
           setYoutubeMusicId("");
           const targetTrackUrl = `${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`;
           const currentPlayerSource = audio.current?.currentSrc || audio.current?.src || "";
@@ -450,7 +450,7 @@ function Index() {
           setYoutubeMusicId("");
           if (target.mode === "live") endedTrackId.current = null;
           if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
-          setTrackTitle(target.title);
+          setTrackTitle(target.mode === "library" ? "Rádio ao vivo" : target.title);
         }
       } catch {
         // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
