@@ -251,14 +251,25 @@ function Index() {
       if (audioSource === STREAM_URL) recoverStream();
     };
     const onStreamError = () => {
+      // O elemento de áudio é persistente entre páginas e pode disparar um erro
+      // atrasado da fonte anterior logo após a seleção de outra música.
+      const expectedSource = new URL(audioSource, window.location.href).href;
+      const actualSource = persistentAudio.currentSrc || persistentAudio.src;
+      if (actualSource && actualSource !== expectedSource) return;
       if (audioSource === STREAM_URL) {
         recoverStream();
         return;
       }
-      // Erros de um arquivo personalizado não devem trocar silenciosamente para
-      // a transmissão externa: isso mascara problemas na Biblioteca.
+      // Só exibe erro se a fonte que falhou ainda for a fonte atual do player.
       setIsConnecting(false);
       setPlaying(false);
+      console.error("[radio-playback] Falha no arquivo personalizado", {
+        source: actualSource,
+        mediaErrorCode: persistentAudio.error?.code,
+        mediaErrorMessage: persistentAudio.error?.message,
+        readyState: persistentAudio.readyState,
+        networkState: persistentAudio.networkState,
+      });
       setAviso("Não foi possível reproduzir esta música personalizada. Verifique se o arquivo está disponível na Biblioteca e tente novamente.");
     };
     const onStalled = () => {
@@ -420,7 +431,8 @@ function Index() {
           setYoutubeMusicId("");
           activeTrackId.current = track.id;
           endedTrackId.current = null;
-          setAudioSource(trackUrl(track.storage_path));
+          // Evita reutilizar uma resposta de cache antiga do mesmo arquivo no player persistente.
+          setAudioSource(`${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`);
           setTrackTitle(track.title);
         } else if (!track) {
           setYoutubeMusicId("");
