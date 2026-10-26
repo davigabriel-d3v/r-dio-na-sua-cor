@@ -51,10 +51,8 @@ function Index() {
   // Refs keep the long-lived sync/scheduler loop independent from React renders.
   const playingRef = useRef(playing);
   const volumeRef = useRef(volume);
-  const youtubeMusicIdRef = useRef(youtubeMusicId);
   playingRef.current = playing;
   volumeRef.current = volume;
-  youtubeMusicIdRef.current = youtubeMusicId;
   const [requestPerson, setRequestPerson] = useState("");
   const [requestSong, setRequestSong] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -213,6 +211,8 @@ function Index() {
   const [audioSource, setAudioSource] = useState(() => typeof document !== "undefined" ? (document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.src || STREAM_URL : STREAM_URL);
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const [youtubeMusicId, setYoutubeMusicId] = useState("");
+  const youtubeMusicIdRef = useRef(youtubeMusicId);
+  youtubeMusicIdRef.current = youtubeMusicId;
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
 
