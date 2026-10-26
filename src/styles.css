@@ -156,6 +156,40 @@ html, body { transition: background-color 180ms ease, color 180ms ease; }
 @keyframes eq { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 @utility animate-eq { animation: eq 0.9s ease-in-out infinite; transform-origin: bottom; }
 
+/* ===== Animações e transições do site ===== */
+@keyframes fade-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes slide-down { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes float-soft { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes glow-pulse {
+  0%,100% { box-shadow: var(--shadow-glow); }
+  50% { box-shadow: 0 22px 60px -10px color-mix(in oklab, var(--flame-orange) 75%, transparent); }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+@utility animate-fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-fade-in { animation: fade-in 0.8s ease both; }
+@utility animate-scale-in { animation: scale-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-slide-down { animation: slide-down 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-float { animation: float-soft 5s ease-in-out infinite; }
+@utility animate-glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
+@utility animate-spin-slow { animation: spin-slow 14s linear infinite; }
+
+/* Revelação ao rolar: o componente Reveal adiciona .reveal-visible ao entrar na tela */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-visible { opacity: 1; transform: translateY(0); }
+
+/* Zoom suave de imagens dentro de cartões com hover */
+.card-zoom { overflow: hidden; }
+.card-zoom img { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.card-zoom:hover img { transform: scale(1.04); }
+
 @layer base {
   * { border-color: var(--color-border); }
   body {
@@ -163,6 +197,18 @@ html, body { transition: background-color 180ms ease, color 180ms ease; }
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
+  /* Transição suave padrão em elementos interativos (utilitários Tailwind continuam tendo prioridade) */
+  a, button {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+  input, textarea, select {
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+  summary { transition: color 200ms ease; }
 }
 
 /* Texto explicitamente branco continua branco nos dois temas. */
