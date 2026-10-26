@@ -252,8 +252,18 @@ function Index() {
     };
     const onStreamError = () => recoverStream();
     const onStalled = () => recoverStream();
-    const onPlaying = () => { retryCount = 0; clearRetry(); setIsConnecting(false); };
-    const onPause = () => { if (persistentAudio.paused) setIsConnecting(false); };
+    const onPlaying = () => {
+      retryCount = 0;
+      clearRetry();
+      setIsConnecting(false);
+      if (!liveEnabledRef.current) setPlaying(true);
+    };
+    const onPause = () => {
+      if (persistentAudio.paused) setIsConnecting(false);
+      // A transmissão ao vivo usa elementos de áudio separados; não deixe o
+      // pause do player principal sobrescrever o estado da transmissão.
+      if (!liveEnabledRef.current) setPlaying(false);
+    };
     persistentAudio.addEventListener("ended", onEnded);
     persistentAudio.addEventListener("error", onStreamError);
     persistentAudio.addEventListener("stalled", onStalled);
@@ -511,8 +521,13 @@ function Index() {
       return;
     }
 
-    const isActuallyPlaying = !player.paused && !player.ended;
-    if (isActuallyPlaying || playing) {
+    // O estado React pode ficar desatualizado quando o navegador interrompe
+    // a mídia ou quando a página volta do segundo plano. O estado real do
+    // elemento de áudio é a fonte de verdade para decidir play/pause.
+    const isActuallyPlaying = liveEnabledRef.current
+      ? liveAudioElementsRef.current.some((element) => !element.paused && !element.ended)
+      : !player.paused && !player.ended;
+    if (isActuallyPlaying) {
       setIsConnecting(false);
       player.pause();
       if (jingleAudio.current) jingleAudio.current.pause();
