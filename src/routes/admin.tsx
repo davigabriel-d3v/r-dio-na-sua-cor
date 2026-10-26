@@ -1506,7 +1506,7 @@ function AdminPage() {
                       customMode={customMode}
                       playbackSource={playbackSource}
                       activePlaybackSource={activePlaybackSource}
-                      selectedTrackTitle={tracks.find((track) => track.id === selectedTrack)?.title || null}
+                      selectedTrackTitle={customMode && activePlaybackSource === "uploaded" ? tracks.find((track) => track.id === selectedTrack)?.title || null : null}
                       loading={loading}
                       onSelectSource={(source) => {
                         if (source === "uploaded" && youtubeMusicUrl.trim()) {
