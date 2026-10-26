@@ -215,7 +215,11 @@ function Index() {
     audio.current = persistentAudio;
     persistentAudio.volume = volume / 100;
     if (persistentAudio.getAttribute("src") !== audioSource) {
+      // Carrega explicitamente a nova fonte. O elemento vive no layout raiz,
+      // portanto pode manter estado/erros da faixa anterior entre navegações.
+      persistentAudio.pause();
       persistentAudio.src = audioSource;
+      persistentAudio.load();
     }
     let retryTimer: number | null = null;
     let retryCount = 0;
@@ -251,26 +255,34 @@ function Index() {
       if (audioSource === STREAM_URL) recoverStream();
     };
     const onStreamError = () => {
-      // O elemento de áudio é persistente entre páginas e pode disparar um erro
-      // atrasado da fonte anterior logo após a seleção de outra música.
+      const mediaError = persistentAudio.error;
       const expectedSource = new URL(audioSource, window.location.href).href;
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
+
+      // MEDIA_ERR_ABORTED (1) é comum quando load()/src troca a faixa. Não é
+      // falha do arquivo e não deve derrubar o estado de reprodução.
+      if (mediaError?.code === 1) return;
+      // O elemento persistente pode emitir um evento atrasado da faixa anterior.
       if (actualSource && actualSource !== expectedSource) return;
       if (audioSource === STREAM_URL) {
         recoverStream();
         return;
       }
-      // Só exibe erro se a fonte que falhou ainda for a fonte atual do player.
+      // Não transforme um evento sem erro de mídia confirmado em falha visível.
+      if (!mediaError || mediaError.code === 0) return;
+
       setIsConnecting(false);
       setPlaying(false);
       console.error("[radio-playback] Falha no arquivo personalizado", {
         source: actualSource,
-        mediaErrorCode: persistentAudio.error?.code,
-        mediaErrorMessage: persistentAudio.error?.message,
+        mediaErrorCode: mediaError.code,
+        mediaErrorMessage: mediaError.message,
         readyState: persistentAudio.readyState,
         networkState: persistentAudio.networkState,
       });
-      setAviso("Não foi possível reproduzir esta música personalizada. Verifique se o arquivo está disponível na Biblioteca e tente novamente.");
+      setAviso(mediaError.code === 3
+        ? "O navegador não conseguiu decodificar este áudio. O arquivo pode estar danificado ou em um formato incompatível; tente reenviá-lo em MP3."
+        : "Não foi possível carregar esta música da Biblioteca. Verifique a conexão e tente reproduzi-la novamente.");
     };
     const onStalled = () => {
       if (audioSource === STREAM_URL) recoverStream();
@@ -612,9 +624,11 @@ function Index() {
         networkState: player.networkState,
       });
       setAviso(mediaError
-        ? "O link da transmissão não está entregando áudio no momento. Verifique o link de reprodução no painel da rádio."
+        ? (audioSource !== STREAM_URL
+            ? "Não foi possível iniciar esta música personalizada. Tente novamente; se persistir, reenvie o arquivo em MP3."
+            : "O link da transmissão não está entregando áudio no momento. Verifique o link de reprodução no painel da rádio.")
         : error instanceof Error && error.message.includes("12 segundos")
-          ? "A rádio demorou para responder. Verifique se o link de reprodução está ativo e tente novamente."
+          ? "O áudio demorou para responder. Verifique a conexão e tente novamente."
           : "Não foi possível iniciar o áudio. Confira sua conexão e tente novamente.");
     }
   };
