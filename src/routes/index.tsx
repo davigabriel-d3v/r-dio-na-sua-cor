@@ -448,11 +448,13 @@ function Index() {
           }
         } else if (track && endedTrackId.current !== track.id) {
           setYoutubeMusicId("");
-          if (activeTrackId.current !== track.id) {
+          const targetTrackUrl = `${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`;
+          const currentPlayerSource = audio.current?.currentSrc || audio.current?.src || "";
+          if (activeTrackId.current !== track.id || currentPlayerSource !== targetTrackUrl) {
             activeTrackId.current = track.id;
             endedTrackId.current = null;
             // Troque a fonte apenas quando a faixa mudar; polling não deve reiniciar áudio.
-            setAudioSource(`${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`);
+            setAudioSource(targetTrackUrl);
             setTrackTitle(track.title);
           }
         } else if (!track) {
