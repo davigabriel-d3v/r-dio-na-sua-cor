@@ -74,13 +74,6 @@ export function resolvePlaybackTarget(
   return { mode: "live", title: "Rádio ao vivo", trackId: null, youtubeId: null, storagePath: null, cacheKey: null };
 }
 
-export function makeLibraryAudioUrl(baseUrl: string, storagePath: string, cacheKey: string | null | undefined): string {
-  const url = new URL(baseUrl);
-  if (cacheKey) url.searchParams.set("v", cacheKey);
-  url.pathname = url.pathname.replace(/\/$/, "") + "/" + storagePath.split("/").map(encodeURIComponent).join("/");
-  return url.toString();
-}
-
 /** Normalize absolute/relative URLs before comparing a media element's source. */
 export function sameMediaSource(current: string | null | undefined, target: string | null | undefined, baseUrl?: string): boolean {
   if (!current || !target) return false;
