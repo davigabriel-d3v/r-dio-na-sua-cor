@@ -308,8 +308,8 @@ function AdminPage() {
       setError("Escolha um arquivo de áudio.");
       return;
     }
-    if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(file.name)) {
-      setError("Envie um arquivo de áudio compatível (MP3, M4A, AAC, WAV, OGG ou WEBM).");
+    if (!/\.mp3$/i.test(file.name)) {
+      setError("Para tocar no Chrome, Safari, Firefox e Edge, envie a música em MP3 padrão. Converta o arquivo para MP3 antes de enviá-lo.");
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
@@ -626,7 +626,7 @@ function AdminPage() {
   const handleJingleUpload = async (event: FormEvent) => {
     event.preventDefault();
     if (!session || !jingleFile) { setError("Escolha um arquivo de vinheta."); return; }
-    if (!jingleFile.type.startsWith("audio/") && !/\.(mp3|m4a|aac|wav|ogg|webm)$/i.test(jingleFile.name)) { setError("Envie um arquivo de áudio compatível."); return; }
+    if (!/\.mp3$/i.test(jingleFile.name)) { setError("Para tocar no Chrome, Safari, Firefox e Edge, envie a vinheta em MP3 padrão."); return; }
     if (jingleFile.size > 50 * 1024 * 1024) { setError("A vinheta deve ter no máximo 50 MB."); return; }
     setLoading(true); setError(""); setMessage("");
     try {
@@ -1554,7 +1554,7 @@ function AdminPage() {
                       </label>
                       <label className="block text-sm font-semibold">
                         Arquivo de áudio
-                        <input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="audio-file" type="file" required accept=".mp3,audio/mpeg" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
                       <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                         <CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar áudio"}
@@ -1709,7 +1709,7 @@ function AdminPage() {
                         <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border border bg-card px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
                       </label>
                       <label className="block text-sm font-semibold">Arquivo de áudio
-                        <input id="jingle-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                        <input id="jingle-file" type="file" required accept=".mp3,audio/mpeg" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                       </label>
                       <button disabled={loading || !jingleFile} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar vinheta"}</button>
                     </form>
@@ -1750,7 +1750,7 @@ function AdminPage() {
                       <div className="mt-4 grid gap-4">
                         <label className="text-sm font-semibold">Nome do arquivo (opcional)<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Abertura da programação" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" /></label>
                         <label className="text-sm font-semibold">Seção de destino<select value={activeLibrarySection === "all" ? "" : activeLibrarySection} onChange={e => setActiveLibrarySection(e.target.value || "all")} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal"><option value="">Sem seção</option>{librarySections.map(section => <option key={section.id} value={section.id}>{section.name}</option>)}</select></label>
-                        <label className="text-sm font-semibold">Arquivo de áudio<input id="audio-file" type="file" required accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.webm" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" /></label>
+                        <label className="text-sm font-semibold">Arquivo de áudio<input id="audio-file" type="file" required accept=".mp3,audio/mpeg" onChange={(e) => setFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" /></label>
                         <button disabled={loading || !file} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" />{loading ? "Enviando..." : "Enviar para a biblioteca"}</button>
                       </div>
                     </form>
