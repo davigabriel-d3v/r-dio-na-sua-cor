@@ -3,6 +3,7 @@ import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import Reveal from "@/components/Reveal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
+import { resolvePlaybackTarget, sameMediaSource, mediaPlaybackErrorMessage } from "@/lib/radio-playback-core";
 import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -47,6 +48,11 @@ function Index() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [aviso, setAviso] = useState("");
   const [volume, setVolume] = useState(80);
+  // Refs keep the long-lived sync/scheduler loop independent from React renders.
+  const playingRef = useRef(playing);
+  const volumeRef = useRef(volume);
+  playingRef.current = playing;
+  volumeRef.current = volume;
   const [requestPerson, setRequestPerson] = useState("");
   const [requestSong, setRequestSong] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -203,23 +209,29 @@ function Index() {
   };
 
   const [audioSource, setAudioSource] = useState(() => typeof document !== "undefined" ? (document.getElementById("radio-main-audio") as HTMLAudioElement | null)?.src || STREAM_URL : STREAM_URL);
+  const audioSourceRef = useRef(audioSource);
+  audioSourceRef.current = audioSource;
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
   const [youtubeMusicId, setYoutubeMusicId] = useState("");
+  const youtubeMusicIdRef = useRef(youtubeMusicId);
+  youtubeMusicIdRef.current = youtubeMusicId;
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
+  const lastPlaybackStartedAt = useRef<string | null>(null);
 
-  // Usa o áudio mantido pela rota raiz; assim ele não é destruído ao abrir /sobre.
+  // O player principal vive na rota raiz. Os listeners são instalados uma única
+  // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
   useEffect(() => {
     const persistentAudio = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
     if (!persistentAudio) return;
     audio.current = persistentAudio;
-    persistentAudio.volume = volume / 100;
-    if (persistentAudio.getAttribute("src") !== audioSource) {
-      // Carrega explicitamente a nova fonte. O elemento vive no layout raiz,
-      // portanto pode manter estado/erros da faixa anterior entre navegações.
-      persistentAudio.src = audioSource;
+    persistentAudio.volume = volumeRef.current / 100;
+    const initialSource = audioSourceRef.current;
+    if (!sameMediaSource(persistentAudio.getAttribute("src") || persistentAudio.src, initialSource)) {
+      persistentAudio.src = initialSource;
       persistentAudio.load();
     }
+
     let retryTimer: number | null = null;
     let retryCount = 0;
     const clearRetry = () => {
@@ -227,20 +239,18 @@ function Index() {
       retryTimer = null;
     };
     const recoverStream = () => {
-      // Só reconecta automaticamente a transmissão contínua; não interfere em
-      // músicas personalizadas nem em pausas feitas pelo próprio ouvinte.
-      if (audioSource !== STREAM_URL || !playing || liveEnabledRef.current || document.visibilityState === "prerender") return;
+      if (audioSourceRef.current !== STREAM_URL || !playingRef.current || liveEnabledRef.current || document.visibilityState === "prerender") return;
       clearRetry();
       const delay = Math.min(1500 + retryCount * 1000, 8000);
       retryTimer = window.setTimeout(async () => {
-        if (audioSource !== STREAM_URL || !playing || liveEnabledRef.current || !audio.current) return;
+        if (audioSourceRef.current !== STREAM_URL || !playingRef.current || liveEnabledRef.current) return;
         retryCount = Math.min(retryCount + 1, 6);
-        const player = audio.current;
         try {
-          player.src = STREAM_URL;
-          player.load();
-          await player.play();
+          persistentAudio.src = STREAM_URL;
+          persistentAudio.load();
+          await persistentAudio.play();
           retryCount = 0;
+          playingRef.current = true;
           setAviso("");
           setPlaying(true);
         } catch (error) {
@@ -250,26 +260,27 @@ function Index() {
       }, delay);
     };
     const onEnded = () => {
-      handleAudioEnded();
-      if (audioSource === STREAM_URL) recoverStream();
+      if (audioSourceRef.current !== STREAM_URL) {
+        endedTrackId.current = activeTrackId.current;
+        audioSourceRef.current = STREAM_URL;
+        setAudioSource(STREAM_URL);
+        setTrackTitle("Rádio ao vivo");
+      } else {
+        recoverStream();
+      }
     };
     const onStreamError = () => {
+      const source = audioSourceRef.current;
       const mediaError = persistentAudio.error;
-      const expectedSource = new URL(audioSource, window.location.href).href;
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
-
-      // MEDIA_ERR_ABORTED (1) é comum quando load()/src troca a faixa. Não é
-      // falha do arquivo e não deve derrubar o estado de reprodução.
       if (mediaError?.code === 1) return;
-      // O elemento persistente pode emitir um evento atrasado da faixa anterior.
-      if (actualSource && actualSource !== expectedSource) return;
-      if (audioSource === STREAM_URL) {
+      if (actualSource && !sameMediaSource(actualSource, source)) return;
+      if (source === STREAM_URL) {
         recoverStream();
         return;
       }
-      // Não transforme um evento sem erro de mídia confirmado em falha visível.
       if (!mediaError || mediaError.code === 0) return;
-
+      playingRef.current = false;
       setIsConnecting(false);
       setPlaying(false);
       console.error("[radio-playback] Falha no arquivo personalizado", {
@@ -279,24 +290,28 @@ function Index() {
         readyState: persistentAudio.readyState,
         networkState: persistentAudio.networkState,
       });
-      setAviso(mediaError.code === 3
-        ? "O navegador não conseguiu decodificar este áudio. O arquivo pode estar danificado ou em um formato incompatível; tente reenviá-lo em MP3."
-        : "Não foi possível carregar esta música da Biblioteca. Verifique a conexão e tente reproduzi-la novamente.");
+      setAviso(mediaPlaybackErrorMessage(mediaError.code, true));
     };
     const onStalled = () => {
-      if (audioSource === STREAM_URL) recoverStream();
+      if (audioSourceRef.current === STREAM_URL) recoverStream();
     };
     const onPlaying = () => {
       retryCount = 0;
       clearRetry();
       setIsConnecting(false);
-      if (!liveEnabledRef.current) setPlaying(true);
+      if (!liveEnabledRef.current) {
+        playingRef.current = true;
+        setPlaying(true);
+      }
     };
     const onPause = () => {
       if (persistentAudio.paused) setIsConnecting(false);
-      // A transmissão ao vivo usa elementos de áudio separados; não deixe o
-      // pause do player principal sobrescrever o estado da transmissão.
-      if (!liveEnabledRef.current) setPlaying(false);
+      // Ignora o evento pause atrasado que o navegador emite ao trocar de fonte.
+      const actualSource = persistentAudio.currentSrc || persistentAudio.src;
+      if (!liveEnabledRef.current && persistentAudio.readyState > 0 && sameMediaSource(actualSource, audioSourceRef.current)) {
+        playingRef.current = false;
+        setPlaying(false);
+      }
     };
     persistentAudio.addEventListener("ended", onEnded);
     persistentAudio.addEventListener("error", onStreamError);
@@ -310,9 +325,8 @@ function Index() {
       persistentAudio.removeEventListener("stalled", onStalled);
       persistentAudio.removeEventListener("playing", onPlaying);
       persistentAudio.removeEventListener("pause", onPause);
-      // Não pausar nem remover o elemento: a transmissão deve seguir entre páginas.
     };
-  }, [audioSource, volume, playing]);
+  }, []);
   const radioDuckRef = useRef(false);
   const duckRadioForJingle = () => {
     const mainAudio = audio.current;
@@ -324,7 +338,7 @@ function Index() {
     const mainAudio = audio.current;
     if (!mainAudio || !radioDuckRef.current) return;
     radioDuckRef.current = false;
-    mainAudio.volume = volume / 100;
+    mainAudio.volume = volumeRef.current / 100;
   };
 
   useEffect(() => {
@@ -343,6 +357,13 @@ function Index() {
       try {
         const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
+        // A nova ativação no Admin deve permitir tocar novamente a mesma faixa,
+        // inclusive quando ela já havia terminado neste navegador.
+        const playbackStartedAt = settings.playback_started_at || null;
+        if (playbackStartedAt !== lastPlaybackStartedAt.current) {
+          lastPlaybackStartedAt.current = playbackStartedAt;
+          endedTrackId.current = null;
+        }
         const orderedJingles = [...jingles].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
         const orderKey = orderedJingles.map((item) => item.id).join("|");
         if (orderKey !== autoJingleOrderKey.current) {
@@ -425,42 +446,34 @@ function Index() {
             });
           }
         }
-        if (settings.live_enabled) {
-          setTrackTitle("Transmissão ao vivo");
-        } else if (!settings.custom_mode) {
-          setYoutubeMusicId("");
-          endedTrackId.current = null;
-          setAudioSource(STREAM_URL);
-          setTrackTitle("Rádio ao vivo");
-        } else if (settings.youtube_video_url) {
-          const match = settings.youtube_video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-          if (match?.[1]) {
-            // A sincronização ocorre a cada 2 s; não pause nem reinicie o player
-            // continuamente enquanto o mesmo vídeo estiver selecionado.
-            if (youtubeMusicId !== match[1]) {
-              if (audio.current && !audio.current.paused) audio.current.pause();
-              if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
-              setPlaying(false);
-              setYoutubeMusicId(match[1]);
-            }
-            setAudioSource(STREAM_URL);
-            setTrackTitle("Música do YouTube");
+        const target = resolvePlaybackTarget(settings, track);
+        if (target.mode === "youtube" && target.youtubeId) {
+          // Só reinicializa o modo quando o ID do vídeo realmente muda.
+          if (youtubeMusicIdRef.current !== target.youtubeId) {
+            if (audio.current && !audio.current.paused) audio.current.pause();
+            if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
+            setPlaying(false);
+            youtubeMusicIdRef.current = target.youtubeId;
+            setYoutubeMusicId(target.youtubeId);
           }
-        } else if (track && endedTrackId.current !== track.id) {
+          if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
+          setTrackTitle(target.title);
+        } else if (target.mode === "library" && track && target.trackId && endedTrackId.current !== target.trackId) {
           setYoutubeMusicId("");
           const targetTrackUrl = `${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`;
           const currentPlayerSource = audio.current?.currentSrc || audio.current?.src || "";
-          if (activeTrackId.current !== track.id || currentPlayerSource !== targetTrackUrl) {
-            activeTrackId.current = track.id;
+          // Fonte e faixa só mudam quando a seleção mudou de verdade.
+          if (activeTrackId.current !== target.trackId || !sameMediaSource(currentPlayerSource, targetTrackUrl)) {
+            activeTrackId.current = target.trackId;
             endedTrackId.current = null;
-            // Troque a fonte apenas quando a faixa mudar; polling não deve reiniciar áudio.
             setAudioSource(targetTrackUrl);
-            setTrackTitle(track.title);
           }
-        } else if (!track) {
+          setTrackTitle(target.title);
+        } else {
           setYoutubeMusicId("");
-          setAudioSource(STREAM_URL);
-          setTrackTitle("Rádio ao vivo");
+          if (target.mode === "live") endedTrackId.current = null;
+          if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
+          setTrackTitle(target.mode === "library" ? "Rádio ao vivo" : target.title);
         }
       } catch {
         // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
@@ -477,7 +490,7 @@ function Index() {
       const intervalMs = Math.max(1, jingleIntervalRef.current) * 60_000;
       const now = Date.now();
       const currentSlot = Math.floor(now / intervalMs);
-      if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
+      if (!playingRef.current || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
       // Conta o intervalo a partir da última vinheta realmente iniciada.
       if (now - lastJingleAt.current < intervalMs) return;
@@ -502,11 +515,29 @@ function Index() {
       });
     }, 1000);
     return () => { active = false; window.clearInterval(interval); window.clearInterval(jingleScheduler); };
-  }, [playing]);
+  }, []);
 
+  // A troca de fonte é aplicada em um único lugar. Se já havia áudio tocando,
+  // tenta retomar a nova faixa sem permitir que um AbortError derrube o player.
   useEffect(() => {
-    if (playing && audio.current) {
-      void audio.current.play().catch(() => setPlaying(false));
+    const player = audio.current ?? (document.getElementById("radio-main-audio") as HTMLAudioElement | null);
+    if (!player) return;
+    audio.current = player;
+    const nextSource = audioSource;
+    const currentSource = player.getAttribute("src") || player.src;
+    if (sameMediaSource(currentSource, nextSource)) return;
+    const shouldResume = playingRef.current && !youtubeMusicIdRef.current && !liveEnabledRef.current;
+    player.src = nextSource;
+    player.load();
+    if (shouldResume) {
+      void player.play().then(() => {
+        playingRef.current = true;
+        setPlaying(true);
+      }).catch((error) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        playingRef.current = false;
+        setPlaying(false);
+      });
     }
   }, [audioSource]);
 

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
+import PlaybackModeSelector from "@/components/PlaybackModeSelector";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
 import {
@@ -1501,29 +1502,21 @@ function AdminPage() {
                         </div>
                       </div>
                     )}
-                    <div className="mt-5 rounded-xl border-2 border-primary bg-card p-5">
-                      <p className="mb-3 text-base font-extrabold">O que você quer que toque na rádio?</p>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <button type="button" aria-pressed={playbackSource === "uploaded"} onClick={() => { if (youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; } void switchPlaybackSource("uploaded"); }} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "uploaded" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
-                          <span className="block font-extrabold">🎵 Músicas baixadas</span><span className="mt-1 block text-sm text-muted-foreground">Tocar os arquivos enviados na Biblioteca de áudios.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "uploaded" ? "✓ SELECIONADO" : "Selecionar"}</span>
-                        </button>
-                        <button type="button" aria-pressed={playbackSource === "youtube"} onClick={() => void switchPlaybackSource("youtube")} className={`rounded-xl border-2 p-4 text-left transition ${playbackSource === "youtube" ? "border-primary bg-primary/10 ring-2 ring-primary/20" : "border-border hover:border-primary/50"}`}>
-                          <span className="block font-extrabold">▶ Música do YouTube</span><span className="mt-1 block text-sm text-muted-foreground">Tocar o vídeo do link salvo na seção YouTube abaixo.</span><span className="mt-3 block text-xs font-bold">{playbackSource === "youtube" ? "✓ SELECIONADO" : "Selecionar"}</span>
-                        </button>
-                      </div>
-                    </div>
-                    <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3">
-                        <AudioLines className="h-6 w-6 text-primary" />
-                        <div>
-                          <p className="font-bold">{customMode ? tracks.find((t) => t.id === selectedTrack)?.title || "Música selecionada" : "Transmissão da rádio"}</p>
-                          <p className="text-sm text-muted-foreground">{customMode ? "Os visitantes ouvirão a música escolhida." : STREAM_URL}</p>
-                        </div>
-                      </div>
-                      <button disabled={loading} onClick={toggleMode} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-60 ${customMode ? "border border bg-card" : "bg-primary text-primary-foreground"}`}>
-                        {customMode && playbackSource === activePlaybackSource ? "Desativar e voltar ao vivo" : "Ativar música personalizada"}
-                      </button>
-                    </div>
+                    <PlaybackModeSelector
+                      customMode={customMode}
+                      playbackSource={playbackSource}
+                      activePlaybackSource={activePlaybackSource}
+                      selectedTrackTitle={customMode && activePlaybackSource === "uploaded" ? tracks.find((track) => track.id === selectedTrack)?.title || null : null}
+                      loading={loading}
+                      onSelectSource={(source) => {
+                        if (source === "uploaded" && youtubeMusicUrl.trim()) {
+                          setShowYoutubeListWarning(true);
+                          return;
+                        }
+                        void switchPlaybackSource(source);
+                      }}
+                      onToggleMode={() => void toggleMode()}
+                    />
                   </section>
 
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
