@@ -460,7 +460,10 @@ function Index() {
           setTrackTitle(target.title);
         } else if (target.mode === "library" && track && target.trackId && endedTrackId.current !== target.trackId) {
           setYoutubeMusicId("");
-          const targetTrackUrl = `${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`;
+          // Use the exact public Storage URL used by the Admin preview. Avoid appending
+          // a cache-busting query to audio media URLs, which can cause some browser/
+          // Storage combinations to return a response the media decoder cannot read.
+          const targetTrackUrl = trackUrl(track.storage_path);
           const currentPlayerSource = audio.current?.currentSrc || audio.current?.src || "";
           // Fonte e faixa só mudam quando a seleção mudou de verdade.
           if (activeTrackId.current !== target.trackId || !sameMediaSource(currentPlayerSource, targetTrackUrl)) {
