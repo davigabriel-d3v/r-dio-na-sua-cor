@@ -217,6 +217,7 @@ function Index() {
   youtubeMusicIdRef.current = youtubeMusicId;
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
+  const lastPlaybackStartedAt = useRef<string | null>(null);
 
   // O player principal vive na rota raiz. Os listeners são instalados uma única
   // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
@@ -356,6 +357,13 @@ function Index() {
       try {
         const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
+        // A nova ativação no Admin deve permitir tocar novamente a mesma faixa,
+        // inclusive quando ela já havia terminado neste navegador.
+        const playbackStartedAt = settings.playback_started_at || null;
+        if (playbackStartedAt !== lastPlaybackStartedAt.current) {
+          lastPlaybackStartedAt.current = playbackStartedAt;
+          endedTrackId.current = null;
+        }
         const orderedJingles = [...jingles].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
         const orderKey = orderedJingles.map((item) => item.id).join("|");
         if (orderKey !== autoJingleOrderKey.current) {
