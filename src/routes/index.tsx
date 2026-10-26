@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
+import Reveal from "@/components/Reveal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
 import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
@@ -506,7 +507,7 @@ function Index() {
   return (
     <div className="min-h-screen">
       <audio ref={jingleAudio} preload="none" aria-hidden="true" onPlay={duckRadioForJingle} onEnded={restoreRadioAfterJingle} onPause={restoreRadioAfterJingle} onError={restoreRadioAfterJingle} />
-      <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
+      <header className="sticky top-0 z-20 animate-slide-down border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl min-w-0 items-center justify-between gap-2 px-3 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
             <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-9 w-9 shrink-0 object-contain sm:h-12 sm:w-12" />
@@ -537,19 +538,19 @@ function Index() {
       <section className="bg-deep-gradient text-primary-foreground">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+            <span className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> No ar agora
             </span>
-            <h1 className="mt-6 break-words font-display text-4xl leading-tight sm:text-5xl md:text-6xl">
+            <h1 className="mt-6 animate-fade-up break-words font-display text-4xl leading-tight sm:text-5xl md:text-6xl" style={{ animationDelay: "120ms" }}>
               Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
             </h1>
-            <p className="mt-5 max-w-md text-lg opacity-80">
+            <p className="mt-5 max-w-md animate-fade-up text-lg opacity-80" style={{ animationDelay: "240ms" }}>
               Louvores, pregações e a Palavra de Deus 24 horas por dia, onde você estiver.
             </p>
           </div>
 
-          <div className="min-w-0 rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8">
-            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full object-contain sm:h-40 sm:w-40" />
+          <div className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
+            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 items-start gap-3 sm:mt-6 sm:items-center sm:gap-5">
               <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
                 {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
@@ -583,6 +584,7 @@ function Index() {
 
       {sponsors.length > 0 && (
         <section aria-labelledby="sponsors-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+          <Reveal>
           <div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Apoiam nossa rádio</p><h2 id="sponsors-title" className="mt-2 font-display text-3xl text-primary sm:text-4xl">Patrocinadores e apoiadores</h2><p className="mt-2 text-sm text-muted-foreground">Conheça quem fortalece este projeto.</p></div>
           <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border bg-card p-3 shadow-sm sm:p-5">
             <div className="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(-${activeSponsor * 100}%)` }} aria-live="polite">
@@ -602,6 +604,7 @@ function Index() {
               </div>
             </>}
           </div>
+          </Reveal>
         </section>
       )}
 
