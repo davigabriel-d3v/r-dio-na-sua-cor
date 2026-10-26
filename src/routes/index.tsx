@@ -554,7 +554,31 @@ function Index() {
         player.preload = "auto";
         player.muted = false;
         player.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : Math.min(1, Math.max(0.01, volume / 100));
-        await player.play();
+        // Não deixe o botão preso em “Conectando” se o navegador ficar esperando
+        // indefinidamente pelos primeiros dados da transmissão.
+        await new Promise<void>((resolve, reject) => {
+          let settled = false;
+          const finish = (callback: () => void) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timeoutId);
+            player.removeEventListener("playing", onPlayingOnce);
+            player.removeEventListener("error", onErrorOnce);
+            callback();
+          };
+          const onPlayingOnce = () => finish(resolve);
+          const onErrorOnce = () => finish(() => reject(new Error("A transmissão retornou um erro de mídia.")));
+          const timeoutId = window.setTimeout(
+            () => finish(() => reject(new Error("A transmissão não começou a tocar em 12 segundos."))),
+            12000
+          );
+          player.addEventListener("playing", onPlayingOnce, { once: true });
+          player.addEventListener("error", onErrorOnce, { once: true });
+          void player.play().catch((playError) => finish(() => reject(playError)));
+          if (!player.paused && !player.ended && player.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+            finish(resolve);
+          }
+        });
       }
       lastJingleAt.current = Date.now();
       setPlaying(true);
@@ -573,7 +597,9 @@ function Index() {
       });
       setAviso(mediaError
         ? "O link da transmissão não está entregando áudio no momento. Verifique o link de reprodução no painel da rádio."
-        : "Não foi possível iniciar o áudio. Confira sua conexão e tente novamente.");
+        : error instanceof Error && error.message.includes("12 segundos")
+          ? "A rádio demorou para responder. Verifique se o link de reprodução está ativo e tente novamente."
+          : "Não foi possível iniciar o áudio. Confira sua conexão e tente novamente.");
     }
   };
 
