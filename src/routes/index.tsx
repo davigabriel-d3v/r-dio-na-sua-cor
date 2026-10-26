@@ -467,10 +467,10 @@ function Index() {
   };
 
   const toggle = async () => {
-    // Resolve o player persistente no próprio clique para evitar ref/state desatualizado.
+    // Resolve o elemento persistente no próprio clique para evitar ref/state desatualizado.
     const player = audio.current ?? (typeof document !== "undefined" ? document.getElementById("radio-main-audio") as HTMLAudioElement | null : null);
     if (!player) {
-      setAviso("O reprodutor ainda está carregando. Tente novamente.");
+      setAviso("O reprodutor ainda está carregando. Atualize a página e tente novamente.");
       return;
     }
     audio.current = player;
@@ -483,24 +483,44 @@ function Index() {
       setPlaying(false);
       return;
     }
+
     setAviso("");
     setIsConnecting(true);
     try {
-      if (!liveEnabledRef.current) {
-        if (!player.src || player.src === window.location.href) player.src = STREAM_URL;
-        await player.play();
-      } else {
+      if (liveEnabledRef.current) {
         const tracks = liveAudioElementsRef.current;
         if (!tracks.length) throw new Error("Transmissão ao vivo indisponível");
         await Promise.all(tracks.map((element) => element.play()));
+      } else {
+        // Garante que o áudio esteja apontando para a fonte selecionada antes de tocar.
+        const targetSource = audioSource || STREAM_URL;
+        const currentSource = player.currentSrc || player.src;
+        if (!currentSource || currentSource !== new URL(targetSource, window.location.href).href || player.error) {
+          player.src = targetSource;
+          player.load();
+        }
+        player.preload = "auto";
+        player.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : volume / 100;
+        await player.play();
       }
       lastJingleAt.current = Date.now();
       setPlaying(true);
+      setIsConnecting(false);
     } catch (error) {
       setIsConnecting(false);
       setPlaying(false);
-      setAviso("Não foi possível iniciar a rádio. Tente novamente.");
-      console.warn("[radio-playback] Não foi possível iniciar a reprodução:", error);
+      const mediaError = player.error;
+      console.error("[radio-playback] Falha ao iniciar a reprodução", {
+        error,
+        mediaErrorCode: mediaError?.code,
+        mediaErrorMessage: mediaError?.message,
+        source: player.currentSrc || player.src || audioSource || STREAM_URL,
+        readyState: player.readyState,
+        networkState: player.networkState,
+      });
+      setAviso(mediaError
+        ? "O link da transmissão não está entregando áudio no momento. Verifique o link de reprodução no painel da rádio."
+        : "Não foi possível iniciar o áudio. Confira sua conexão e tente novamente.");
     }
   };
 
