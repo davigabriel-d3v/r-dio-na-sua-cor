@@ -235,7 +235,7 @@ export async function uploadTrack(file: File, title: string, token: string, user
   const path = `${crypto.randomUUID()}-${safeName}`;
   const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "audio/mpeg", "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar áudio.");
@@ -256,7 +256,7 @@ export async function uploadJingle(file: File, title: string, token: string, use
   const path = `jingles/${crypto.randomUUID()}-${safeName}`;
   const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "audio/mpeg", "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar vinheta.");
