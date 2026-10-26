@@ -474,6 +474,14 @@ function Index() {
       return;
     }
     audio.current = player;
+    // Evita que o elemento persistente fique silenciado ou com volume zerado.
+    player.muted = false;
+    if (volume <= 0) {
+      setVolume(80);
+      player.volume = 0.8;
+    } else {
+      player.volume = Math.min(1, Math.max(0.01, volume / 100));
+    }
     // Se a fonte escolhida é YouTube, controle o iframe em vez do áudio da transmissão.
     if (youtubeMusicId) {
       const youtubeFrame = document.querySelector<HTMLIFrameElement>('iframe[title="Player da rádio — música do YouTube"]');
@@ -529,7 +537,8 @@ function Index() {
           player.load();
         }
         player.preload = "auto";
-        player.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : volume / 100;
+        player.muted = false;
+        player.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : Math.min(1, Math.max(0.01, volume / 100));
         await player.play();
       }
       lastJingleAt.current = Date.now();
