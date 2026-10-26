@@ -499,7 +499,22 @@ function AdminPage() {
       if (next && playbackSource === "uploaded" && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; }
       if (next && playbackSource === "uploaded" && !selectedTrack) throw new Error("Selecione uma música baixada na biblioteca antes de ativar a reprodução.");
       if (next && playbackSource === "youtube" && !youtubeMusicUrl.trim()) throw new Error("Cole e salve um link do YouTube antes de ativar a reprodução.");
-      await updateRadioSettings(playbackSource === "youtube" ? { custom_mode: next, youtube_video_url: youtubeMusicUrl.trim() || null, playback_started_at: next ? new Date().toISOString() : null } : { custom_mode: next, playback_started_at: next ? new Date().toISOString() : null }, session.access_token);
+      // Mantém as fontes mutuamente exclusivas no banco. Um link antigo do YouTube
+      // não pode continuar tendo prioridade sobre a música escolhida na Biblioteca.
+      const playbackSettings = playbackSource === "youtube"
+        ? {
+            custom_mode: next,
+            youtube_video_url: next ? youtubeMusicUrl.trim() || null : null,
+            selected_track_id: next ? null : selectedTrack || null,
+            playback_started_at: next ? new Date().toISOString() : null,
+          }
+        : {
+            custom_mode: next,
+            youtube_video_url: null,
+            selected_track_id: selectedTrack || null,
+            playback_started_at: next ? new Date().toISOString() : null,
+          };
+      await updateRadioSettings(playbackSettings, session.access_token);
       setCustomMode(next);
       if (next) setActivePlaybackSource(playbackSource);
       setMessage(next ? (playbackSource === "youtube" ? "Reprodução ativada usando o player do YouTube. Os ouvintes podem precisar apertar Play no vídeo." : "Reprodução ativada usando a música selecionada na biblioteca.") : "Modo personalizado desligado. O site voltará à transmissão ao vivo.");
