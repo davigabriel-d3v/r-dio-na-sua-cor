@@ -554,31 +554,23 @@ function Index() {
         player.preload = "auto";
         player.muted = false;
         player.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : Math.min(1, Math.max(0.01, volume / 100));
-        // Não deixe o botão preso em “Conectando” se o navegador ficar esperando
-        // indefinidamente pelos primeiros dados da transmissão.
-        await new Promise<void>((resolve, reject) => {
-          let settled = false;
-          const finish = (callback: () => void) => {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timeoutId);
-            player.removeEventListener("playing", onPlayingOnce);
-            player.removeEventListener("error", onErrorOnce);
-            callback();
-          };
-          const onPlayingOnce = () => finish(resolve);
-          const onErrorOnce = () => finish(() => reject(new Error("A transmissão retornou um erro de mídia.")));
-          const timeoutId = window.setTimeout(
-            () => finish(() => reject(new Error("A transmissão não começou a tocar em 12 segundos."))),
-            12000
-          );
-          player.addEventListener("playing", onPlayingOnce, { once: true });
-          player.addEventListener("error", onErrorOnce, { once: true });
-          void player.play().catch((playError) => finish(() => reject(playError)));
-          if (!player.paused && !player.ended && player.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-            finish(resolve);
-          }
-        });
+        // A Promise de play() é a confirmação principal do navegador. Não
+        // espere exclusivamente pelo evento "playing", que pode não chegar em
+        // alguns streams contínuos mesmo quando play() já foi aceito.
+        let playTimeoutId: number | undefined;
+        try {
+          await Promise.race([
+            player.play(),
+            new Promise<never>((_, reject) => {
+              playTimeoutId = window.setTimeout(
+                () => reject(new Error("A transmissão não começou a tocar em 12 segundos.")),
+                12000
+              );
+            }),
+          ]);
+        } finally {
+          if (playTimeoutId !== undefined) window.clearTimeout(playTimeoutId);
+        }
       }
       lastJingleAt.current = Date.now();
       setPlaying(true);
