@@ -48,6 +48,13 @@ function Index() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [aviso, setAviso] = useState("");
   const [volume, setVolume] = useState(80);
+  // Refs keep the long-lived sync/scheduler loop independent from React renders.
+  const playingRef = useRef(playing);
+  const volumeRef = useRef(volume);
+  const youtubeMusicIdRef = useRef(youtubeMusicId);
+  playingRef.current = playing;
+  volumeRef.current = volume;
+  youtubeMusicIdRef.current = youtubeMusicId;
   const [requestPerson, setRequestPerson] = useState("");
   const [requestSong, setRequestSong] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -323,7 +330,7 @@ function Index() {
     const mainAudio = audio.current;
     if (!mainAudio || !radioDuckRef.current) return;
     radioDuckRef.current = false;
-    mainAudio.volume = volume / 100;
+    mainAudio.volume = volumeRef.current / 100;
   };
 
   useEffect(() => {
@@ -427,10 +434,11 @@ function Index() {
         const target = resolvePlaybackTarget(settings, track);
         if (target.mode === "youtube" && target.youtubeId) {
           // Só reinicializa o modo quando o ID do vídeo realmente muda.
-          if (youtubeMusicId !== target.youtubeId) {
+          if (youtubeMusicIdRef.current !== target.youtubeId) {
             if (audio.current && !audio.current.paused) audio.current.pause();
             if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
             setPlaying(false);
+            youtubeMusicIdRef.current = target.youtubeId;
             setYoutubeMusicId(target.youtubeId);
           }
           if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
@@ -467,7 +475,7 @@ function Index() {
       const intervalMs = Math.max(1, jingleIntervalRef.current) * 60_000;
       const now = Date.now();
       const currentSlot = Math.floor(now / intervalMs);
-      if (!playing || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
+      if (!playingRef.current || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
       // Conta o intervalo a partir da última vinheta realmente iniciada.
       if (now - lastJingleAt.current < intervalMs) return;
@@ -492,7 +500,7 @@ function Index() {
       });
     }, 1000);
     return () => { active = false; window.clearInterval(interval); window.clearInterval(jingleScheduler); };
-  }, [playing]);
+  }, []);
 
   useEffect(() => {
     if (playing && audio.current) {
