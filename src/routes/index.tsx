@@ -308,7 +308,7 @@ function Index() {
       if (persistentAudio.paused) setIsConnecting(false);
       // Ignora o evento pause atrasado que o navegador emite ao trocar de fonte.
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
-      if (!liveEnabledRef.current && sameMediaSource(actualSource, audioSourceRef.current)) {
+      if (!liveEnabledRef.current && persistentAudio.readyState > 0 && sameMediaSource(actualSource, audioSourceRef.current)) {
         playingRef.current = false;
         setPlaying(false);
       }
