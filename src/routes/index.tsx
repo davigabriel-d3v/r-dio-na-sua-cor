@@ -3,6 +3,7 @@ import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import Reveal from "@/components/Reveal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
+import { resolvePlaybackTarget, sameMediaSource, mediaPlaybackErrorMessage } from "@/lib/radio-playback-core";
 import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
@@ -279,9 +280,7 @@ function Index() {
         readyState: persistentAudio.readyState,
         networkState: persistentAudio.networkState,
       });
-      setAviso(mediaError.code === 3
-        ? "O navegador não conseguiu decodificar este áudio. O arquivo pode estar danificado ou em um formato incompatível; tente reenviá-lo em MP3."
-        : "Não foi possível carregar esta música da Biblioteca. Verifique a conexão e tente reproduzi-la novamente.");
+      setAviso(mediaPlaybackErrorMessage(mediaError.code, audioSource !== STREAM_URL));
     };
     const onStalled = () => {
       if (audioSource === STREAM_URL) recoverStream();
@@ -425,42 +424,33 @@ function Index() {
             });
           }
         }
-        if (settings.live_enabled) {
-          setTrackTitle("Transmissão ao vivo");
-        } else if (!settings.custom_mode) {
-          setYoutubeMusicId("");
-          endedTrackId.current = null;
-          setAudioSource(STREAM_URL);
-          setTrackTitle("Rádio ao vivo");
-        } else if (settings.youtube_video_url) {
-          const match = settings.youtube_video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-          if (match?.[1]) {
-            // A sincronização ocorre a cada 2 s; não pause nem reinicie o player
-            // continuamente enquanto o mesmo vídeo estiver selecionado.
-            if (youtubeMusicId !== match[1]) {
-              if (audio.current && !audio.current.paused) audio.current.pause();
-              if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
-              setPlaying(false);
-              setYoutubeMusicId(match[1]);
-            }
-            setAudioSource(STREAM_URL);
-            setTrackTitle("Música do YouTube");
+        const target = resolvePlaybackTarget(settings, track);
+        if (target.mode === "youtube" && target.youtubeId) {
+          // Só reinicializa o modo quando o ID do vídeo realmente muda.
+          if (youtubeMusicId !== target.youtubeId) {
+            if (audio.current && !audio.current.paused) audio.current.pause();
+            if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
+            setPlaying(false);
+            setYoutubeMusicId(target.youtubeId);
           }
-        } else if (track && endedTrackId.current !== track.id) {
+          if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
+          setTrackTitle(target.title);
+        } else if (target.mode === "library" && track && target.trackId) {
           setYoutubeMusicId("");
           const targetTrackUrl = `${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`;
           const currentPlayerSource = audio.current?.currentSrc || audio.current?.src || "";
-          if (activeTrackId.current !== track.id || currentPlayerSource !== targetTrackUrl) {
-            activeTrackId.current = track.id;
+          // Fonte e faixa só mudam quando a seleção mudou de verdade.
+          if (activeTrackId.current !== target.trackId || !sameMediaSource(currentPlayerSource, targetTrackUrl)) {
+            activeTrackId.current = target.trackId;
             endedTrackId.current = null;
-            // Troque a fonte apenas quando a faixa mudar; polling não deve reiniciar áudio.
             setAudioSource(targetTrackUrl);
-            setTrackTitle(track.title);
           }
-        } else if (!track) {
+          setTrackTitle(target.title);
+        } else {
           setYoutubeMusicId("");
-          setAudioSource(STREAM_URL);
-          setTrackTitle("Rádio ao vivo");
+          if (target.mode === "live") endedTrackId.current = null;
+          if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
+          setTrackTitle(target.title);
         }
       } catch {
         // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
