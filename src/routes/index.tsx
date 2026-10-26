@@ -217,7 +217,6 @@ function Index() {
     if (persistentAudio.getAttribute("src") !== audioSource) {
       // Carrega explicitamente a nova fonte. O elemento vive no layout raiz,
       // portanto pode manter estado/erros da faixa anterior entre navegações.
-      persistentAudio.pause();
       persistentAudio.src = audioSource;
       persistentAudio.load();
     }
