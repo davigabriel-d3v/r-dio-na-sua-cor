@@ -483,7 +483,7 @@ function Index() {
       }
       const command = (func: "playVideo" | "pauseVideo") => youtubeFrame.contentWindow?.postMessage(
         JSON.stringify({ event: "command", func, args: "" }),
-        "https://www.youtube.com"
+        "https://www.youtube-nocookie.com"
       );
       if (playing) {
         command("pauseVideo");
@@ -493,10 +493,12 @@ function Index() {
         setAviso("");
         setIsConnecting(true);
         command("playVideo");
+        // Reenvia o comando após o iframe terminar a inicialização do player.
+        window.setTimeout(() => command("playVideo"), 350);
         window.setTimeout(() => {
           setIsConnecting(false);
           setPlaying(true);
-        }, 700);
+        }, 900);
       }
       return;
     }
