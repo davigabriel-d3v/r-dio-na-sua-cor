@@ -250,8 +250,20 @@ function Index() {
       handleAudioEnded();
       if (audioSource === STREAM_URL) recoverStream();
     };
-    const onStreamError = () => recoverStream();
-    const onStalled = () => recoverStream();
+    const onStreamError = () => {
+      if (audioSource === STREAM_URL) {
+        recoverStream();
+        return;
+      }
+      // Erros de um arquivo personalizado não devem trocar silenciosamente para
+      // a transmissão externa: isso mascara problemas na Biblioteca.
+      setIsConnecting(false);
+      setPlaying(false);
+      setAviso("Não foi possível reproduzir esta música personalizada. Verifique se o arquivo está disponível na Biblioteca e tente novamente.");
+    };
+    const onStalled = () => {
+      if (audioSource === STREAM_URL) recoverStream();
+    };
     const onPlaying = () => {
       retryCount = 0;
       clearRetry();
