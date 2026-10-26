@@ -433,18 +433,28 @@ function Index() {
           setAudioSource(STREAM_URL);
           setTrackTitle("Rádio ao vivo");
         } else if (settings.youtube_video_url) {
-          if (audio.current && !audio.current.paused) audio.current.pause();
-          if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
-          setPlaying(false);
           const match = settings.youtube_video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-          if (match?.[1]) { setYoutubeMusicId(match[1]); setAudioSource(STREAM_URL); setTrackTitle("Música do YouTube"); }
+          if (match?.[1]) {
+            // A sincronização ocorre a cada 2 s; não pause nem reinicie o player
+            // continuamente enquanto o mesmo vídeo estiver selecionado.
+            if (youtubeMusicId !== match[1]) {
+              if (audio.current && !audio.current.paused) audio.current.pause();
+              if (jingleAudio.current && !jingleAudio.current.paused) jingleAudio.current.pause();
+              setPlaying(false);
+              setYoutubeMusicId(match[1]);
+            }
+            setAudioSource(STREAM_URL);
+            setTrackTitle("Música do YouTube");
+          }
         } else if (track && endedTrackId.current !== track.id) {
           setYoutubeMusicId("");
-          activeTrackId.current = track.id;
-          endedTrackId.current = null;
-          // Evita reutilizar uma resposta de cache antiga do mesmo arquivo no player persistente.
-          setAudioSource(`${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`);
-          setTrackTitle(track.title);
+          if (activeTrackId.current !== track.id) {
+            activeTrackId.current = track.id;
+            endedTrackId.current = null;
+            // Troque a fonte apenas quando a faixa mudar; polling não deve reiniciar áudio.
+            setAudioSource(`${trackUrl(track.storage_path)}?v=${encodeURIComponent(track.created_at)}`);
+            setTrackTitle(track.title);
+          }
         } else if (!track) {
           setYoutubeMusicId("");
           setAudioSource(STREAM_URL);
