@@ -55,11 +55,9 @@ export function resolvePlaybackTarget(
     return { mode: "live", title: "Rádio ao vivo", trackId: null, youtubeId: null, storagePath: null, cacheKey: null };
   }
 
-  const youtubeId = extractYouTubeVideoId(settings.youtube_video_url);
-  if (settings.youtube_video_url && youtubeId) {
-    return { mode: "youtube", title: "Música do YouTube", trackId: null, youtubeId, storagePath: null, cacheKey: null };
-  }
-
+  // selected_track_id é a fonte atualmente ativa da Biblioteca. Um link do
+  // YouTube salvo como preparação não deve interromper a música em andamento;
+  // ao ativar o YouTube, o Admin limpa selected_track_id no mesmo update.
   if (track && settings.selected_track_id === track.id) {
     return {
       mode: "library",
@@ -69,6 +67,11 @@ export function resolvePlaybackTarget(
       storagePath: track.storage_path,
       cacheKey: track.created_at,
     };
+  }
+
+  const youtubeId = extractYouTubeVideoId(settings.youtube_video_url);
+  if (settings.youtube_video_url && youtubeId) {
+    return { mode: "youtube", title: "Música do YouTube", trackId: null, youtubeId, storagePath: null, cacheKey: null };
   }
 
   return { mode: "live", title: "Rádio ao vivo", trackId: null, youtubeId: null, storagePath: null, cacheKey: null };
