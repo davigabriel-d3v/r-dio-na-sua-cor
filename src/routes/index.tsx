@@ -474,6 +474,33 @@ function Index() {
       return;
     }
     audio.current = player;
+    // Se a fonte escolhida é YouTube, controle o iframe em vez do áudio da transmissão.
+    if (youtubeMusicId) {
+      const youtubeFrame = document.querySelector<HTMLIFrameElement>('iframe[title="Player da rádio — música do YouTube"]');
+      if (!youtubeFrame?.contentWindow) {
+        setAviso("O player do YouTube ainda está carregando. Aguarde alguns segundos e tente novamente.");
+        return;
+      }
+      const command = (func: "playVideo" | "pauseVideo") => youtubeFrame.contentWindow?.postMessage(
+        JSON.stringify({ event: "command", func, args: "" }),
+        "https://www.youtube.com"
+      );
+      if (playing) {
+        command("pauseVideo");
+        setPlaying(false);
+        setIsConnecting(false);
+      } else {
+        setAviso("");
+        setIsConnecting(true);
+        command("playVideo");
+        window.setTimeout(() => {
+          setIsConnecting(false);
+          setPlaying(true);
+        }, 700);
+      }
+      return;
+    }
+
     const isActuallyPlaying = !player.paused && !player.ended;
     if (isActuallyPlaying || playing) {
       setIsConnecting(false);
@@ -600,7 +627,7 @@ function Index() {
 
 
 
-      {youtubeMusicId && <section aria-label="Música personalizada do YouTube" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-5 sm:py-8"><div className="mx-auto w-full overflow-hidden rounded-2xl border bg-card p-3 shadow-sm sm:p-5"><p className="mb-3 text-sm font-bold text-primary sm:text-base">Música personalizada do YouTube</p><div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16 / 9" }}><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`} title="Player da rádio — música do YouTube" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="absolute inset-0 h-full w-full border-0" /></div></div></section>}
+      {youtubeMusicId && <section aria-label="Música personalizada do YouTube" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-5 sm:py-8"><div className="mx-auto w-full overflow-hidden rounded-2xl border bg-card p-3 shadow-sm sm:p-5"><p className="mb-3 text-sm font-bold text-primary sm:text-base">Música personalizada do YouTube</p><div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "16 / 9" }}><iframe key={youtubeMusicId} src={`https://www.youtube-nocookie.com/embed/${youtubeMusicId}?autoplay=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}`} title="Player da rádio — música do YouTube" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="absolute inset-0 h-full w-full border-0" /></div></div></section>}
 
       {sponsors.length > 0 && (
         <section aria-labelledby="sponsors-title" className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
