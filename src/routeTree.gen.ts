@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BioRouteImport } from './routes/bio'
+import { Route as CompartilharRouteImport } from './routes/compartilhar'
+import { Route as PatrocinarRouteImport } from './routes/patrocinar'
+import { Route as RenovacaoConfirmadaRouteImport } from './routes/renovacao-confirmada'
+import { Route as RenovarRouteImport } from './routes/renovar'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as VideosRouteImport } from './routes/videos'
-import { Route as CompartilharRouteImport } from './routes/compartilhar'
-import { Route as RenovarRouteImport } from './routes/renovar'
-import { Route as RenovacaoConfirmadaRouteImport } from './routes/renovacao-confirmada'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,6 +27,31 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BioRoute = BioRouteImport.update({
+  id: '/bio',
+  path: '/bio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompartilharRoute = CompartilharRouteImport.update({
+  id: '/compartilhar',
+  path: '/compartilhar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatrocinarRoute = PatrocinarRouteImport.update({
+  id: '/patrocinar',
+  path: '/patrocinar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RenovacaoConfirmadaRoute = RenovacaoConfirmadaRouteImport.update({
+  id: '/renovacao-confirmada',
+  path: '/renovacao-confirmada',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RenovarRoute = RenovarRouteImport.update({
+  id: '/renovar',
+  path: '/renovar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -37,63 +64,87 @@ const VideosRoute = VideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CompartilharRoute = CompartilharRouteImport.update({
-  id: '/compartilhar',
-  path: '/compartilhar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RenovarRoute = RenovarRouteImport.update({
-  id: '/renovar',
-  path: '/renovar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RenovacaoConfirmadaRoute = RenovacaoConfirmadaRouteImport.update({
-  id: '/renovacao-confirmada',
-  path: '/renovacao-confirmada',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/bio': typeof BioRoute
+  '/compartilhar': typeof CompartilharRoute
+  '/patrocinar': typeof PatrocinarRoute
+  '/renovacao-confirmada': typeof RenovacaoConfirmadaRoute
+  '/renovar': typeof RenovarRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
-  '/compartilhar': typeof CompartilharRoute
-  '/renovar': typeof RenovarRoute
-  '/renovacao-confirmada': typeof RenovacaoConfirmadaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/bio': typeof BioRoute
+  '/compartilhar': typeof CompartilharRoute
+  '/patrocinar': typeof PatrocinarRoute
+  '/renovacao-confirmada': typeof RenovacaoConfirmadaRoute
+  '/renovar': typeof RenovarRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
-  '/compartilhar': typeof CompartilharRoute
-  '/renovar': typeof RenovarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/bio': typeof BioRoute
+  '/compartilhar': typeof CompartilharRoute
+  '/patrocinar': typeof PatrocinarRoute
+  '/renovacao-confirmada': typeof RenovacaoConfirmadaRoute
+  '/renovar': typeof RenovarRoute
   '/sobre': typeof SobreRoute
   '/videos': typeof VideosRoute
-  '/compartilhar': typeof CompartilharRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/bio'
+    | '/compartilhar'
+    | '/patrocinar'
+    | '/renovacao-confirmada'
+    | '/renovar'
+    | '/sobre'
+    | '/videos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
-  id: '__root__' | '/' | '/admin' | '/sobre' | '/videos' | '/compartilhar' | '/renovar'
+  to:
+    | '/'
+    | '/admin'
+    | '/bio'
+    | '/compartilhar'
+    | '/patrocinar'
+    | '/renovacao-confirmada'
+    | '/renovar'
+    | '/sobre'
+    | '/videos'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/bio'
+    | '/compartilhar'
+    | '/patrocinar'
+    | '/renovacao-confirmada'
+    | '/renovar'
+    | '/sobre'
+    | '/videos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  BioRoute: typeof BioRoute
+  CompartilharRoute: typeof CompartilharRoute
+  PatrocinarRoute: typeof PatrocinarRoute
+  RenovacaoConfirmadaRoute: typeof RenovacaoConfirmadaRoute
+  RenovarRoute: typeof RenovarRoute
   SobreRoute: typeof SobreRoute
   VideosRoute: typeof VideosRoute
-  CompartilharRoute: typeof CompartilharRoute
-  RenovarRoute: typeof RenovarRoute
-  RenovacaoConfirmadaRoute: typeof RenovacaoConfirmadaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -112,6 +163,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bio': {
+      id: '/bio'
+      path: '/bio'
+      fullPath: '/bio'
+      preLoaderRoute: typeof BioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compartilhar': {
+      id: '/compartilhar'
+      path: '/compartilhar'
+      fullPath: '/compartilhar'
+      preLoaderRoute: typeof CompartilharRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patrocinar': {
+      id: '/patrocinar'
+      path: '/patrocinar'
+      fullPath: '/patrocinar'
+      preLoaderRoute: typeof PatrocinarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/renovacao-confirmada': {
+      id: '/renovacao-confirmada'
+      path: '/renovacao-confirmada'
+      fullPath: '/renovacao-confirmada'
+      preLoaderRoute: typeof RenovacaoConfirmadaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/renovar': {
+      id: '/renovar'
+      path: '/renovar'
+      fullPath: '/renovar'
+      preLoaderRoute: typeof RenovarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sobre': {
       id: '/sobre'
       path: '/sobre'
@@ -126,38 +212,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/compartilhar': {
-      id: '/compartilhar'
-      path: '/compartilhar'
-      fullPath: '/compartilhar'
-      preLoaderRoute: typeof CompartilharRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/renovar': {
-      id: '/renovar'
-      path: '/renovar'
-      fullPath: '/renovar'
-      preLoaderRoute: typeof RenovarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/renovacao-confirmada': {
-      id: '/renovacao-confirmada'
-      path: '/renovacao-confirmada'
-      fullPath: '/renovacao-confirmada'
-      preLoaderRoute: typeof RenovacaoConfirmadaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  BioRoute: BioRoute,
+  CompartilharRoute: CompartilharRoute,
+  PatrocinarRoute: PatrocinarRoute,
+  RenovacaoConfirmadaRoute: RenovacaoConfirmadaRoute,
+  RenovarRoute: RenovarRoute,
   SobreRoute: SobreRoute,
   VideosRoute: VideosRoute,
-  CompartilharRoute: CompartilharRoute,
-  RenovarRoute: RenovarRoute,
-  RenovacaoConfirmadaRoute: RenovacaoConfirmadaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
