@@ -31,13 +31,22 @@ describe("radio playback source selection", () => {
     }, track)).toMatchObject({ mode: "live", title: "Transmissão ao vivo" });
   });
 
-  it("selects a valid YouTube source without selecting a library track", () => {
+  it("keeps the library playing while a YouTube link is only prepared", () => {
     expect(resolvePlaybackTarget({
       custom_mode: true,
       selected_track_id: track.id,
       live_enabled: false,
       youtube_video_url: "https://youtu.be/abcdefghijk",
-    }, track)).toMatchObject({ mode: "youtube", youtubeId: "abcdefghijk", trackId: null });
+    }, track)).toMatchObject({ mode: "library", trackId: track.id });
+  });
+
+  it("activates YouTube only after the library selection is cleared", () => {
+    expect(resolvePlaybackTarget({
+      custom_mode: true,
+      selected_track_id: null,
+      live_enabled: false,
+      youtube_video_url: "https://youtu.be/abcdefghijk",
+    }, null)).toMatchObject({ mode: "youtube", youtubeId: "abcdefghijk", trackId: null });
   });
 
   it("selects only the database-selected library track", () => {
