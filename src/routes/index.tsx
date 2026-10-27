@@ -364,7 +364,7 @@ function Index() {
           lastPlaybackStartedAt.current = playbackStartedAt;
           endedTrackId.current = null;
         }
-        const orderedJingles = [...jingles].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
+        const orderedJingles = jingles.filter((item) => item.enabled !== false).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
         const orderKey = orderedJingles.map((item) => item.id).join("|");
         if (orderKey !== autoJingleOrderKey.current) {
           autoJingleOrderKey.current = orderKey;
@@ -381,7 +381,7 @@ function Index() {
           broadcastJingleInitialized.current = true;
         } else if (broadcastJingleAt && broadcastJingleAt !== lastBroadcastJingleAt.current) {
           lastBroadcastJingleAt.current = broadcastJingleAt;
-          const broadcastJingle = jingles.find((item) => item.id === settings.active_jingle_id);
+          const broadcastJingle = jingles.find((item) => item.id === settings.active_jingle_id && item.enabled !== false);
           if (broadcastJingle && jingleAudio.current) {
             jingleAudio.current.src = trackUrl(broadcastJingle.storage_path);
             jingleAudio.current.currentTime = 0;
