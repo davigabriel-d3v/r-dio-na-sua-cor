@@ -31,6 +31,7 @@ export type RadioJingle = {
   title: string;
   storage_path: string;
   created_at: string;
+  enabled: boolean;
 };
 
 export type RadioSiteStatus = "lancado" | "vencido";
@@ -248,7 +249,7 @@ export async function uploadTrack(file: File, title: string, token: string, user
 
 
 export async function fetchJingles(token?: string): Promise<RadioJingle[]> {
-  return request<RadioJingle[]>("rest/v1/radio_jingles?select=id,title,storage_path,created_at&order=created_at.asc", {}, token);
+  return request<RadioJingle[]>("rest/v1/radio_jingles?select=id,title,storage_path,created_at,enabled&order=created_at.asc", {}, token);
 }
 
 export async function uploadJingle(file: File, title: string, token: string, userId: string): Promise<RadioJingle> {
