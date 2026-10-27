@@ -1066,15 +1066,15 @@ function AdminPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card p-4 md:p-5">
                     <div className="flex items-center gap-3">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Globe className="h-5 w-5" /></div>
-                      <div><h2 className="font-bold">Site da Rádio Assembleia de Deus Tucumã</h2><p className="text-sm text-muted-foreground">O site abre aqui dentro do painel; o menu administrativo continua disponível ao lado.</p></div>
+                      <div><h2 className="font-bold">Biblioteca Musical</h2><p className="text-sm text-muted-foreground">Acesse a Biblioteca Musical dentro do painel; o menu administrativo continua disponível ao lado.</p></div>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={() => setSiteFrameVersion(v => v + 1)} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className="h-4 w-4" />Atualizar site</button>
-                      <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"><Globe className="h-4 w-4" />Abrir em nova aba</a>
+                      <a href="https://biblioteca-musical-three.vercel.app/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"><Globe className="h-4 w-4" />Abrir em nova aba</a>
                     </div>
                   </div>
                   <div className="bg-muted/30 p-2 md:p-3">
-                    <iframe key={siteFrameVersion} src="/" title="Site público da Rádio Assembleia de Deus Tucumã" className="h-[calc(100dvh-190px)] min-h-[620px] w-full rounded-xl border bg-background" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+                    <iframe key={siteFrameVersion} src="https://biblioteca-musical-three.vercel.app/" title="Biblioteca Musical" className="h-[calc(100dvh-190px)] min-h-[620px] w-full rounded-xl border bg-background" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
                   </div>
                 </section>
               )}
