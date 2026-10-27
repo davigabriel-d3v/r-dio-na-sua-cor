@@ -1040,7 +1040,7 @@ function AdminPage() {
                     return (
                       <a key={item.id} href="https://vozpraja.aurorastudio.app/" target="_blank" rel="noopener noreferrer"
                         className="group flex min-w-0 items-center gap-3 rounded-2xl border border-blue-600/70 bg-blue-100 px-3 py-3 text-left text-foreground transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-700"><Icon className="h-5 w-5" /></span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl"><img src="/vozpraja-icon.svg" alt="Ícone VozPraJá" className="h-10 w-10 object-contain" /></span>
                         <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{item.label}</span><span className="block text-xs text-muted-foreground">{item.detail}</span></span>
                         <ArrowLeft className="h-4 w-4 shrink-0 rotate-180 transition-transform group-hover:translate-x-0.5" />
                       </a>
