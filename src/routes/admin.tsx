@@ -113,10 +113,10 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming">(() => {
+  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "site">(() => {
     if (typeof window === "undefined") return "overview";
     const savedSection = window.localStorage.getItem("radio-admin-active-section");
-    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming"];
+    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "site"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
@@ -178,6 +178,7 @@ function AdminPage() {
   const [programDescription, setProgramDescription] = useState("");
   const [programDays, setProgramDays] = useState("Todos os dias");
   const [programPublished, setProgramPublished] = useState(true);
+  const [siteFrameVersion, setSiteFrameVersion] = useState(0);
 
   useEffect(() => {
     window.localStorage.setItem("radio-admin-active-section", activeSection);
@@ -1020,6 +1021,7 @@ function AdminPage() {
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length + simulatedListeners.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                   { id: "sharing", label: "Compartilhamento", detail: "Link da rádio e aplicativo", icon: Globe },
+                  { id: "site", label: "Site dentro do painel", detail: "Navegue pelo site sem sair do admin", icon: Globe },
                 ] as const).map((item) => {
                   const Icon = item.icon;
                   const selected = activeSection === item.id;
@@ -1057,6 +1059,25 @@ function AdminPage() {
             </aside>
 
             <div className="min-w-0 space-y-6">
+
+
+              {activeSection === "site" && (
+                <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-card p-4 md:p-5">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Globe className="h-5 w-5" /></div>
+                      <div><h2 className="font-bold">Biblioteca Musical</h2><p className="text-sm text-muted-foreground">Acesse a Biblioteca Musical dentro do painel; o menu administrativo continua disponível ao lado.</p></div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => setSiteFrameVersion(v => v + 1)} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className="h-4 w-4" />Atualizar site</button>
+                      <a href="https://biblioteca-musical-three.vercel.app/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"><Globe className="h-4 w-4" />Abrir em nova aba</a>
+                    </div>
+                  </div>
+                  <div className="bg-muted/30 p-2 md:p-3">
+                    <iframe key={siteFrameVersion} src="https://biblioteca-musical-three.vercel.app/" title="Biblioteca Musical" className="h-[calc(100dvh-190px)] min-h-[620px] w-full rounded-xl border bg-background" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+                  </div>
+                </section>
+              )}
 
               {activeSection === "programming" && (
                 <div className="space-y-6">
