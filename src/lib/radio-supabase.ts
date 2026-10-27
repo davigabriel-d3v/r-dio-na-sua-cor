@@ -221,6 +221,14 @@ export async function renameJingle(jingleId: string, title: string, token: strin
   return rows[0];
 }
 
+export async function setJingleEnabled(jingleId: string, enabled: boolean, token: string): Promise<RadioJingle> {
+  const rows = await request<RadioJingle[]>(`rest/v1/radio_jingles?id=eq.${jingleId}`, {
+    method: "PATCH", body: JSON.stringify({ enabled }),
+  }, token);
+  if (!rows[0]) throw new Error("Não foi possível atualizar o estado da vinheta.");
+  return rows[0];
+}
+
 export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promise<void> {
   for (let index = 0; index < tracks.length; index++) {
     const track = tracks[index]!;
