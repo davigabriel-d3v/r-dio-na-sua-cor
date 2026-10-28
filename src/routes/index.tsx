@@ -8,6 +8,7 @@ import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusi
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
+const XCAST_PLAYER_URL = "https://player.xcast.com.br/player-topo-html5-3/10704/000000";
 
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
@@ -528,6 +529,14 @@ function Index() {
     audio.current = player;
     const nextSource = audioSource;
     const currentSource = player.getAttribute("src") || player.src;
+    // A transmissão ao vivo é reproduzida pelo player incorporado da XCast.
+    // O elemento de áudio local fica reservado para faixas da Biblioteca.
+    if (nextSource === STREAM_URL) {
+      player.pause();
+      playingRef.current = false;
+      setPlaying(false);
+      return;
+    }
     if (sameMediaSource(currentSource, nextSource)) return;
     const shouldResume = playingRef.current && !youtubeMusicIdRef.current && !liveEnabledRef.current;
     player.src = nextSource;
@@ -726,24 +735,42 @@ function Index() {
           <div className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
             <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 items-start gap-3 sm:mt-6 sm:items-center sm:gap-5">
-              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
-                {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
-              </button>
+              {trackTitle === "Rádio ao vivo" && !youtubeMusicId ? (
+                <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-background">
+                  <iframe
+                    src={XCAST_PLAYER_URL}
+                    title="Player ao vivo da Rádio Assembleia de Deus Tucumã"
+                    frameBorder="0"
+                    width="100%"
+                    height="90"
+                    allow="autoplay"
+                    className="block w-full border-0"
+                  />
+                </div>
+              ) : (
+                <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
+                  {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
+                </button>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
                 <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
                 {isConnecting && <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><span>Conectando</span><span className="inline-flex items-center gap-0" aria-label="Conectando"><span aria-hidden="true" className="inline-block font-black text-xl">.</span><span aria-hidden="true" className="inline-block font-black text-xl">.</span><span aria-hidden="true" className="inline-block font-black text-xl" style={{ animation: "pulse 0.65s steps(1, end) infinite" }}>.</span></span></p>}
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
-                <div className="mt-2 flex h-8 max-w-full items-end gap-1 overflow-hidden">
-                  {Array.from({ length: 18 }).map((_, i) => (
-                    <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
-                  ))}
-                </div>
-                <div className="mt-4 flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Controle de volume">
-                  {volume === 0 ? <VolumeX className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Volume2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
-                  <input type="range" min="0" max="100" step="1" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume da rádio" className="h-2 min-w-0 flex-1 cursor-pointer accent-primary" />
-                  <span className="w-10 text-right text-xs font-semibold tabular-nums text-muted-foreground">{volume}%</span>
-                </div>
+                {trackTitle !== "Rádio ao vivo" && (
+                  <>
+                    <div className="mt-2 flex h-8 max-w-full items-end gap-1 overflow-hidden">
+                      {Array.from({ length: 18 }).map((_, i) => (
+                        <span key={i} className={`w-1.5 rounded-full bg-blue-gradient ${playing ? "animate-eq" : "h-2"}`} style={{ height: "100%", animationDelay: `${(i % 6) * 0.12}s`, transform: playing ? undefined : "scaleY(0.25)" }} />
+                      ))}
+                    </div>
+                    <div className="mt-4 flex min-w-0 items-center gap-2 sm:gap-3" aria-label="Controle de volume">
+                      {volume === 0 ? <VolumeX className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Volume2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
+                      <input type="range" min="0" max="100" step="1" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Volume da rádio" className="h-2 min-w-0 flex-1 cursor-pointer accent-primary" />
+                      <span className="w-10 text-right text-xs font-semibold tabular-nums text-muted-foreground">{volume}%</span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
             {aviso && <p className="mt-4 text-center text-sm font-semibold text-flame">{aviso}</p>}
