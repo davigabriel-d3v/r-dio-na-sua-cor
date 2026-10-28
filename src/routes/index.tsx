@@ -711,7 +711,7 @@ function Index() {
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {showAdminLink && <Link to="/admin" className="inline-flex items-center justify-center rounded-full border border-primary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 md:hidden">Admin</Link>}
-            <button onClick={toggle} className="flex shrink-0 items-center gap-1.5 rounded-full bg-flame-gradient px-2.5 py-2 text-xs font-bold text-primary-foreground shadow-glow sm:gap-2 sm:px-5 sm:text-sm">
+            <button onClick={() => document.getElementById("radio-player")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex shrink-0 items-center gap-1.5 rounded-full bg-flame-gradient px-2.5 py-2 text-xs font-bold text-primary-foreground shadow-glow sm:gap-2 sm:px-5 sm:text-sm">
               <Radio className="h-4 w-4" /> <span className="hidden xs:inline">Ao vivo</span><span className="xs:hidden">Ouvir</span>
             </button>
           </div>
@@ -732,9 +732,9 @@ function Index() {
             </p>
           </div>
 
-          <div className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
+          <div id="radio-player" className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
             <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
-            <div className="mt-5 flex min-w-0 items-start gap-3 sm:mt-6 sm:items-center sm:gap-5">
+            <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
               {trackTitle === "Rádio ao vivo" && !youtubeMusicId ? (
                 <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-background">
                   <iframe
