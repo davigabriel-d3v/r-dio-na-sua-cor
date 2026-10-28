@@ -263,16 +263,38 @@ export async function fetchJingles(token?: string): Promise<RadioJingle[]> {
 export async function uploadJingle(file: File, title: string, token: string, userId: string): Promise<RadioJingle> {
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "vinheta";
   const path = `jingles/${crypto.randomUUID()}-${safeName}`;
-  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
+  const url = `${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const expiredTokenError = (detail: string) => /"exp".*timestamp check failed|exp.*claim|JWT expired|token is expired/i.test(detail);
+  const sendUpload = (accessToken: string) => fetch(url, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "audio/mpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
     body: file,
   });
-  if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar vinheta.");
+
+  // Renova a sessão antes do upload para evitar tokens administrativos expirados.
+  const renewed = await refreshRadioSession();
+  let activeToken = renewed?.access_token || getRadioSession()?.access_token || token;
+  let upload = await sendUpload(activeToken);
+  if (!upload.ok) {
+    let detail = await upload.text();
+    if (expiredTokenError(detail)) {
+      const retrySession = await refreshRadioSession();
+      if (retrySession?.access_token) {
+        activeToken = retrySession.access_token;
+        upload = await sendUpload(activeToken);
+        if (!upload.ok) detail = await upload.text();
+        else detail = "";
+      }
+    }
+    if (!upload.ok) {
+      if (expiredTokenError(detail)) throw new Error("Sua sessão administrativa expirou. Saia do painel, entre novamente e tente enviar a vinheta.");
+      throw new Error(detail || "Falha ao enviar vinheta.");
+    }
+  }
   const rows = await request<RadioJingle[]>("rest/v1/radio_jingles", {
     method: "POST",
     body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
-  }, token);
+  }, activeToken);
   return rows[0]!;
 }
 
