@@ -8,7 +8,7 @@ import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusi
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
-const XCAST_PLAYER_URL = "https://player.xcast.com.br/player-topo-html5-3/10704/000000";
+const XCAST_PLAYER_URL = "https://player.xcast.com.br/player-home-page/10704";
 
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
