@@ -32,7 +32,8 @@ function DonationsPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500"><Heart className="h-8 w-8" fill="currentColor" /></div>
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.22em] text-primary">Apoie nosso trabalho</p>
         <h1 className="mt-2 text-3xl font-black text-primary sm:text-5xl">Faça sua doação</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Sua contribuição ajuda a manter a Rádio Assembleia de Deus Tucumã no ar, levando louvores, mensagens e a Palavra de Deus a mais pessoas.</p>
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">A Rádio Assembleia de Deus Tucumã não tem fins lucrativos. Nosso propósito não é ganhar dinheiro, mas cumprir uma missão: evangelizar, anunciar a Palavra de Deus e levar louvores, fé e esperança a todos os lugares.</p>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Mesmo sem fins lucrativos, existem custos para manter a rádio funcionando e continuar no ar. Sua contribuição voluntária nos ajuda com essas despesas e torna possível seguir levando a mensagem do Evangelho a cada vez mais pessoas. Toda ajuda é bem-vinda, independentemente do valor.</p>
       </header>
 
       <section className="mx-auto mt-8 grid max-w-4xl items-center gap-6 rounded-3xl border border-primary/15 bg-card p-5 shadow-xl sm:mt-10 sm:grid-cols-[1fr_320px] sm:gap-8 sm:p-8">
