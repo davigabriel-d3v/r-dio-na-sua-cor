@@ -1030,10 +1030,10 @@ function AdminPage() {
             <p className="mt-4 text-xs text-muted-foreground">O painel é restrito: somente contas cadastradas como administradoras podem gerenciar os áudios.</p>
           </section>
         ) : (
-          <div className="grid gap-6 md:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)]">
-            <aside className="min-h-0 rounded-2xl border border bg-card p-3 shadow-xl md:sticky md:top-4 md:h-[calc(100dvh-2rem)] md:self-start md:overflow-y-auto overscroll-contain">
+          <div className="grid min-w-0 gap-4 lg:gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)]">
+            <aside className="min-h-0 rounded-2xl border border bg-card p-3 shadow-xl lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto overscroll-contain">
               <p className="px-3 pb-3 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Menu de edição</p>
-              <nav aria-label="Categorias administrativas" className="grid grid-cols-1 gap-2">
+              <nav aria-label="Categorias administrativas" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
                 {([
                   { id: "overview", label: "Dashboard", detail: "Indicadores e atalhos", icon: LayoutDashboard },
                   { id: "renewal", label: "Renovação", detail: "Vencimento e pagamento", icon: CalendarClock },
