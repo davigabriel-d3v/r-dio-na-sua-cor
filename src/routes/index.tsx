@@ -212,6 +212,10 @@ function Index() {
   const audioSourceRef = useRef(audioSource);
   audioSourceRef.current = audioSource;
   const [trackTitle, setTrackTitle] = useState("Rádio ao vivo");
+  useEffect(() => {
+    try { window.localStorage.setItem("radio_current_track_title", trackTitle); } catch {}
+    window.dispatchEvent(new Event("radio-track-title-change"));
+  }, [trackTitle]);
   const [youtubeMusicId, setYoutubeMusicId] = useState("");
   const youtubeMusicIdRef = useRef(youtubeMusicId);
   youtubeMusicIdRef.current = youtubeMusicId;
@@ -531,9 +535,8 @@ function Index() {
     // A transmissão ao vivo é reproduzida pelo player incorporado da XCast.
     // O elemento de áudio local fica reservado para faixas da Biblioteca.
     if (nextSource === STREAM_URL) {
-      player.pause();
-      playingRef.current = false;
-      setPlaying(false);
+      // O áudio principal está montado na rota raiz: não o pause ao entrar/sair da página inicial.
+      if (!player.src && !player.currentSrc) player.src = STREAM_URL;
       return;
     }
     if (sameMediaSource(currentSource, nextSource)) return;
