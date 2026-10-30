@@ -1469,7 +1469,6 @@ function AdminPage() {
                       {[
                         { id: "playback", title: "Controlar reprodução", detail: "Alternar transmissão e música", icon: Radio },
                         { id: "library", title: "Biblioteca de áudios", detail: "Enviar, tocar e organizar músicas", icon: Music2 },
-                        { id: "jingles", title: "Gerenciar vinhetas", detail: "Enviar chamadas e configurar intervalos", icon: AudioLines },
                         { id: "requests", title: "Pedidos de música", detail: "Ver pedidos e marcar como lidos", icon: MessageCircle },
                         { id: "visitors", title: "Pessoas conectadas", detail: "Ver páginas visitadas agora", icon: Users },
                         { id: "live", title: "Entrar ao vivo", detail: "Abrir o controle de transmissão", icon: Mic },
