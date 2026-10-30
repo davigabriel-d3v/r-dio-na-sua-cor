@@ -344,16 +344,16 @@ function AdminPage() {
     }
   };
 
-  const refreshAppStatus = async () => {
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
     setAppStatusLoading(true);
-    try {
-      const response = await fetch(radioAppDownloadUrl(), { method: "HEAD", cache: "no-store" });
-      setAppPublished(response.ok);
-    } catch { setAppPublished(false); }
-    finally { setAppStatusLoading(false); }
-  };
-
-  useEffect(() => { if (session) void refreshAppStatus(); }, [session?.access_token]);
+    fetch(radioAppDownloadUrl(), { method: "HEAD", cache: "no-store" })
+      .then((response) => { if (active) setAppPublished(response.ok); })
+      .catch(() => { if (active) setAppPublished(false); })
+      .finally(() => { if (active) setAppStatusLoading(false); });
+    return () => { active = false; };
+  }, [session?.access_token]);
 
   const handleAppDelete = async () => {
     if (!session || loading) return;
