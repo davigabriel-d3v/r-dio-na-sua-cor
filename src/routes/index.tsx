@@ -735,13 +735,16 @@ function Index() {
             <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
               {trackTitle === "Rádio ao vivo" && !youtubeMusicId ? (
-                <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-background p-2">
-                  <style>{"audio::-webkit-media-controls-timeline{display:none}"}</style>
-                  <audio
-                    controls
-                    preload="none"
-                    src={STREAM_URL}
-                    aria-label="Ouvir a transmissão ao vivo da Rádio Assembleia de Deus Tucumã"
+                <div className="w-full min-w-0 overflow-hidden">
+                  <iframe
+                    src="https://player.xcast.com.br/player-simples/10704/000000"
+                    width="600"
+                    height="80"
+                    frameBorder="0"
+                    scrolling="no"
+                    allow="autoplay"
+                    title="Player ao vivo da Rádio Assembleia de Deus Tucumã"
+                    style={{ border: 0, maxWidth: "100%" }}
                     className="block w-full"
                   />
                 </div>
