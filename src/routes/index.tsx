@@ -524,6 +524,36 @@ function Index() {
     return () => { active = false; window.clearInterval(interval); window.clearInterval(jingleScheduler); };
   }, []);
 
+  // Guarda a posição da música personalizada para continuar do mesmo ponto
+  // após atualizar a página. O áudio permanece no elemento global da raiz.
+  useEffect(() => {
+    const player = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
+    if (!player) return;
+    const savePosition = () => {
+      const source = player.currentSrc || player.src;
+      if (!source || sameMediaSource(source, STREAM_URL)) return;
+      try {
+        window.localStorage.setItem("radio_custom_playback_state", JSON.stringify({
+          source,
+          currentTime: Number.isFinite(player.currentTime) ? player.currentTime : 0,
+          wasPlaying: !player.paused && !player.ended,
+          savedAt: Date.now(),
+        }));
+      } catch {}
+    };
+    player.addEventListener("timeupdate", savePosition);
+    player.addEventListener("pause", savePosition);
+    player.addEventListener("ended", savePosition);
+    window.addEventListener("pagehide", savePosition);
+    return () => {
+      savePosition();
+      player.removeEventListener("timeupdate", savePosition);
+      player.removeEventListener("pause", savePosition);
+      player.removeEventListener("ended", savePosition);
+      window.removeEventListener("pagehide", savePosition);
+    };
+  }, []);
+
   // A troca de fonte é aplicada em um único lugar. Se já havia áudio tocando,
   // tenta retomar a nova faixa sem permitir que um AbortError derrube o player.
   useEffect(() => {
@@ -557,6 +587,38 @@ function Index() {
     const shouldResume = playingRef.current && !youtubeMusicIdRef.current && !liveEnabledRef.current;
     player.src = nextSource;
     player.load();
+
+    // Se a página foi atualizada durante uma música personalizada, restaura
+    // a posição salva. O navegador pode exigir um toque do visitante para tocar.
+    let restored = false;
+    const restoreSavedPosition = () => {
+      if (restored) return;
+      restored = true;
+      player.removeEventListener("loadedmetadata", restoreSavedPosition);
+      try {
+        const raw = window.localStorage.getItem("radio_custom_playback_state");
+        const saved = raw ? JSON.parse(raw) as { source?: string; currentTime?: number; wasPlaying?: boolean } : null;
+        if (!saved?.source || !sameMediaSource(saved.source, nextSource)) return;
+        const duration = Number.isFinite(player.duration) ? player.duration : 0;
+        const savedTime = Number(saved.currentTime);
+        if (Number.isFinite(savedTime) && savedTime > 0) {
+          player.currentTime = duration > 0 ? Math.min(savedTime, Math.max(0, duration - 1)) : savedTime;
+        }
+        if (saved.wasPlaying) {
+          void player.play().then(() => {
+            playingRef.current = true;
+            setPlaying(true);
+          }).catch(() => {
+            playingRef.current = false;
+            setPlaying(false);
+            setAviso("Sua música foi retomada do ponto em que parou. Toque em Ouvir para continuar.");
+          });
+        }
+      } catch {}
+    };
+    player.addEventListener("loadedmetadata", restoreSavedPosition);
+    if (player.readyState >= 1) restoreSavedPosition();
+
     if (shouldResume) {
       void player.play().then(() => {
         playingRef.current = true;
