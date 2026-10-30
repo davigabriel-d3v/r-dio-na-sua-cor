@@ -535,8 +535,22 @@ function Index() {
     // A transmissão ao vivo é reproduzida pelo player incorporado da XCast.
     // O elemento de áudio local fica reservado para faixas da Biblioteca.
     if (nextSource === STREAM_URL) {
-      // O áudio principal está montado na rota raiz: não o pause ao entrar/sair da página inicial.
-      if (!player.src && !player.currentSrc) player.src = STREAM_URL;
+      // Troca de volta para a transmissão ao vivo sem interromper a navegação.
+      const currentLiveSource = player.getAttribute("src") || player.src;
+      if (!sameMediaSource(currentLiveSource, STREAM_URL)) {
+        const shouldResumeLive = playingRef.current && !liveEnabledRef.current;
+        player.src = STREAM_URL;
+        player.load();
+        if (shouldResumeLive) {
+          void player.play().then(() => {
+            playingRef.current = true;
+            setPlaying(true);
+          }).catch(() => {
+            playingRef.current = false;
+            setPlaying(false);
+          });
+        }
+      }
       return;
     }
     if (sameMediaSource(currentSource, nextSource)) return;
