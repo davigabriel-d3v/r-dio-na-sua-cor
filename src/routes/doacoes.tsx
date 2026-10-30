@@ -58,7 +58,7 @@ function DonationsPage() {
         </div>
         <div className="mx-auto w-full max-w-[320px] rounded-3xl border border-border bg-white p-4 text-center shadow-md">
           <div className="flex items-center justify-center gap-2 text-sm font-extrabold text-slate-900"><QrCode className="h-5 w-5" /> QR Code Pix</div>
-          <img src="/doacao-pix.png" alt="QR Code Pix para doar à Rádio Assembleia de Deus Tucumã" width="320" height="320" className="mx-auto mt-3 aspect-square w-full max-w-[280px] object-contain" />
+          <img src="/doacao-pix.png" alt="QR Code Pix para doar à Rádio Assembleia de Deus Tucumã" width="320" height="320" className="mx-auto mt-3 block h-auto w-full max-w-[280px] shrink-0 aspect-square object-contain" style={{ imageRendering: "pixelated" }} />
           <p className="mt-2 text-xs font-semibold text-slate-600">Aponte a câmera do aplicativo do seu banco</p>
 
         </div>
