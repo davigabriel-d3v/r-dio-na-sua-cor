@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Play, Pause, Radio } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -90,6 +90,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [persistentYouTubeId, setPersistentYouTubeId] = useState("");
+  const [radioIsPlaying, setRadioIsPlaying] = useState(false);
+  const [radioHasSource, setRadioHasSource] = useState(false);
+  const [persistentTrackTitle, setPersistentTrackTitle] = useState("Rádio ao vivo");
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
     try { return window.localStorage.getItem("radio-site-theme") === "dark" ? "dark" : "light"; } catch { return "light"; }
@@ -105,6 +108,50 @@ function RootComponent() {
     return () => window.removeEventListener("radio-youtube-source-change", readVideo);
   }, []);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // O elemento de áudio fica montado na raiz para sobreviver à navegação entre rotas.
+  useEffect(() => {
+    const player = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
+    if (!player) return;
+    const sync = () => {
+      setRadioIsPlaying(!player.paused && !player.ended);
+      setRadioHasSource(Boolean(player.currentSrc || player.src));
+    };
+    const syncTitle = () => {
+      try { setPersistentTrackTitle(window.localStorage.getItem("radio_current_track_title") || "Rádio ao vivo"); } catch {}
+    };
+    sync(); syncTitle();
+    const events = ["playing", "pause", "ended", "emptied", "loadedmetadata"] as const;
+    events.forEach((event) => player.addEventListener(event, sync));
+    window.addEventListener("radio-track-title-change", syncTitle);
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: persistentTrackTitle || "Rádio ao vivo",
+          artist: "Rádio Assembleia de Deus Tucumã",
+          album: "Transmissão ao vivo",
+        });
+        navigator.mediaSession.setActionHandler("play", () => { void player.play().catch(() => {}); });
+        navigator.mediaSession.setActionHandler("pause", () => player.pause());
+      } catch {}
+    }
+    return () => {
+      events.forEach((event) => player.removeEventListener(event, sync));
+      window.removeEventListener("radio-track-title-change", syncTitle);
+    };
+  }, [persistentTrackTitle]);
+
+  const togglePersistentRadio = () => {
+    const player = document.getElementById("radio-main-audio") as HTMLAudioElement | null;
+    if (!player) return;
+    if (player.paused) {
+      player.muted = false;
+      player.preload = "auto";
+      void player.play().catch((error) => console.warn("[radio-playback] O navegador bloqueou a retomada:", error));
+    } else {
+      player.pause();
+    }
+  };
 
   // O status é consultado no Supabase para que a regra valha para todos os visitantes.
   // /admin e /renovar permanecem acessíveis mesmo quando o site está vencido.
@@ -165,7 +212,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <audio id="radio-main-audio" preload="none" />
+      <audio id="radio-main-audio" preload="auto" playsInline />
       <button
         type="button"
         onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
@@ -179,6 +226,11 @@ function RootComponent() {
         <div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
           <button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
         <div className="aspect-video overflow-hidden rounded-lg"><iframe key={persistentYouTubeId} src={"https://www.youtube-nocookie.com/embed/" + persistentYouTubeId + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1"} title="Player persistente da rádio" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" /></div></div>}
+      {pathname !== "/" && radioHasSource && <div className="fixed bottom-4 right-3 z-[90] flex max-w-[calc(100vw-1.5rem)] items-center gap-3 rounded-2xl border border-white/15 bg-[#071438]/95 px-3 py-2.5 text-white shadow-2xl backdrop-blur sm:bottom-5 sm:right-5 sm:px-4">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[#071438]"><Radio className="h-5 w-5" /></div>
+        <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-wider text-white/60">Rádio Assembleia</p><p className="max-w-[42vw] truncate text-sm font-extrabold sm:max-w-52">{persistentTrackTitle}</p></div>
+        <button type="button" onClick={togglePersistentRadio} aria-label={radioIsPlaying ? "Pausar rádio" : "Ouvir rádio"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg">{radioIsPlaying ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}</button>
+      </div>}
       <Outlet />
     </QueryClientProvider>
   );
