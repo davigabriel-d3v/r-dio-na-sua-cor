@@ -4,7 +4,7 @@ import Reveal from "@/components/Reveal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
 import { resolvePlaybackTarget, sameMediaSource, mediaPlaybackErrorMessage } from "@/lib/radio-playback-core";
-import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
+import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Download, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
 const STREAM_URL = "https://stm15.xcast.com.br:10704/stream";
@@ -913,10 +913,10 @@ function Index() {
             <ListMusic className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">PEDIR MÚSICA</span>
           </button>
-          <a href="#programacao" aria-current={activeSection === "programacao" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setRequestOpen(false); setActiveSection("programacao"); document.getElementById("programacao")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "programacao" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
-            <Headphones className="h-7 w-7" strokeWidth={2.3} />
-            <span className="text-xs font-extrabold sm:text-sm">PROGRAMAÇÃO</span>
-          </a>
+          <Link to="/dowloads" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
+            <Download className="h-7 w-7" strokeWidth={2.3} />
+            <span className="text-xs font-extrabold sm:text-sm">BAIXAR</span>
+          </Link>
           <Link to="/videos" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Youtube className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-[10px] font-extrabold sm:text-sm">VÍDEOS</span>
