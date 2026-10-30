@@ -701,7 +701,7 @@ function Index() {
               </svg>
             </div>
           </div>
-          <nav className="hidden items-center gap-8 text-sm font-bold text-primary md:flex">
+          <nav className="hidden items-center gap-8 text-sm font-bold text-primary lg:flex">
             <a href="#programacao">Programação</a>
             <Link to="/sobre">Sobre</Link>
             <Link to="/patrocinar">Patrocinar</Link>
@@ -709,7 +709,7 @@ function Index() {
             {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {showAdminLink && <Link to="/admin" className="inline-flex items-center justify-center rounded-full border border-primary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 md:hidden">Admin</Link>}
+            {showAdminLink && <Link to="/admin" className="inline-flex items-center justify-center rounded-full border border-primary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 lg:hidden">Admin</Link>}
             <button onClick={() => document.getElementById("radio-player")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex shrink-0 items-center gap-1.5 rounded-full bg-flame-gradient px-2.5 py-2 text-xs font-bold text-primary-foreground shadow-glow sm:gap-2 sm:px-5 sm:text-sm">
               <Radio className="h-4 w-4" /> <span className="hidden xs:inline">Ao vivo</span><span className="xs:hidden">Ouvir</span>
             </button>
@@ -718,12 +718,12 @@ function Index() {
       </header>
 
       <section className="bg-deep-gradient text-primary-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:gap-10 sm:px-5 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-20">
           <div>
             <span className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> No ar agora
             </span>
-            <h1 className="mt-6 animate-fade-up break-words font-display text-4xl leading-tight sm:text-5xl md:text-6xl" style={{ animationDelay: "120ms" }}>
+            <h1 className="mt-6 animate-fade-up break-words font-display text-4xl leading-tight sm:text-5xl lg:text-6xl" style={{ animationDelay: "120ms" }}>
               Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
             </h1>
             <p className="mt-5 max-w-md animate-fade-up text-lg opacity-80" style={{ animationDelay: "240ms" }}>
