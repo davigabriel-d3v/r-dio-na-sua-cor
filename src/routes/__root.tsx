@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Moon, Sun, Play, Pause, Radio } from "lucide-react";
+import { Moon, Sun, Play, Pause, Radio, Heart } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -231,6 +231,7 @@ function RootComponent() {
         <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-wider text-white/60">Rádio Assembleia</p><p className="max-w-[42vw] truncate text-sm font-extrabold sm:max-w-52">{persistentTrackTitle}</p></div>
         <button type="button" onClick={togglePersistentRadio} aria-label={radioIsPlaying ? "Pausar rádio" : "Ouvir rádio"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg">{radioIsPlaying ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}</button>
       </div>}
+      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-24 right-4 z-[95] inline-flex min-h-14 items-center gap-2 rounded-full bg-rose-300 px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
       <Outlet />
     </QueryClientProvider>
   );
