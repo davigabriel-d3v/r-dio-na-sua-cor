@@ -1172,6 +1172,16 @@ function AdminPage() {
                       </div>
                     </div>
                     <div className="mt-4 rounded-xl border p-4 md:p-5">
+                      <h3 className="font-bold">Link da página de compartilhamento</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">Envie este endereço para que as pessoas acessem a página com as opções de compartilhamento da rádio.</p>
+                      <a href="https://www.radio-ass-de-deus-tuc.com.br/compartilhar" target="_blank" rel="noopener noreferrer" className="mt-3 block break-all rounded-lg bg-muted/50 p-3 text-sm font-semibold text-primary underline">https://www.radio-ass-de-deus-tuc.com.br/compartilhar</a>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/compartilhar").then(() => setMessage("Link da página de compartilhamento copiado."), () => setError("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Copiar link</button>
+                        <a href="https://www.radio-ass-de-deus-tuc.com.br/compartilhar" target="_blank" rel="noopener noreferrer" className="rounded-xl border px-4 py-2.5 text-sm font-bold">Abrir página</a>
+                        <a href="https://wa.me/?text=Compartilhe%20a%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3%3A%20https%3A%2F%2Fwww.radio-ass-de-deus-tuc.com.br%2Fcompartilhar" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700"><MessageCircle className="h-4 w-4" /> Mandar pelo WhatsApp</a>
+                      </div>
+                    </div>
+                    <div className="mt-4 rounded-xl border p-4 md:p-5">
                       <h3 className="font-bold">Aplicativo Android da rádio</h3>
                       <p className="mt-1 text-sm leading-6 text-muted-foreground">Gerencie uma única versão oficial do aplicativo. A versão salva será usada automaticamente em todas as páginas de download.</p>
                       <div className="mt-4 rounded-lg border bg-muted/30 p-4 text-sm">
