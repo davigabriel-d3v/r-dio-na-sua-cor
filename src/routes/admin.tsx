@@ -173,6 +173,8 @@ function AdminPage() {
   const [youtubeDescription, setYoutubeDescription] = useState("");
   const [editingYoutubeId, setEditingYoutubeId] = useState<string | null>(null);
   const [appFile, setAppFile] = useState<File | null>(null);
+  const [appPublished, setAppPublished] = useState(false);
+  const [appStatusLoading, setAppStatusLoading] = useState(false);
   const [radioPrograms, setRadioPrograms] = useState<RadioProgram[]>([]);
   const [programId, setProgramId] = useState<string | null>(null);
   const [programTime, setProgramTime] = useState("08:00");
@@ -342,13 +344,39 @@ function AdminPage() {
     }
   };
 
-  const handleAppUpload = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!session || !appFile) { setError("Selecione o arquivo APK da rádio."); return; }
+  const refreshAppStatus = async () => {
+    setAppStatusLoading(true);
+    try {
+      const response = await fetch(radioAppDownloadUrl(), { method: "HEAD", cache: "no-store" });
+      setAppPublished(response.ok);
+    } catch { setAppPublished(false); }
+    finally { setAppStatusLoading(false); }
+  };
+
+  useEffect(() => { if (session) void refreshAppStatus(); }, [session?.access_token]);
+
+  const handleAppDelete = async () => {
+    if (!session || loading) return;
+    if (!window.confirm("Tem certeza que deseja apagar a versão atual do aplicativo?")) return;
     setLoading(true); setError(""); setMessage("");
     try {
       await deleteRadioApp(session.access_token);
+      setAppPublished(false); setAppFile(null);
+      const input = document.getElementById("radio-app-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setMessage("Versão atual excluída. Agora você pode enviar a nova versão.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir o APK."); }
+    finally { setLoading(false); }
+  };
+
+  const handleAppUpload = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!session || !appFile) { setError("Selecione o arquivo APK da rádio."); return; }
+    if (appPublished) { setError("Apague a versão atual antes de enviar outra."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
       await uploadRadioApp(appFile, session.access_token);
+      setAppPublished(true);
       setAppFile(null);
       const input = document.getElementById("radio-app-file") as HTMLInputElement | null;
       if (input) input.value = "";
@@ -1145,20 +1173,25 @@ function AdminPage() {
                     </div>
                     <div className="mt-4 rounded-xl border p-4 md:p-5">
                       <h3 className="font-bold">Aplicativo Android da rádio</h3>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">Envie aqui o arquivo APK para publicá-lo no armazenamento da rádio. Depois do envio, o botão da página /bio usará automaticamente o link público do arquivo.</p>
-                      <div className="mt-4 rounded-lg bg-muted/50 p-3 text-sm">
-                        <p className="font-bold">Arquivo APK publicado</p>
-                        <p className="mt-1 text-muted-foreground">Arquivo atual: radio-assembleia.apk</p>
-                        <a href={radioAppDownloadUrl()} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold text-primary underline">Abrir/baixar arquivo salvo</a>
-                        <p className="mt-2 text-xs text-muted-foreground">Para substituir o aplicativo, selecione o novo APK e publique. O arquivo salvo será excluído antes do envio do novo.</p>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">Gerencie uma única versão oficial do aplicativo. A versão salva será usada automaticamente em todas as páginas de download.</p>
+                      <div className="mt-4 rounded-lg border bg-muted/30 p-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-bold">Versão oficial do aplicativo</p>
+                          <span className={appPublished ? "rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-600" : "rounded-full bg-muted px-3 py-1 text-xs font-bold text-muted-foreground"}>{appStatusLoading ? "Verificando..." : appPublished ? "Salva e publicada" : "Nenhum APK publicado"}</span>
+                        </div>
+                        {appPublished ? <>
+                          <p className="mt-2 text-muted-foreground">Arquivo salvo: radio-assembleia.apk</p>
+                          <a href={radioAppDownloadUrl()} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold text-primary underline">Abrir/baixar versão atual</a>
+                          <p className="mt-3 text-xs text-muted-foreground">Para atualizar, apague a versão atual. O envio da nova versão será liberado depois da exclusão.</p>
+                          <button type="button" onClick={handleAppDelete} disabled={loading || appStatusLoading} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-destructive/40 px-4 py-2.5 font-bold text-destructive disabled:opacity-50"><Trash2 className="h-4 w-4" />{loading ? "Excluindo..." : "Apagar versão atual"}</button>
+                        </> : <p className="mt-2 text-muted-foreground">Nenhuma versão salva. Envie um APK abaixo para publicar.</p>}
                       </div>
-                      <form onSubmit={handleAppUpload} className="mt-4 space-y-3">
-                        <label className="block text-sm font-semibold">Arquivo APK (até 100 MB)
+                      {!appPublished && <form onSubmit={handleAppUpload} className="mt-4 space-y-3">
+                        <label className="block text-sm font-semibold">Novo arquivo APK (até 100 MB)
                           <input id="radio-app-file" type="file" accept=".apk,application/vnd.android.package-archive" required onChange={(event) => setAppFile(event.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border bg-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
                         </label>
-                        <button type="submit" disabled={loading || !appFile} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-5 w-5" />{loading ? "Publicando APK..." : "Enviar e publicar aplicativo"}</button>
-                      </form>
-                      <a href={radioAppDownloadUrl()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-bold"><Globe className="h-5 w-5" /> Abrir link público do APK</a>
+                        <button type="submit" disabled={loading || !appFile || appStatusLoading} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-5 w-5" />{loading ? "Publicando APK..." : "Enviar e publicar nova versão"}</button>
+                      </form>}
                     </div>
                   </section>
                 </div>
