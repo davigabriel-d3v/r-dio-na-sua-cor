@@ -919,7 +919,7 @@ function Index() {
         </div>
       )}
 
-      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-24 right-4 z-[60] inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffd400] px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-amber-300 md:bottom-6 md:right-6"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
+      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-24 right-4 z-[60] inline-flex min-h-14 items-center gap-2 rounded-full bg-rose-300 px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-rose-200 md:bottom-6 md:right-6"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
         <div className="mx-auto grid max-w-5xl grid-cols-6">
