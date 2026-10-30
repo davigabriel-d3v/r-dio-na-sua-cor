@@ -7,8 +7,7 @@ import { resolvePlaybackTarget, sameMediaSource, mediaPlaybackErrorMessage } fro
 import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Headphones, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
 
 // Coloque aqui o link de transmissão da rádio
-const STREAM_URL = "https://stream.zeno.fm/yn65fsaurfhvv";
-const XCAST_PLAYER_URL = "https://player.xcast.com.br/player-home-page/10704";
+const STREAM_URL = "https://stm15.xcast.com.br:10704/stream";
 
 import radioLogoAsset from "@/assets/radio-logo.png.asset.json";
 
@@ -736,15 +735,14 @@ function Index() {
             <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
               {trackTitle === "Rádio ao vivo" && !youtubeMusicId ? (
-                <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-background">
-                  <iframe
-                    src={XCAST_PLAYER_URL}
-                    title="Player ao vivo da Rádio Assembleia de Deus Tucumã"
-                    frameBorder="0"
-                    width="100%"
-                    height="90"
-                    allow="autoplay"
-                    className="block w-full border-0"
+                <div className="w-full min-w-0 overflow-hidden rounded-xl border bg-background p-2">
+                  <style>{"audio::-webkit-media-controls-timeline{display:none}"}</style>
+                  <audio
+                    controls
+                    preload="none"
+                    src={STREAM_URL}
+                    aria-label="Ouvir a transmissão ao vivo da Rádio Assembleia de Deus Tucumã"
+                    className="block w-full"
                   />
                 </div>
               ) : (
