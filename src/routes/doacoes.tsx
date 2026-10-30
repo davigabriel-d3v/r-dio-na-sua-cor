@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, Check, Copy, Heart, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/doacoes")({
@@ -12,40 +12,14 @@ export const Route = createFileRoute("/doacoes")({
 
 const PIX_KEY = "radio.assdedeustuc@hotmail.com";
 const MERCHANT_NAME = "DARLAN PEREIRA BRITO GOME";
-const CITY = "TUCUMA";
 
-function tlv(id: string, value: string) {
-  return id + String(value.length).padStart(2, "0") + value;
-}
-
-function crc16(payload: string) {
-  let crc = 0xffff;
-  for (let i = 0; i < payload.length; i++) {
-    crc ^= payload.charCodeAt(i) << 8;
-    for (let bit = 0; bit < 8; bit++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-    crc &= 0xffff;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-
-function createPixPayload() {
-  const merchantAccount = tlv("00", "br.gov.bcb.pix") + tlv("01", PIX_KEY);
-  const additionalData = tlv("05", "***");
-  const payload = "000201" + "010212" + tlv("26", merchantAccount) + "52040000" + "5303986" + "5802BR" + tlv("59", MERCHANT_NAME) + tlv("60", CITY) + tlv("62", additionalData) + "6304";
-  return payload + crc16(payload);
-}
 
 function DonationsPage() {
   const [copiedKey, setCopiedKey] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const pixPayload = useMemo(() => createPixPayload(), []);
-  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=" + encodeURIComponent(pixPayload);
-
-  const copy = async (value: string, type: "key" | "code") => {
+  const copy = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      if (type === "key") { setCopiedKey(true); window.setTimeout(() => setCopiedKey(false), 2500); }
-      else { setCopiedCode(true); window.setTimeout(() => setCopiedCode(false), 2500); }
+      setCopiedKey(true); window.setTimeout(() => setCopiedKey(false), 2500);
     } catch {
       window.prompt("Copie o conteúdo abaixo:", value);
     }
@@ -69,7 +43,7 @@ function DonationsPage() {
           <div className="mt-6 rounded-2xl border border-border bg-background p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chave Pix (e-mail)</p>
             <p className="mt-2 break-all text-base font-extrabold text-primary sm:text-lg">{PIX_KEY}</p>
-            <button type="button" onClick={() => void copy(PIX_KEY, "key")} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground transition hover:opacity-90 sm:w-auto">
+            <button type="button" onClick={() => void copy(PIX_KEY)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-extrabold text-primary-foreground transition hover:opacity-90 sm:w-auto">
               {copiedKey ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copiedKey ? "Chave copiada!" : "Copiar chave Pix"}
             </button>
           </div>
@@ -84,11 +58,9 @@ function DonationsPage() {
         </div>
         <div className="mx-auto w-full max-w-[320px] rounded-3xl border border-border bg-white p-4 text-center shadow-md">
           <div className="flex items-center justify-center gap-2 text-sm font-extrabold text-slate-900"><QrCode className="h-5 w-5" /> QR Code Pix</div>
-          <img src={qrUrl} alt="QR Code Pix para doar à Rádio Assembleia de Deus Tucumã" width="320" height="320" className="mx-auto mt-3 aspect-square w-full max-w-[280px] object-contain" />
+          <img src="/doacao-pix.png" alt="QR Code Pix para doar à Rádio Assembleia de Deus Tucumã" width="320" height="320" className="mx-auto mt-3 aspect-square w-full max-w-[280px] object-contain" />
           <p className="mt-2 text-xs font-semibold text-slate-600">Aponte a câmera do aplicativo do seu banco</p>
-          <button type="button" onClick={() => void copy(pixPayload, "code")} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-slate-700">
-            {copiedCode ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copiedCode ? "Código Pix copiado!" : "Copiar código Pix"}
-          </button>
+
         </div>
       </section>
 
