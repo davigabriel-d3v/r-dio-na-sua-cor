@@ -1743,7 +1743,50 @@ function AdminPage() {
                   </section>
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <h2 className="text-xl font-bold">Vinhetas cadastradas ({jingles.length})</h2>
-                    {jingles.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p> : <div className="mt-4 divide-y">{jingles.map((jingle) => <div key={jingle.id} className={`grid min-w-0 grid-cols-1 items-center gap-3 py-4 lg:grid-cols-[minmax(180px,220px)_minmax(220px,1fr)_auto_auto_auto_auto] ${jingle.enabled === false ? "opacity-60" : ""}`}><div className="min-w-0"><p title={jingle.title} className="block w-full truncate whitespace-nowrap font-bold" aria-label={jingle.title}>{jingle.title}</p><p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")} · {jingle.enabled === false ? "Desativada" : "Ativa"}</p></div><div className="min-w-0 w-full"><audio controls preload="metadata" src={trackUrl(jingle.storage_path)} className="h-10 min-w-0 w-full" onLoadedMetadata={(event) => setJingleProgress((current) => ({ ...current, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))} onTimeUpdate={(event) => setJingleProgress((current) => ({ ...current, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : current[jingle.id]?.duration || 0 } }))} onEnded={() => setJingleProgress((current) => ({ ...current, [jingle.id]: { current: 0, duration: current[jingle.id]?.duration || 0 } }))} /><div className="mt-1 flex items-center gap-2"><div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.min(100, ((jingleProgress[jingle.id]?.current || 0) / Math.max(1, jingleProgress[jingle.id]?.duration || 0)) * 100)}%` }} /></div><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{Math.floor((jingleProgress[jingle.id]?.current || 0) / 60)}:{String(Math.floor((jingleProgress[jingle.id]?.current || 0) % 60).padStart(2, "0"))} / {Math.floor((jingleProgress[jingle.id]?.duration || 0) / 60)}:{String(Math.floor((jingleProgress[jingle.id]?.duration || 0) % 60).padStart(2, "0"))}</span><span className="shrink-0 text-xs text-muted-foreground">Faltam {Math.floor(Math.max(0, (jingleProgress[jingle.id]?.duration || 0) - (jingleProgress[jingle.id]?.current || 0)) / 60)}:{String(Math.floor(Math.max(0, (jingleProgress[jingle.id]?.duration || 0) - (jingleProgress[jingle.id]?.current || 0)) % 60).padStart(2, "0")}</span></div></div><button type="button" disabled={loading || jingle.enabled === false} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button><button type="button" disabled={loading} onClick={async () => { if (!session) return; setLoading(true); setError(""); try { const updated = await setJingleEnabled(jingle.id, jingle.enabled === false, session.access_token); setJingles(items => items.map(item => item.id === updated.id ? updated : item)); setMessage(updated.enabled ? "Vinheta ativada." : "Vinheta desativada; ela não tocará automaticamente."); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível alterar a vinheta."); } finally { setLoading(false); } }} className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50 ${jingle.enabled === false ? "border-emerald-200 text-emerald-700" : "border-amber-200 text-amber-700"}`}>{jingle.enabled === false ? "Ativar" : "Desativar"}</button><button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button><button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button></div>)}</div>}
+                    {jingles.length === 0 ? (
+                      <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p>
+                    ) : (
+                      <div className="mt-4 divide-y">
+                        {jingles.map((jingle) => {
+                          const progress = jingleProgress[jingle.id];
+                          const currentTime = progress?.current || 0;
+                          const duration = progress?.duration || 0;
+                          const remaining = Math.max(0, duration - currentTime);
+                          const progressPercent = Math.min(100, (currentTime / Math.max(1, duration)) * 100);
+                          const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+                          return (
+                            <div key={jingle.id} className={`grid min-w-0 grid-cols-1 items-center gap-3 py-4 lg:grid-cols-[minmax(180px,220px)_minmax(220px,1fr)_auto_auto_auto_auto] ${jingle.enabled === false ? "opacity-60" : ""}`}>
+                              <div className="min-w-0">
+                                <p title={jingle.title} className="block w-full truncate whitespace-nowrap font-bold" aria-label={jingle.title}>{jingle.title}</p>
+                                <p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")} · {jingle.enabled === false ? "Desativada" : "Ativa"}</p>
+                              </div>
+                              <div className="min-w-0 w-full">
+                                <audio
+                                  controls
+                                  preload="metadata"
+                                  src={trackUrl(jingle.storage_path)}
+                                  className="h-10 min-w-0 w-full"
+                                  onLoadedMetadata={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))}
+                                  onTimeUpdate={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : items[jingle.id]?.duration || 0 } }))}
+                                  onEnded={() => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: 0, duration: items[jingle.id]?.duration || 0 } }))}
+                                />
+                                <div className="mt-1 flex items-center gap-2">
+                                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                                    <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPercent}%` }} />
+                                  </div>
+                                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
+                                  <span className="shrink-0 text-xs text-muted-foreground">Faltam {formatTime(remaining)}</span>
+                                </div>
+                              </div>
+                              <button type="button" disabled={loading || jingle.enabled === false} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button>
+                              <button type="button" disabled={loading} onClick={async () => { if (!session) return; setLoading(true); setError(""); try { const updated = await setJingleEnabled(jingle.id, jingle.enabled === false, session.access_token); setJingles((items) => items.map((item) => item.id === updated.id ? updated : item)); setMessage(updated.enabled ? "Vinheta ativada." : "Vinheta desativada; ela não tocará automaticamente."); } catch (error) { setError(error instanceof Error ? error.message : "Não foi possível alterar a vinheta."); } finally { setLoading(false); } }} className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50 ${jingle.enabled === false ? "border-emerald-200 text-emerald-700" : "border-amber-200 text-amber-700"}`}>{jingle.enabled === false ? "Ativar" : "Desativar"}</button>
+                              <button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
+                              <button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </section>
                 </div>
               )}
