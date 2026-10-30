@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Download, Smartphone } from "lucide-react";
+import { ArrowLeft, Download, Smartphone, Apple } from "lucide-react";
 import { radioAppDownloadUrl } from "@/lib/radio-supabase";
 
 export const Route = createFileRoute("/dowloads")({
@@ -50,6 +50,22 @@ function DownloadsPage() {
           <p className="mt-4 text-xs leading-5 text-white/55">
             Se o Android solicitar autorização para instalar aplicativos de outras fontes, confirme que o arquivo foi baixado deste endereço oficial antes de prosseguir.
           </p>
+        </section>
+
+        <section className="mt-5 rounded-3xl border border-white/15 bg-white/[0.07] p-5 shadow-xl backdrop-blur sm:p-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white">
+              <Apple className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold">Aplicativo para iPhone / iOS</h2>
+              <p className="text-sm text-white/65">Em desenvolvimento.</p>
+            </div>
+          </div>
+          <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-4">
+            <p className="text-sm leading-6 text-white/80">Estamos preparando uma versão para iPhone. Em breve você poderá baixar o aplicativo para iOS.</p>
+            <span className="shrink-0 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-black uppercase tracking-wide text-slate-950">Em breve</span>
+          </div>
         </section>
         <p className="mt-8 text-center text-xs text-white/55">© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
       </div>
