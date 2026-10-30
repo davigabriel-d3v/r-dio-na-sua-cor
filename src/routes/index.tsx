@@ -919,10 +919,10 @@ function Index() {
         </div>
       )}
 
-      <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" aria-label="Fale conosco pelo WhatsApp" className="fixed bottom-24 right-4 z-[60] inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-white shadow-xl transition hover:scale-105 hover:bg-[#1fb95a] md:bottom-6 md:right-6"><MessageCircle className="h-6 w-6" /><span className="hidden sm:inline">WhatsApp</span></a>
+      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-24 right-4 z-[60] inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffd400] px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-amber-300 md:bottom-6 md:right-6"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
 
       <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#071438]/95 text-slate-300 shadow-[0_-8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-5xl grid-cols-7">
+        <div className="mx-auto grid max-w-5xl grid-cols-6">
           <a href="#inicio" aria-current={activeSection === "inicio" ? "page" : undefined} onClick={(e) => { e.preventDefault(); setActiveSection("inicio"); setRequestOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition ${activeSection === "inicio" ? "bg-[#ffd400]/15 text-[#ffd400]" : "hover:bg-white/10 hover:text-[#ffd400]"}`}>
             <Home className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-xs font-extrabold sm:text-sm">INÍCIO</span>
@@ -946,10 +946,6 @@ function Index() {
           <Link to="/compartilhar" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-center transition hover:bg-white/10 hover:text-[#ffd400]">
             <Share2 className="h-7 w-7" strokeWidth={2.3} />
             <span className="text-[10px] font-extrabold sm:text-sm">COMPARTILHAR</span>
-          </Link>
-          <Link to="/doacoes" className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-center text-rose-300 transition hover:bg-white/10 hover:text-[#ffd400]">
-            <Heart className="h-7 w-7" strokeWidth={2.3} />
-            <span className="text-[10px] font-extrabold sm:text-sm">DOAR</span>
           </Link>
         </div>
       </nav>
