@@ -734,25 +734,9 @@ function Index() {
           <div id="radio-player" className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
             <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
-              {trackTitle === "Rádio ao vivo" && !youtubeMusicId ? (
-                <div className="w-full min-w-0 overflow-hidden">
-                  <iframe
-                    src="https://player.xcast.com.br/player-simples/10704/000000"
-                    width="600"
-                    height="80"
-                    frameBorder="0"
-                    scrolling="no"
-                    allow="autoplay"
-                    title="Player ao vivo da Rádio Assembleia de Deus Tucumã"
-                    style={{ border: 0, maxWidth: "100%" }}
-                    className="block w-full"
-                  />
-                </div>
-              ) : (
-                <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
-                  {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
-                </button>
-              )}
+              <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
+                {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
+              </button>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
                 <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
