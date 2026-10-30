@@ -58,6 +58,18 @@ Acesse e ouça ao vivo: ${siteUrl}`;
           </p>
         </header>
 
+        <section className="mt-5 rounded-3xl border border-white/15 bg-white/[0.07] p-5 shadow-xl backdrop-blur sm:p-7">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Download className="h-6 w-6" /></div>
+            <div><h2 className="text-lg font-extrabold">Aplicativo para Android</h2><p className="text-sm text-white/65">Baixe e instale no seu próprio celular.</p></div>
+          </div>
+          <p className="mt-4 text-sm leading-6 text-white/75">O download é individual: cada pessoa pode baixar o aplicativo para o próprio aparelho. Somente administradores podem publicar ou substituir o arquivo APK no painel administrativo.</p>
+          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-slate-950 transition hover:bg-amber-100">
+            <Download className="h-5 w-5" /> Baixar aplicativo da rádio
+          </a>
+          <p className="mt-3 text-xs leading-5 text-white/55">Se o Android pedir autorização para instalar apps baixados, confira se o arquivo veio do site oficial antes de continuar.</p>
+        </section>
+
         <section className="mt-8 rounded-3xl border border-white/15 bg-white/[0.07] p-5 shadow-xl backdrop-blur sm:p-7">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300"><Radio className="h-6 w-6" /></div>
@@ -75,18 +87,6 @@ Acesse e ouça ao vivo: ${siteUrl}`;
             </a>
           </div>
           {copyError && <p role="alert" className="mt-3 text-sm text-amber-200">{copyError}</p>}
-        </section>
-
-        <section className="mt-5 rounded-3xl border border-white/15 bg-white/[0.07] p-5 shadow-xl backdrop-blur sm:p-7">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300"><Download className="h-6 w-6" /></div>
-            <div><h2 className="text-lg font-extrabold">Aplicativo para Android</h2><p className="text-sm text-white/65">Baixe e instale no seu próprio celular.</p></div>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-white/75">O download é individual: cada pessoa pode baixar o aplicativo para o próprio aparelho. Somente administradores podem publicar ou substituir o arquivo APK no painel administrativo.</p>
-          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-slate-950 transition hover:bg-amber-100">
-            <Download className="h-5 w-5" /> Baixar aplicativo da rádio
-          </a>
-          <p className="mt-3 text-xs leading-5 text-white/55">Se o Android pedir autorização para instalar apps baixados, confira se o arquivo veio do site oficial antes de continuar.</p>
         </section>
 
         <footer className="mt-8 text-center text-xs text-white/55">
