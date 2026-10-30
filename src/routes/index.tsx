@@ -738,7 +738,7 @@ function Index() {
                 {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tocando agora</p>
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground"><span className={`h-2.5 w-2.5 rounded-full bg-emerald-500 ${playing ? "animate-pulse" : "opacity-40"}`} aria-label={playing ? "Rádio online" : "Rádio offline"} />Tocando agora</p>
                 <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] font-display text-base leading-snug text-primary sm:text-xl">{trackTitle}</p>
                 {isConnecting && <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><span>Conectando</span><span className="inline-flex items-center gap-0" aria-label="Conectando"><span aria-hidden="true" className="inline-block font-black text-xl">.</span><span aria-hidden="true" className="inline-block font-black text-xl">.</span><span aria-hidden="true" className="inline-block font-black text-xl" style={{ animation: "pulse 0.65s steps(1, end) infinite" }}>.</span></span></p>}
                 {currentRequestAuthor && trackTitle !== "Rádio ao vivo" && trackTitle !== "Transmissão ao vivo" && <p className="mt-1 break-words text-sm font-medium text-muted-foreground">Pedido por: <span className="font-bold text-primary">{currentRequestAuthor}</span></p>}
