@@ -1136,10 +1136,10 @@ function AdminPage() {
                     <div className="mt-6 rounded-xl border p-4 md:p-5">
                       <h3 className="font-bold">Link oficial da rádio</h3>
                       <p className="mt-1 text-sm text-muted-foreground">Envie este endereço para as pessoas ouvirem a rádio pelo navegador.</p>
-                      <a href="https://radio-assembleia-de-deus-tucuma.vercel.app/" target="_blank" rel="noopener noreferrer" className="mt-3 block break-all rounded-lg bg-muted/50 p-3 text-sm font-semibold text-primary underline">https://radio-assembleia-de-deus-tucuma.vercel.app/</a>
+                      <a href="https://www.radio-ass-de-deus-tuc.com.br/" target="_blank" rel="noopener noreferrer" className="mt-3 block break-all rounded-lg bg-muted/50 p-3 text-sm font-semibold text-primary underline">https://www.radio-ass-de-deus-tuc.com.br/</a>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://radio-assembleia-de-deus-tucuma.vercel.app/").then(() => setMessage("Link da rádio copiado."), () => setError("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Copiar link</button>
-                        <a href="https://radio-assembleia-de-deus-tucuma.vercel.app/" target="_blank" rel="noopener noreferrer" className="rounded-xl border px-4 py-2.5 text-sm font-bold">Abrir site</a>
+                        <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/").then(() => setMessage("Link da rádio copiado."), () => setError("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Copiar link</button>
+                        <a href="https://www.radio-ass-de-deus-tuc.com.br/" target="_blank" rel="noopener noreferrer" className="rounded-xl border px-4 py-2.5 text-sm font-bold">Abrir site</a>
                         <a href="https://wa.me/?text=Ou%C3%A7a%20a%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3!%20Acesse%20o%20link%3A%20https%3A%2F%2Fradio-assembleia-de-deus-tucuma.vercel.app%2F" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700"><MessageCircle className="h-4 w-4" /> Mandar pelo WhatsApp</a>
                       </div>
                     </div>
