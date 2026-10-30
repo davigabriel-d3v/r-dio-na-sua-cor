@@ -11,7 +11,7 @@ export const Route = createFileRoute("/doacoes")({
 });
 
 const PIX_KEY = "radio.assdedeustuc@hotmail.com";
-const MERCHANT_NAME = "DARLAN PEREIRA BRITO GOMES";
+const MERCHANT_NAME = "DARLAN PEREIRA BRITO GOME";
 const CITY = "TUCUMA";
 
 function tlv(id: string, value: string) {
