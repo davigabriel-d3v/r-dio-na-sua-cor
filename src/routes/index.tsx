@@ -783,7 +783,6 @@ function Index() {
           <nav className="hidden items-center gap-8 text-sm font-bold text-primary lg:flex">
             <a href="#programacao">Programação</a>
             <Link to="/sobre">Sobre</Link>
-            <Link to="/patrocinar">Patrocinar</Link>
             <Link to="/doacoes">Doar</Link>
             <a href="#contato">Contato</a>
             {showAdminLink && <Link to="/admin" className="rounded-full bg-flame-gradient px-5 py-2 font-extrabold text-primary-foreground shadow-glow transition hover:scale-105">Admin</Link>}
@@ -923,28 +922,9 @@ function Index() {
       <section id="contato" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">Para falar com a equipe da Rádio Assembleia de Deus Tucumã, entre em contato pelo nosso WhatsApp oficial.</p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          <article className="rounded-2xl border bg-card p-6">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Radio className="h-6 w-6" /></div>
-              <div><p className="text-sm font-bold uppercase tracking-wide text-primary">Apoie nosso projeto</p><h3 className="text-xl font-extrabold">📻 SEJA UM PATROCINADOR DA RÁDIO ASSEMBLEIA DE DEUS TUCUMÃ!</h3></div>
-            </div>
-            <p className="mt-3 text-sm leading-6">Sua empresa merece ser ouvida! 🎙️</p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">A Rádio Assembleia de Deus Tucumã oferece planos de patrocínio para divulgar seu comércio, sua empresa, seus serviços e suas promoções.</p>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-              <li>✅ Divulgação durante a programação</li>
-              <li>✅ Espaço para sua marca no aplicativo da rádio</li>
-              <li>✅ Divulgação de ofertas e serviços</li>
-              <li>✅ Link direto para o WhatsApp da sua empresa</li>
-            </ul>
-            <p className="mt-4 font-extrabold">💰 Planos a partir de R$ 50,00 por mês!</p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Apoie nossa rádio e fortaleça a divulgação do seu negócio.</p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">📲 Entre em contato para conhecer os planos e garantir seu espaço como patrocinador!</p>
-            <p className="mt-3 font-bold">Rádio Assembleia de Deus Tucumã — sua marca em sintonia com nossos ouvintes!</p>
-            <Link to="/patrocinar" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90"><ExternalLink className="h-4 w-4" aria-hidden="true" /> Saiba Mais</Link>
-          </article>
-
-        </div>
+        <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1fb95a]">
+          <MessageCircle className="h-5 w-5" aria-hidden="true" /> Falar pelo WhatsApp
+        </a>
       </section>
 
       <footer className="bg-deep text-primary-foreground pb-24 md:pb-0">
