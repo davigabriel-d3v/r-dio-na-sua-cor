@@ -104,17 +104,18 @@ async function refreshRadioSession(): Promise<RadioSession | null> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string, retry = true): Promise<T> {
-  // Use the newest token from storage when a component still holds an expired one.
+  // Não substituir a chave pública por uma sessão salva. Para operações administrativas,
+  // sempre usar o access_token mais recente, pois telas abertas podem guardar um JWT antigo.
   const storedSession = getRadioSession();
-  // Requisições públicas devem usar a chave pública, nunca uma sessão administrativa antiga.
-  // Só usa token de usuário quando a função chamadora o fornece explicitamente.
+  const isPublicKey = token === SUPABASE_KEY;
+  const activeToken = token && !isPublicKey
+    ? (storedSession?.access_token || token)
+    : token;
   const response = await fetch(`${SUPABASE_URL}/${path}`, {
     ...init,
     headers: {
       apikey: SUPABASE_KEY,
-      // Explicitly pass the supplied credential for public reads and authenticated admin calls.
-      // Public sponsor/update reads pass the publishable key, matching the homepage feed request pattern.
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {}),
       ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       Prefer: "return=representation",
       ...init.headers,
@@ -122,10 +123,12 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string, 
   });
   if (!response.ok) {
     const detail = await response.text();
-    const expired = /PGRST303|JWT expired|token is expired/i.test(detail);
-    if (retry && expired && (storedSession?.refresh_token || getRadioSession()?.refresh_token)) {
+    // Gateway do Supabase pode sinalizar JWT expirado com 401 ou no corpo da resposta.
+    const expired = response.status === 401 || /PGRST303|JWT expired|token is expired|invalid JWT/i.test(detail);
+    if (retry && activeToken && !isPublicKey && expired && (storedSession?.refresh_token || getRadioSession()?.refresh_token)) {
       const refreshed = await refreshRadioSession();
       if (refreshed?.access_token) return request<T>(path, init, refreshed.access_token, false);
+      saveRadioSession(null);
       throw new Error("Sua sessão administrativa expirou. Entre novamente no painel.");
     }
     throw new Error(detail || `Erro ${response.status}`);
