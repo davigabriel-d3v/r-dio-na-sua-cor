@@ -90,6 +90,7 @@ function AdminPage() {
   const [draggedTrackId, setDraggedTrackId] = useState<string | null>(null);
   const [activeLibrarySection, setActiveLibrarySection] = useState<string>("all");
   const [jingles, setJingles] = useState<RadioJingle[]>([]);
+  const [jinglesLoading, setJinglesLoading] = useState(false);
   const [jingleProgress, setJingleProgress] = useState<Record<string, { current: number; duration: number }>>({});
   const [jingleTitle, setJingleTitle] = useState("");
   const [jingleFile, setJingleFile] = useState<File | null>(null);
@@ -231,6 +232,19 @@ function AdminPage() {
 
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!session || activeSection !== "jingles") return;
+    let cancelled = false;
+    setJinglesLoading(true);
+    fetchJingles(session.access_token)
+      .then((items) => { if (!cancelled) setJingles(items); })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? `Não foi possível atualizar as vinhetas: ${e.message}` : "Não foi possível atualizar as vinhetas.");
+      })
+      .finally(() => { if (!cancelled) setJinglesLoading(false); });
+    return () => { cancelled = true; };
+  }, [session?.access_token, activeSection]);
 
   useEffect(() => {
     if (activeSection !== "jingles") return;
@@ -1762,8 +1776,21 @@ function AdminPage() {
               {activeSection === "jingles" && (
                 <div className="space-y-6">
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
-                    <h2 className="text-xl font-bold">Vinhetas da sua rádio</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Chamadas, avisos e a voz da sua marca. As vinhetas são reproduzidas em um segundo canal de áudio, por cima da música principal.</p>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-bold">Vinhetas da sua rádio</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">Gerencie chamadas e avisos da rádio. As vinhetas podem tocar sobre a música principal.</p>
+                      </div>
+                      <button type="button" disabled={jinglesLoading} onClick={async () => {
+                        if (!session) return;
+                        setJinglesLoading(true);
+                        try { setJingles(await fetchJingles(session.access_token)); setError(""); }
+                        catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar as vinhetas."); }
+                        finally { setJinglesLoading(false); }
+                      }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">
+                        <RefreshCw className={`h-4 w-4 ${jinglesLoading ? "animate-spin" : ""}`} /> {jinglesLoading ? "Atualizando..." : "Atualizar lista"}
+                      </button>
+                    </div>
                     <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-end sm:justify-between">
                       <label className="block text-sm font-semibold">Intervalo entre vinhetas
                         <select value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} className="mt-2 block w-full rounded-xl border border bg-card px-4 py-3 sm:w-56">
@@ -1791,7 +1818,7 @@ function AdminPage() {
                   </section>
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <h2 className="text-xl font-bold">Enviar vinheta</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">MP3, M4A, AAC, WAV, OGG ou WEBM, até 50 MB.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Envie arquivos MP3 de até 50 MB.</p>
                     <form onSubmit={handleJingleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
                       <label className="block text-sm font-semibold">Nome da vinheta
                         <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border border bg-card px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
@@ -1814,7 +1841,6 @@ function AdminPage() {
                           const duration = progress?.duration || 0;
                           const remaining = Math.max(0, duration - currentTime);
                           const progressPercent = Math.min(100, (currentTime / Math.max(1, duration)) * 100);
-                          const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
                           return (
                             <div key={jingle.id} className={`grid min-w-0 grid-cols-1 items-center gap-3 py-4 lg:grid-cols-[minmax(180px,220px)_minmax(220px,1fr)_auto_auto_auto_auto] ${jingle.enabled === false ? "opacity-60" : ""}`}>
                               <div className="min-w-0">
@@ -1824,7 +1850,7 @@ function AdminPage() {
                               <div className="min-w-0 w-full">
                                 <audio
                                   controls
-                                  preload="metadata"
+                                  preload="none"
                                   src={trackUrl(jingle.storage_path)}
                                   className="h-10 min-w-0 w-full"
                                   onLoadedMetadata={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))}
