@@ -1827,8 +1827,8 @@ function AdminPage() {
                                   <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                                     <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPercent}%` }} />
                                   </div>
-                                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
-                                  <span className="shrink-0 text-xs text-muted-foreground">Faltam {formatTime(remaining)}</span>
+                                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatPlaybackTime(currentTime)} / {formatPlaybackTime(duration)}</span>
+                                  <span className="shrink-0 text-xs text-muted-foreground">Faltam {formatPlaybackTime(remaining)}</span>
                                 </div>
                               </div>
                               <button type="button" disabled={loading || jingle.enabled === false} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button>
