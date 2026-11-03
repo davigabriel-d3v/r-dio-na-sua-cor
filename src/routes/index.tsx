@@ -37,7 +37,6 @@ function Index() {
   const jinglesRef = useRef<RadioJingle[]>([]);
   const jinglesEnabledRef = useRef(false);
   const jingleIntervalRef = useRef(15);
-  const lastJingleAt = useRef(Date.now());
   const lastJingleSlot = useRef<number>(Math.floor(Date.now() / (15 * 60_000)));
   const lastAutoJingleId = useRef<string | null>(null);
   const autoJingleIndex = useRef(0);
