@@ -95,6 +95,17 @@ class JinglesErrorBoundary extends Component<JinglesBoundaryProps, JinglesBounda
 
 
 
+function readAdminPreference(key: string): string | null {
+  try { return typeof window === "undefined" ? null : window.localStorage.getItem(key); }
+  catch { return null; }
+}
+
+function writeAdminPreference(key: string, value: string): void {
+  try { window.localStorage.setItem(key, value); } catch {
+    console.warn("[admin] Não foi possível salvar a preferência local:", key);
+  }
+}
+
 function AdminPage() {
   const [session, setSession] = useState<RadioSession | null>(null);
   const [email, setEmail] = useState("");
@@ -125,8 +136,8 @@ function AdminPage() {
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [showPlaybackSettings, setShowPlaybackSettings] = useState(false);
   const [showYoutubeListWarning, setShowYoutubeListWarning] = useState(false);
-  const [libraryDefault, setLibraryDefault] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("radio-playback-library-default") === "true");
-  const [useLibrarySections, setUseLibrarySections] = useState(() => typeof window === "undefined" || window.localStorage.getItem("radio-playback-use-library-sections") !== "false");
+  const [libraryDefault, setLibraryDefault] = useState(() => readAdminPreference("radio-playback-library-default") === "true");
+  const [useLibrarySections, setUseLibrarySections] = useState(() => readAdminPreference("radio-playback-use-library-sections") !== "false");
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [activePlaybackSource, setActivePlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [title, setTitle] = useState("");
@@ -136,7 +147,7 @@ function AdminPage() {
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "site">(() => {
     if (typeof window === "undefined") return "overview";
-    const savedSection = window.localStorage.getItem("radio-admin-active-section");
+    const savedSection = readAdminPreference("radio-admin-active-section");
     const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "site"];
     return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
   });
@@ -204,7 +215,7 @@ function AdminPage() {
   const [siteFrameVersion, setSiteFrameVersion] = useState(0);
 
   useEffect(() => {
-    window.localStorage.setItem("radio-admin-active-section", activeSection);
+    writeAdminPreference("radio-admin-active-section", activeSection);
   }, [activeSection]);
 
   useEffect(() => {
