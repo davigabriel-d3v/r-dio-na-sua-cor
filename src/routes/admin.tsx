@@ -1887,9 +1887,9 @@ function AdminPage() {
                                   playsInline
                                   src={trackUrl(jingle.storage_path)}
                                   className="h-10 min-w-0 w-full"
-                                  onLoadedMetadata={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))}
+                                  onLoadedMetadata={(event) => { const audio = event.currentTarget; const current = audio.currentTime || 0; const duration = Number.isFinite(audio.duration) ? audio.duration : 0; setJingleProgress((items) => ({ ...items, [jingle.id]: { current, duration } })); }}
                                   onError={() => setError(`Não foi possível reproduzir a prévia de "${jingle.title}". Verifique se o arquivo MP3 está disponível no armazenamento.`)}
-                                  onTimeUpdate={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : items[jingle.id]?.duration || 0 } }))}
+                                  onTimeUpdate={(event) => { const audio = event.currentTarget; const current = audio.currentTime || 0; const duration = Number.isFinite(audio.duration) ? audio.duration : 0; setJingleProgress((items) => ({ ...items, [jingle.id]: { current, duration: duration || items[jingle.id]?.duration || 0 } })); }}
                                   onEnded={() => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: 0, duration: items[jingle.id]?.duration || 0 } }))}
                                 />
                                 <div className="mt-1 flex items-center gap-2">
