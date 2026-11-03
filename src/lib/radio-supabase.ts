@@ -260,7 +260,8 @@ export async function uploadTrack(file: File, title: string, token: string, user
 
 
 export async function fetchJingles(token?: string): Promise<RadioJingle[]> {
-  return request<RadioJingle[]>("rest/v1/radio_jingles?select=id,title,storage_path,created_at,enabled&order=created_at.desc", {}, token);
+  const rows = await request<RadioJingle[]>("rest/v1/radio_jingles?select=id,title,storage_path,created_at,enabled&order=created_at.desc", {}, token);
+  return Array.isArray(rows) ? rows.filter((item) => item && typeof item.id === "string" && typeof item.storage_path === "string") : [];
 }
 
 export async function uploadJingle(file: File, title: string, token: string, userId: string): Promise<RadioJingle> {
