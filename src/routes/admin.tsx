@@ -1039,6 +1039,7 @@ function AdminPage() {
                   { id: "renewal", label: "Renovação", detail: "Vencimento e pagamento", icon: CalendarClock },
                   { id: "playback", label: "Reprodução", detail: "Ao vivo ou música", icon: Radio },
                   { id: "library", label: "Biblioteca", detail: "Selecionar ou excluir", icon: Music2 },
+                                    { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
                   { id: "vozpraja", label: "VozPraJá", detail: "VozEstudio Essencial", icon: Volume2 },
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
@@ -1507,6 +1508,7 @@ function AdminPage() {
                     <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
                       <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="h-4 w-4 text-emerald-600" /> Ouvintes/visitantes online</div><p className="mt-2 text-3xl font-extrabold text-primary">{radioVisitors.length + fakeListeners}</p><p className="mt-1 inline-flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />Conectados agora</p></div>
                       <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Music2 className="h-4 w-4 text-primary" /> Músicas na biblioteca</div><p className="mt-2 text-3xl font-extrabold">{tracks.length}</p><p className="mt-1 text-xs text-muted-foreground">Áudios cadastrados</p></div>
+                                            <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><AudioLines className="h-4 w-4 text-primary" /> Vinhetas</div><p className="mt-2 text-3xl font-extrabold">{jingles.length}</p><p className="mt-1 text-xs text-muted-foreground">{jinglesEnabled ? "Reprodução automática ativada" : "Reprodução automática desativada"}</p></div>
                       <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><MessageCircle className="h-4 w-4 text-primary" /> Pedidos não lidos</div><p className="mt-2 text-3xl font-extrabold">{musicRequests.filter((request) => !request.is_read).length}</p><p className="mt-1 text-xs text-muted-foreground">Pedidos de música recebidos</p></div>
                       <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Handshake className="h-4 w-4 text-primary" /> Patrocinadores</div><p className="mt-2 text-3xl font-extrabold">{sponsors.length}</p><p className="mt-1 text-xs text-muted-foreground">Cadastros no painel</p></div>
                       <div className="bg-card p-4 sm:p-5"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Newspaper className="h-4 w-4 text-primary" /> Novidades</div><p className="mt-2 text-3xl font-extrabold">{radioUpdates.length}</p><p className="mt-1 text-xs text-muted-foreground">Publicações cadastradas</p></div>
@@ -1522,6 +1524,7 @@ function AdminPage() {
                       {[
                         { id: "playback", title: "Controlar reprodução", detail: "Alternar transmissão e música", icon: Radio },
                         { id: "library", title: "Biblioteca de áudios", detail: "Enviar, tocar e organizar músicas", icon: Music2 },
+                                                { id: "jingles", title: "Gerenciar vinhetas", detail: "Enviar chamadas e configurar intervalos", icon: AudioLines },
                         { id: "requests", title: "Pedidos de música", detail: "Ver pedidos e marcar como lidos", icon: MessageCircle },
                         { id: "visitors", title: "Pessoas conectadas", detail: "Ver páginas visitadas agora", icon: Users },
                         { id: "live", title: "Entrar ao vivo", detail: "Abrir o controle de transmissão", icon: Mic },
@@ -1748,6 +1751,98 @@ function AdminPage() {
                 </div>
               )}
 
+              {activeSection === "jingles" && (
+                <div className="space-y-6">
+                  <section className="rounded-2xl border border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Vinhetas da sua rádio</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Chamadas, avisos e a voz da sua marca. As vinhetas são reproduzidas em um segundo canal de áudio, por cima da música principal.</p>
+                    <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-end sm:justify-between">
+                      <label className="block text-sm font-semibold">Intervalo entre vinhetas
+                        <select value={jingleInterval} onChange={(e) => setJingleInterval(Number(e.target.value))} className="mt-2 block w-full rounded-xl border border bg-card px-4 py-3 sm:w-56">
+                          {[5, 10, 15, 20, 30, 45, 60].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutos</option>)}
+                        </select>
+                      </label>
+                      <button type="button" disabled={loading || jingles.length === 0} onClick={() => void saveJingleSettings(!jinglesEnabled, jingleInterval)} className={`rounded-xl px-5 py-3 font-bold disabled:opacity-50 ${jinglesEnabled ? "border border bg-card" : "bg-primary text-primary-foreground"}`}>
+                        {jinglesEnabled ? "Desativar vinhetas automáticas" : "Ativar vinhetas automáticas"}
+                      </button>
+                    </div>
+                    {jingles.length === 0 && <p className="mt-3 text-sm text-amber-700">Envie pelo menos uma vinheta para ativar a reprodução automática.</p>}
+                  </section>
+                  <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5 md:p-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Cronômetro de vinhetas</p>
+                        <h2 className="mt-1 text-lg font-bold">{jinglesEnabled ? "Tempo para a próxima vinheta" : "Vinhetas automáticas desativadas"}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">{jinglesEnabled ? "Contagem regressiva conforme o intervalo configurado." : "Ative as vinhetas automáticas para iniciar a contagem."}</p>
+                      </div>
+                      <div className="flex items-center gap-3 rounded-xl border bg-card px-5 py-3">
+                        <Clock className="h-6 w-6 text-primary" />
+                        <span className="font-mono text-3xl font-extrabold tabular-nums text-primary">{String(Math.floor(jingleCountdown / 60)).padStart(2, "0")}:{String(jingleCountdown % 60).padStart(2, "0")}</span>
+                      </div>
+                    </div>
+                  </section>
+                  <section className="rounded-2xl border border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Enviar vinheta</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">MP3, M4A, AAC, WAV, OGG ou WEBM, até 50 MB.</p>
+                    <form onSubmit={handleJingleUpload} className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                      <label className="block text-sm font-semibold">Nome da vinheta
+                        <input value={jingleTitle} onChange={(e) => setJingleTitle(e.target.value)} className="mt-2 w-full rounded-xl border border bg-card px-4 py-3" placeholder="Ex.: Você está ouvindo..." />
+                      </label>
+                      <label className="block text-sm font-semibold">Arquivo de áudio
+                        <input id="jingle-file" type="file" required accept=".mp3,audio/mpeg" onChange={(e) => setJingleFile(e.target.files?.[0] || null)} className="mt-2 block w-full rounded-xl border border bg-card px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold" />
+                      </label>
+                      <button disabled={loading || !jingleFile} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"><CloudUpload className="h-4 w-4" /> {loading ? "Enviando..." : "Enviar vinheta"}</button>
+                    </form>
+                  </section>
+                  <section className="rounded-2xl border border bg-card p-6 md:p-8">
+                    <h2 className="text-xl font-bold">Vinhetas cadastradas ({jingles.length})</h2>
+                    {jingles.length === 0 ? (
+                      <p className="mt-4 text-sm text-muted-foreground">Nenhuma vinheta enviada ainda.</p>
+                    ) : (
+                      <div className="mt-4 divide-y">
+                        {jingles.map((jingle) => {
+                          const progress = jingleProgress[jingle.id];
+                          const currentTime = progress?.current || 0;
+                          const duration = progress?.duration || 0;
+                          const remaining = Math.max(0, duration - currentTime);
+                          const progressPercent = Math.min(100, (currentTime / Math.max(1, duration)) * 100);
+                          const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+                          return (
+                            <div key={jingle.id} className={`grid min-w-0 grid-cols-1 items-center gap-3 py-4 lg:grid-cols-[minmax(180px,220px)_minmax(220px,1fr)_auto_auto_auto_auto] ${jingle.enabled === false ? "opacity-60" : ""}`}>
+                              <div className="min-w-0">
+                                <p title={jingle.title} className="block w-full truncate whitespace-nowrap font-bold" aria-label={jingle.title}>{jingle.title}</p>
+                                <p className="text-xs text-muted-foreground">{new Date(jingle.created_at).toLocaleDateString("pt-BR")} · {jingle.enabled === false ? "Desativada" : "Ativa"}</p>
+                              </div>
+                              <div className="min-w-0 w-full">
+                                <audio
+                                  controls
+                                  preload="metadata"
+                                  src={trackUrl(jingle.storage_path)}
+                                  className="h-10 min-w-0 w-full"
+                                  onLoadedMetadata={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))}
+                                  onTimeUpdate={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : items[jingle.id]?.duration || 0 } }))}
+                                  onEnded={() => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: 0, duration: items[jingle.id]?.duration || 0 } }))}
+                                />
+                                <div className="mt-1 flex items-center gap-2">
+                                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                                    <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPercent}%` }} />
+                                  </div>
+                                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatTime(currentTime)} / {formatTime(duration)}</span>
+                                  <span className="shrink-0 text-xs text-muted-foreground">Faltam {formatTime(remaining)}</span>
+                                </div>
+                              </div>
+                              <button type="button" disabled={loading || jingle.enabled === false} onClick={() => void playJingleForEveryone(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><Play className="h-4 w-4" /> Tocar para todos</button>
+                              <button type="button" disabled={loading} onClick={async () => { if (!session) return; setLoading(true); setError(""); try { const updated = await setJingleEnabled(jingle.id, jingle.enabled === false, session.access_token); setJingles((items) => items.map((item) => item.id === updated.id ? updated : item)); setMessage(updated.enabled ? "Vinheta ativada." : "Vinheta desativada; ela não tocará automaticamente."); } catch (error) { setError(error instanceof Error ? error.message : "Não foi possível alterar a vinheta."); } finally { setLoading(false); } }} className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50 ${jingle.enabled === false ? "border-emerald-200 text-emerald-700" : "border-amber-200 text-amber-700"}`}>{jingle.enabled === false ? "Ativar" : "Desativar"}</button>
+                              <button type="button" disabled={loading} onClick={() => void editJingleTitle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50"><Pencil className="h-4 w-4" /> Editar título</button>
+                              <button type="button" disabled={loading} onClick={() => void removeJingle(jingle)} className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50"><Trash2 className="h-4 w-4" /> Excluir</button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                </div>
+              )}
               {activeSection === "vozpraja" && (
                 <section className="rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
