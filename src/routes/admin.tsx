@@ -92,6 +92,7 @@ function AdminPage() {
   const [jingles, setJingles] = useState<RadioJingle[]>([]);
   const [jinglesLoading, setJinglesLoading] = useState(false);
   const [jingleProgress, setJingleProgress] = useState<Record<string, { current: number; duration: number }>>({});
+  const [jingleAudioErrors, setJingleAudioErrors] = useState<Record<string, string>>({});
   const [jingleTitle, setJingleTitle] = useState("");
   const [jingleFile, setJingleFile] = useState<File | null>(null);
   const [jinglesEnabled, setJinglesEnabled] = useState(false);
@@ -1849,14 +1850,32 @@ function AdminPage() {
                               </div>
                               <div className="min-w-0 w-full">
                                 <audio
+                                  key={jingle.id + ":" + jingle.storage_path}
                                   controls
-                                  preload="none"
+                                  preload="metadata"
+                                  playsInline
                                   src={trackUrl(jingle.storage_path)}
                                   className="h-10 min-w-0 w-full"
-                                  onLoadedMetadata={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }))}
+                                  onLoadedMetadata={(event) => {
+                                    setJingleAudioErrors((items) => { const next = { ...items }; delete next[jingle.id]; return next; });
+                                    setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0 } }));
+                                  }}
+                                  onCanPlay={() => setJingleAudioErrors((items) => { const next = { ...items }; delete next[jingle.id]; return next; })}
+                                  onError={(event) => {
+                                    const audio = event.currentTarget;
+                                    const reason = audio.error?.code === MediaError.MEDIA_ERR_NETWORK
+                                      ? "Falha de rede ao carregar o áudio. Verifique sua conexão e tente novamente."
+                                      : audio.error?.code === MediaError.MEDIA_ERR_DECODE
+                                        ? "Este arquivo MP3 não pôde ser decodificado pelo navegador."
+                                        : audio.error?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
+                                          ? "O endereço ou formato do áudio não é compatível. Reenvie o arquivo em MP3."
+                                          : "Não foi possível carregar esta prévia. Tente novamente.";
+                                    setJingleAudioErrors((items) => ({ ...items, [jingle.id]: reason }));
+                                  }}
                                   onTimeUpdate={(event) => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: event.currentTarget.currentTime || 0, duration: Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : items[jingle.id]?.duration || 0 } }))}
                                   onEnded={() => setJingleProgress((items) => ({ ...items, [jingle.id]: { current: 0, duration: items[jingle.id]?.duration || 0 } }))}
                                 />
+                                {jingleAudioErrors[jingle.id] && <p role="alert" className="mt-1 text-xs text-destructive">{jingleAudioErrors[jingle.id]}</p>}
                                 <div className="mt-1 flex items-center gap-2">
                                   <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                                     <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progressPercent}%` }} />
