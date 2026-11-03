@@ -233,6 +233,7 @@ function AdminPage() {
   const liveTrackRef = useRef<any>(null);
 
   useEffect(() => {
+    if (activeSection !== "jingles") return;
     const updateCountdown = () => {
       const intervalMs = Math.max(1, jingleInterval) * 60_000;
       const now = Date.now();
@@ -240,9 +241,9 @@ function AdminPage() {
       setJingleCountdown(Math.max(0, Math.ceil((nextSlot - now) / 1000)));
     };
     updateCountdown();
-    const timer = window.setInterval(updateCountdown, 250);
+    const timer = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(timer);
-  }, [jingleInterval, jinglesEnabled]);
+  }, [activeSection, jingleInterval, jinglesEnabled]);
 
   const loadAdminData = async (activeSession: RadioSession) => {
     if (!(await isRadioAdmin(activeSession.user.id, activeSession.access_token))) {
@@ -250,10 +251,17 @@ function AdminPage() {
       setSession(null);
       throw new Error("Esta conta não tem permissão de administrador para acessar o painel.");
     }
-    const [trackList, radioState, jingleList, requests, sponsorList, updateList, librarySectionList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchJingles(activeSession.access_token), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token), fetchAdminRadioUpdates(activeSession.access_token), fetchRadioLibrarySections(activeSession.access_token)]);
+    // Carregar as vinhetas separadamente: uma falha na tabela/consulta de
+    // vinhetas não deve impedir a abertura de todo o painel administrativo.
+    const [trackList, radioState, requests, sponsorList, updateList, librarySectionList] = await Promise.all([fetchTracks(activeSession.access_token), fetchRadioState(), fetchMusicRequests(activeSession.access_token), fetchAdminSponsors(activeSession.access_token), fetchAdminRadioUpdates(activeSession.access_token), fetchRadioLibrarySections(activeSession.access_token)]);
     setTracks(trackList);
     setLibrarySections(librarySectionList);
-    setJingles(jingleList);
+    try {
+      setJingles(await fetchJingles(activeSession.access_token));
+    } catch (jingleError) {
+      setJingles([]);
+      setError(jingleError instanceof Error ? `Não foi possível carregar as vinhetas: ${jingleError.message}` : "Não foi possível carregar as vinhetas.");
+    }
     setMusicRequests(requests);
     setSponsors(sponsorList);
     setRadioUpdates(updateList);
