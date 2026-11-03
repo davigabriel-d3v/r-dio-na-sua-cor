@@ -1894,7 +1894,7 @@ function AdminPage() {
                 </div>
                 </JinglesErrorBoundary>
               )}
-              
+              {activeSection === "vozpraja" && (
                 <section className="rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-4">
