@@ -499,9 +499,9 @@ function Index() {
       const currentSlot = Math.floor(now / intervalMs);
       if (!playingRef.current || !mainAudio || mainAudio.paused || !overlay || !jinglesEnabledRef.current || jinglesRef.current.length === 0) return;
       if (!overlay.paused && !overlay.ended) return;
-      // Conta o intervalo a partir da última vinheta realmente iniciada.
-      if (now - lastJingleAt.current < intervalMs) return;
-      lastJingleSlot.current = currentSlot;
+      // Usa os mesmos blocos de horário do cronômetro do painel.
+      // Assim, todos os ouvintes seguem o mesmo intervalo ao recarregar a página.
+      if (currentSlot <= lastJingleSlot.current) return;
       const list = jinglesRef.current;
       if (list.length === 0) return;
 
@@ -516,7 +516,7 @@ function Index() {
       void overlay.play().then(() => {
         lastAutoJingleId.current = jingle.id;
         autoJingleIndex.current = (nextIndex + 1) % list.length;
-        lastJingleAt.current = Date.now();
+        lastJingleSlot.current = currentSlot;
       }).catch((error) => {
         console.error("Não foi possível reproduzir a vinheta:", jingle.title, error);
       });
@@ -740,7 +740,7 @@ function Index() {
           if (playTimeoutId !== undefined) window.clearTimeout(playTimeoutId);
         }
       }
-      lastJingleAt.current = Date.now();
+      lastJingleSlot.current = Math.floor(Date.now() / (jingleIntervalRef.current * 60_000));
       setPlaying(true);
       setIsConnecting(false);
     } catch (error) {
