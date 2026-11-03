@@ -136,8 +136,10 @@ function AdminPage() {
   const [youtubeMusicUrl, setYoutubeMusicUrl] = useState("");
   const [showPlaybackSettings, setShowPlaybackSettings] = useState(false);
   const [showYoutubeListWarning, setShowYoutubeListWarning] = useState(false);
-  const [libraryDefault, setLibraryDefault] = useState(() => readAdminPreference("radio-playback-library-default") === "true");
-  const [useLibrarySections, setUseLibrarySections] = useState(() => readAdminPreference("radio-playback-use-library-sections") !== "false");
+  // Keep the first render identical on server and browser. Browser preferences
+  // are restored after hydration to avoid a server/client markup mismatch.
+  const [libraryDefault, setLibraryDefault] = useState(false);
+  const [useLibrarySections, setUseLibrarySections] = useState(true);
   const [playbackSource, setPlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [activePlaybackSource, setActivePlaybackSource] = useState<"uploaded" | "youtube">("uploaded");
   const [title, setTitle] = useState("");
@@ -145,12 +147,8 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "site">(() => {
-    if (typeof window === "undefined") return "overview";
-    const savedSection = readAdminPreference("radio-admin-active-section");
-    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "site"];
-    return validSections.includes(savedSection || "") ? savedSection as "overview" | "playback" | "library" | "jingles" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" : "overview";
-  });
+  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "site">("overview");
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
@@ -215,8 +213,18 @@ function AdminPage() {
   const [siteFrameVersion, setSiteFrameVersion] = useState(0);
 
   useEffect(() => {
+    const savedSection = readAdminPreference("radio-admin-active-section");
+    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "site"];
+    if (validSections.includes(savedSection || "")) setActiveSection(savedSection as typeof activeSection);
+    setLibraryDefault(readAdminPreference("radio-playback-library-default") === "true");
+    setUseLibrarySections(readAdminPreference("radio-playback-use-library-sections") !== "false");
+    setPreferencesReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesReady) return;
     writeAdminPreference("radio-admin-active-section", activeSection);
-  }, [activeSection]);
+  }, [activeSection, preferencesReady]);
 
   useEffect(() => {
     if (!message && !error) return;
