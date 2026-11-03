@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import PlaybackModeSelector from "@/components/PlaybackModeSelector";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Component, useEffect, useRef, useState, type ErrorInfo, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
 import {
   deleteTrack,
@@ -75,6 +75,24 @@ export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Administração da Rádio Assembleia de Deus" }] }),
   component: AdminPage,
 });
+
+type JinglesBoundaryProps = { children: ReactNode };
+type JinglesBoundaryState = { failed: boolean; message: string };
+
+class JinglesErrorBoundary extends Component<JinglesBoundaryProps, JinglesBoundaryState> {
+  state: JinglesBoundaryState = { failed: false, message: "" };
+  static getDerivedStateFromError(error: unknown): JinglesBoundaryState {
+    return { failed: true, message: error instanceof Error ? error.message : "Erro inesperado ao abrir a seção de vinhetas." };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("[admin/vinhetas] Falha ao renderizar:", error, info.componentStack);
+  }
+  render() {
+    if (this.state.failed) return <section role="alert" className="rounded-2xl border border-red-300 bg-card p-6"><h2 className="text-xl font-bold">Erro ao abrir Vinhetas</h2><p className="mt-2 text-sm text-muted-foreground">O restante do painel continua disponível. Detalhe técnico:</p><pre className="mt-3 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs">{this.state.message}</pre><button type="button" onClick={() => this.setState({ failed: false, message: "" })} className="mt-4 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">Tentar novamente</button></section>;
+    return this.props.children;
+  }
+}
+
 
 
 function AdminPage() {
@@ -1768,6 +1786,7 @@ function AdminPage() {
               )}
 
               {activeSection === "jingles" && (
+                <JinglesErrorBoundary>
                 <div className="space-y-6">
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1873,8 +1892,9 @@ function AdminPage() {
                     )}
                   </section>
                 </div>
+                </JinglesErrorBoundary>
               )}
-              {activeSection === "vozpraja" && (
+              
                 <section className="rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-4">
