@@ -127,6 +127,8 @@ function AdminPage() {
   const [jingleInterval, setJingleInterval] = useState(15);
   const [jingleCountdown, setJingleCountdown] = useState(15 * 60);
   const [selectedTrack, setSelectedTrack] = useState("");
+  const [playlistTrackIds, setPlaylistTrackIds] = useState<string[]>([]);
+  const [draggedPlaylistTrackId, setDraggedPlaylistTrackId] = useState<string | null>(null);
   const [playbackStartedAt, setPlaybackStartedAt] = useState<string | null>(null);
   const [trackDuration, setTrackDuration] = useState(0);
   const [trackElapsed, setTrackElapsed] = useState(0);
@@ -313,6 +315,7 @@ function AdminPage() {
     setJinglesEnabled(radioState.settings.jingles_enabled);
     setJingleInterval(radioState.settings.jingle_interval_minutes || 15);
     setSelectedTrack(radioState.settings.selected_track_id || "");
+    setPlaylistTrackIds(radioState.settings.playlist_track_ids || []);
     setPlaybackStartedAt(radioState.settings.playback_started_at || null);
     setCustomMode(radioState.settings.custom_mode);
     setYoutubeMusicUrl(radioState.settings.youtube_video_url || "");
@@ -463,6 +466,39 @@ function AdminPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const savePlaylist = async (start = false) => {
+    if (!session) return;
+    const validIds = playlistTrackIds.filter((id) => tracks.some((track) => track.id === id));
+    if (!validIds.length) { setError("Selecione pelo menos uma música para montar a playlist."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({
+        playlist_track_ids: validIds,
+        playlist_enabled: start,
+        ...(start ? {
+          custom_mode: true,
+          selected_track_id: validIds[0]!,
+          youtube_video_url: null,
+          playback_started_at: new Date().toISOString(),
+        } : {}),
+      }, session.access_token);
+      if (start) {
+        setSelectedTrack(validIds[0]!);
+        setCustomMode(true);
+        setPlaybackSource("uploaded");
+        setActivePlaybackSource("uploaded");
+        setPlaybackStartedAt(new Date().toISOString());
+      }
+      setMessage(start ? "Playlist iniciada! As músicas tocarão em sequência automaticamente." : "Playlist salva com sucesso.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível salvar a playlist.");
+    } finally { setLoading(false); }
+  };
+
+  const togglePlaylistTrack = (trackId: string) => {
+    setPlaylistTrackIds((current) => current.includes(trackId) ? current.filter((id) => id !== trackId) : [...current, trackId]);
   };
 
   const chooseTrack = async (trackId: string) => {
@@ -1635,6 +1671,37 @@ function AdminPage() {
                         </div>
                       </div>
                     )}
+                    <section className="mt-6 rounded-2xl border bg-card p-5 md:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div><h3 className="text-lg font-bold">Playlist automática</h3><p className="mt-1 text-sm text-muted-foreground">Marque várias músicas e arraste para definir a ordem em que serão tocadas.</p></div>
+                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{playlistTrackIds.length} selecionada(s)</span>
+                      </div>
+                      {tracks.length === 0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Envie músicas para a Biblioteca antes de criar uma playlist.</p> : (
+                        <div className="mt-4 space-y-2">
+                          {playlistTrackIds.map((id) => tracks.find((track) => track.id === id)).filter((track): track is RadioTrack => Boolean(track)).map((track) => (
+                            <div key={track.id} draggable onDragStart={(event) => { setDraggedPlaylistTrackId(track.id); event.dataTransfer.setData("text/plain", track.id); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => { event.preventDefault(); }} onDrop={(event) => {
+                              event.preventDefault(); const movingId = event.dataTransfer.getData("text/plain") || draggedPlaylistTrackId;
+                              if (!movingId || movingId === track.id) return;
+                              setPlaylistTrackIds((current) => { const next = [...current]; const from = next.indexOf(movingId); const to = next.indexOf(track.id); if (from < 0 || to < 0) return current; const [moving] = next.splice(from, 1); next.splice(to, 0, moving!); return next; });
+                              setDraggedPlaylistTrackId(null);
+                            }} onDragEnd={() => setDraggedPlaylistTrackId(null)} className="flex cursor-grab items-center gap-3 rounded-xl border bg-background p-3 active:cursor-grabbing">
+                              <span className="text-muted-foreground">⠿</span><span className="flex-1 truncate text-sm font-semibold">{track.title}</span><button type="button" onClick={() => togglePlaylistTrack(track.id)} className="rounded-lg border px-3 py-1.5 text-xs font-bold hover:bg-muted">Remover</button>
+                            </div>
+                          ))}
+                          <details className="rounded-xl border p-3">
+                            <summary className="cursor-pointer text-sm font-semibold">Adicionar músicas da biblioteca</summary>
+                            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+                              {tracks.filter((track) => !playlistTrackIds.includes(track.id)).map((track) => <label key={track.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-2 text-sm hover:bg-muted"><input type="checkbox" checked={false} onChange={() => togglePlaylistTrack(track.id)} className="h-4 w-4 accent-primary" /><span>{track.title}</span></label>)}
+                              {tracks.every((track) => playlistTrackIds.includes(track.id)) && <p className="text-xs text-muted-foreground">Todas as músicas já foram adicionadas.</p>}
+                            </div>
+                          </details>
+                        </div>
+                      )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button type="button" disabled={loading || playlistTrackIds.length === 0} onClick={() => void savePlaylist(false)} className="rounded-xl border px-4 py-2.5 text-sm font-bold disabled:opacity-50">Salvar playlist</button>
+                        <button type="button" disabled={loading || playlistTrackIds.length === 0} onClick={() => void savePlaylist(true)} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar e iniciar playlist"}</button>
+                      </div>
+                    </section>
                     <PlaybackModeSelector
                       customMode={customMode}
                       playbackSource={playbackSource}
