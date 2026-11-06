@@ -221,6 +221,11 @@ function Index() {
   const [currentRequestAuthor, setCurrentRequestAuthor] = useState("");
   const endedTrackId = useRef<string | null>(null);
   const lastPlaybackStartedAt = useRef<string | null>(null);
+  const playlistTracksRef = useRef<Array<{ id: string; title: string; storage_path: string }>>([]);
+  const playlistIndexRef = useRef(0);
+  const playlistEnabledRef = useRef(false);
+  const playlistCompletedRef = useRef(false);
+  const playlistOrderKeyRef = useRef("");
 
   // O player principal vive na rota raiz. Os listeners são instalados uma única
   // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
@@ -264,6 +269,21 @@ function Index() {
     };
     const onEnded = () => {
       if (audioSourceRef.current !== STREAM_URL) {
+        if (playlistEnabledRef.current && playlistTracksRef.current.length && !playlistCompletedRef.current) {
+          const nextIndex = playlistIndexRef.current + 1;
+          const nextTrack = playlistTracksRef.current[nextIndex];
+          if (nextTrack) {
+            playlistIndexRef.current = nextIndex;
+            activeTrackId.current = nextTrack.id;
+            endedTrackId.current = null;
+            const nextUrl = trackUrl(nextTrack.storage_path);
+            audioSourceRef.current = nextUrl;
+            setAudioSource(nextUrl);
+            setTrackTitle(nextTrack.title);
+            return;
+          }
+          playlistCompletedRef.current = true;
+        }
         endedTrackId.current = activeTrackId.current;
         audioSourceRef.current = STREAM_URL;
         setAudioSource(STREAM_URL);
@@ -358,7 +378,7 @@ function Index() {
       if (syncing) return;
       syncing = true;
       try {
-        const [{ settings, track }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
+        const [{ settings, track, playlistTracks }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
         if (!active) return;
         // A nova ativação no Admin deve permitir tocar novamente a mesma faixa,
         // inclusive quando ela já havia terminado neste navegador.
@@ -366,7 +386,18 @@ function Index() {
         if (playbackStartedAt !== lastPlaybackStartedAt.current) {
           lastPlaybackStartedAt.current = playbackStartedAt;
           endedTrackId.current = null;
+          playlistCompletedRef.current = false;
         }
+        const playlistKey = (settings.playlist_track_ids || []).join("|");
+        if (playlistKey !== playlistOrderKeyRef.current) {
+          playlistOrderKeyRef.current = playlistKey;
+          const currentIndex = playlistTracks.findIndex((item) => item.id === activeTrackId.current);
+          const selectedIndex = playlistTracks.findIndex((item) => item.id === settings.selected_track_id);
+          playlistIndexRef.current = currentIndex >= 0 ? currentIndex : Math.max(0, selectedIndex);
+          playlistCompletedRef.current = false;
+        }
+        playlistTracksRef.current = playlistTracks;
+        playlistEnabledRef.current = Boolean(settings.playlist_enabled && playlistTracks.length);
         const orderedJingles = jingles.filter((item) => item.enabled !== false).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
         const orderKey = orderedJingles.map((item) => item.id).join("|");
         if (orderKey !== autoJingleOrderKey.current) {
@@ -449,7 +480,14 @@ function Index() {
             });
           }
         }
-        const target = resolvePlaybackTarget(settings, track);
+        const queuedTrack = settings.playlist_enabled && playlistTracks.length
+          ? playlistTracks[playlistIndexRef.current] || playlistTracks[0]
+          : null;
+        const effectiveTrack = queuedTrack || track;
+        const playbackSettings = queuedTrack ? { ...settings, selected_track_id: queuedTrack.id } : settings;
+        const target = playlistCompletedRef.current && settings.playlist_enabled
+          ? { mode: "live" as const, title: "Rádio ao vivo", trackId: null, youtubeId: null, storagePath: null, cacheKey: null }
+          : resolvePlaybackTarget(playbackSettings, effectiveTrack);
         if (target.mode === "youtube" && target.youtubeId) {
           // Só reinicializa o modo quando o ID do vídeo realmente muda.
           if (youtubeMusicIdRef.current !== target.youtubeId) {
