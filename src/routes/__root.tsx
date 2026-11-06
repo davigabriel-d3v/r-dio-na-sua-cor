@@ -128,19 +128,47 @@ function RootComponent() {
     const events = ["playing", "pause", "ended", "emptied", "loadedmetadata"] as const;
     events.forEach((event) => player.addEventListener(event, sync));
     window.addEventListener("radio-track-title-change", syncTitle);
-    if ("mediaSession" in navigator) {
+    let mediaPositionTimer: number | undefined;
+    const updateMediaSession = () => {
+      if (!("mediaSession" in navigator)) return;
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: persistentTrackTitle || "Rádio ao vivo",
           artist: "Rádio Assembleia de Deus Tucumã",
-          album: "Transmissão ao vivo",
+          album: "Biblioteca musical e transmissão ao vivo",
         });
-        navigator.mediaSession.setActionHandler("play", () => { void player.play().catch(() => {}); });
+        navigator.mediaSession.playbackState = player.paused ? "paused" : "playing";
+        if (Number.isFinite(player.duration) && player.duration > 0 && "setPositionState" in navigator.mediaSession) {
+          navigator.mediaSession.setPositionState({
+            duration: player.duration,
+            playbackRate: player.playbackRate || 1,
+            position: Math.min(player.currentTime || 0, player.duration),
+          });
+        }
+      } catch {}
+    };
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("play", () => {
+          player.muted = false;
+          void player.play().catch((error) => console.warn("[radio-media-session] Não foi possível retomar:", error));
+        });
         navigator.mediaSession.setActionHandler("pause", () => player.pause());
+        navigator.mediaSession.setActionHandler("seekbackward", (details) => {
+          if (Number.isFinite(player.duration)) player.currentTime = Math.max(0, player.currentTime - (details.seekOffset || 10));
+        });
+        navigator.mediaSession.setActionHandler("seekforward", (details) => {
+          if (Number.isFinite(player.duration)) player.currentTime = Math.min(player.duration, player.currentTime + (details.seekOffset || 10));
+        });
+        updateMediaSession();
+        mediaPositionTimer = window.setInterval(updateMediaSession, 1000);
       } catch {}
     }
+    events.forEach((event) => player.addEventListener(event, updateMediaSession));
     return () => {
+      if (mediaPositionTimer !== undefined) window.clearInterval(mediaPositionTimer);
       events.forEach((event) => player.removeEventListener(event, sync));
+      events.forEach((event) => player.removeEventListener(event, updateMediaSession));
       window.removeEventListener("radio-track-title-change", syncTitle);
     };
   }, [persistentTrackTitle]);
