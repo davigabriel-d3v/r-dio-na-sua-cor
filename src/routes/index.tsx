@@ -267,27 +267,34 @@ function Index() {
         }
       }, delay);
     };
+    // Avança a playlist tanto ao terminar normalmente quanto quando um
+    // arquivo não puder ser carregado/decodificado. Assim uma faixa defeituosa
+    // não deixa o player parado no meio da programação.
+    const advancePlaylist = () => {
+      if (playlistEnabledRef.current && playlistTracksRef.current.length && !playlistCompletedRef.current) {
+        const nextIndex = playlistIndexRef.current + 1;
+        const nextTrack = playlistTracksRef.current[nextIndex];
+        if (nextTrack) {
+          playlistIndexRef.current = nextIndex;
+          activeTrackId.current = nextTrack.id;
+          endedTrackId.current = null;
+          const nextUrl = trackUrl(nextTrack.storage_path);
+          audioSourceRef.current = nextUrl;
+          setAudioSource(nextUrl);
+          setTrackTitle(nextTrack.title);
+          return true;
+        }
+        playlistCompletedRef.current = true;
+      }
+      endedTrackId.current = activeTrackId.current;
+      audioSourceRef.current = STREAM_URL;
+      setAudioSource(STREAM_URL);
+      setTrackTitle("Rádio ao vivo");
+      return false;
+    };
     const onEnded = () => {
       if (audioSourceRef.current !== STREAM_URL) {
-        if (playlistEnabledRef.current && playlistTracksRef.current.length && !playlistCompletedRef.current) {
-          const nextIndex = playlistIndexRef.current + 1;
-          const nextTrack = playlistTracksRef.current[nextIndex];
-          if (nextTrack) {
-            playlistIndexRef.current = nextIndex;
-            activeTrackId.current = nextTrack.id;
-            endedTrackId.current = null;
-            const nextUrl = trackUrl(nextTrack.storage_path);
-            audioSourceRef.current = nextUrl;
-            setAudioSource(nextUrl);
-            setTrackTitle(nextTrack.title);
-            return;
-          }
-          playlistCompletedRef.current = true;
-        }
-        endedTrackId.current = activeTrackId.current;
-        audioSourceRef.current = STREAM_URL;
-        setAudioSource(STREAM_URL);
-        setTrackTitle("Rádio ao vivo");
+        advancePlaylist();
       } else {
         recoverStream();
       }
@@ -303,9 +310,6 @@ function Index() {
         return;
       }
       if (!mediaError || mediaError.code === 0) return;
-      playingRef.current = false;
-      setIsConnecting(false);
-      setPlaying(false);
       console.error("[radio-playback] Falha no arquivo personalizado", {
         source: actualSource,
         mediaErrorCode: mediaError.code,
@@ -313,6 +317,17 @@ function Index() {
         readyState: persistentAudio.readyState,
         networkState: persistentAudio.networkState,
       });
+      if (playlistEnabledRef.current && playlistTracksRef.current.length) {
+        const skipped = playlistTracksRef.current[playlistIndexRef.current];
+        const advanced = advancePlaylist();
+        setAviso(advanced
+          ? `Não foi possível reproduzir "${skipped?.title || "esta música"}". Pulando para a próxima faixa.`
+          : `A última música da playlist não pôde ser reproduzida. Voltando à transmissão ao vivo.`);
+        return;
+      }
+      playingRef.current = false;
+      setIsConnecting(false);
+      setPlaying(false);
       setAviso(mediaPlaybackErrorMessage(mediaError.code, true));
     };
     const onStalled = () => {
