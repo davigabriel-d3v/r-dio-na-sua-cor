@@ -540,16 +540,26 @@ function Index() {
         }));
       } catch {}
     };
+    const saveOnHide = () => savePosition();
+    const saveWhenHidden = () => {
+      if (document.visibilityState === "hidden") savePosition();
+    };
     player.addEventListener("timeupdate", savePosition);
     player.addEventListener("pause", savePosition);
     player.addEventListener("ended", savePosition);
-    window.addEventListener("pagehide", savePosition);
+    player.addEventListener("seeking", savePosition);
+    window.addEventListener("pagehide", saveOnHide);
+    window.addEventListener("beforeunload", saveOnHide);
+    document.addEventListener("visibilitychange", saveWhenHidden);
     return () => {
       savePosition();
       player.removeEventListener("timeupdate", savePosition);
       player.removeEventListener("pause", savePosition);
       player.removeEventListener("ended", savePosition);
-      window.removeEventListener("pagehide", savePosition);
+      player.removeEventListener("seeking", savePosition);
+      window.removeEventListener("pagehide", saveOnHide);
+      window.removeEventListener("beforeunload", saveOnHide);
+      document.removeEventListener("visibilitychange", saveWhenHidden);
     };
   }, []);
 
@@ -584,11 +594,9 @@ function Index() {
     }
     if (sameMediaSource(currentSource, nextSource)) return;
     const shouldResume = playingRef.current && !youtubeMusicIdRef.current && !liveEnabledRef.current;
-    player.src = nextSource;
-    player.load();
 
-    // Se a página foi atualizada durante uma música personalizada, restaura
-    // a posição salva. O navegador pode exigir um toque do visitante para tocar.
+    // Registra o listener antes de trocar a fonte/carregar. Em arquivos já em
+    // cache, loadedmetadata pode chegar muito rápido e não pode ser perdido.
     let restored = false;
     const restoreSavedPosition = () => {
       if (restored) return;
@@ -596,13 +604,12 @@ function Index() {
       player.removeEventListener("loadedmetadata", restoreSavedPosition);
       try {
         const raw = window.localStorage.getItem("radio_custom_playback_state");
-        const saved = raw ? JSON.parse(raw) as { source?: string; currentTime?: number; wasPlaying?: boolean } : null;
+        const saved = raw ? JSON.parse(raw) as { source?: string; currentTime?: number; wasPlaying?: boolean; savedAt?: number } : null;
         if (!saved?.source || !sameMediaSource(saved.source, nextSource)) return;
-        const duration = Number.isFinite(player.duration) ? player.duration : 0;
         const savedTime = Number(saved.currentTime);
-        if (Number.isFinite(savedTime) && savedTime > 0) {
-          player.currentTime = duration > 0 ? Math.min(savedTime, Math.max(0, duration - 1)) : savedTime;
-        }
+        if (!Number.isFinite(savedTime) || savedTime < 0) return;
+        const duration = Number.isFinite(player.duration) ? player.duration : 0;
+        player.currentTime = duration > 0 ? Math.min(savedTime, Math.max(0, duration - 1)) : savedTime;
         if (saved.wasPlaying) {
           void player.play().then(() => {
             playingRef.current = true;
@@ -610,12 +617,14 @@ function Index() {
           }).catch(() => {
             playingRef.current = false;
             setPlaying(false);
-            setAviso("Sua música foi retomada do ponto em que parou. Toque em Ouvir para continuar.");
+            setAviso("A música foi recuperada do ponto salvo. Toque em Ouvir para continuar.");
           });
         }
       } catch {}
     };
     player.addEventListener("loadedmetadata", restoreSavedPosition);
+    player.src = nextSource;
+    player.load();
     if (player.readyState >= 1) restoreSavedPosition();
 
     if (shouldResume) {
