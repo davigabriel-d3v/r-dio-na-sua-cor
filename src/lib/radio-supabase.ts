@@ -22,6 +22,8 @@ export type RadioSettings = {
   active_jingle_id: string | null;
   active_jingle_started_at: string | null;
   playback_started_at?: string | null;
+  playlist_track_ids: string[];
+  playlist_enabled: boolean;
   request_author: string | null;
   request_author_track_id: string | null;
 };
@@ -146,11 +148,11 @@ export async function signIn(email: string, password: string): Promise<RadioSess
   return response;
 }
 
-export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null }> {
+export async function fetchRadioState(): Promise<{ settings: RadioSettings; track: RadioTrack | null; playlistTracks: RadioTrack[] }> {
   const settingsRows = await request<RadioSettings[]>(
-    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled,youtube_video_url,request_author,request_author_track_id,active_jingle_id,active_jingle_started_at,playback_started_at&id=eq.1",
+    "rest/v1/radio_settings?select=custom_mode,selected_track_id,jingles_enabled,jingle_interval_minutes,live_enabled,youtube_video_url,request_author,request_author_track_id,active_jingle_id,active_jingle_started_at,playback_started_at,playlist_track_ids,playlist_enabled&id=eq.1",
   );
-  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null, active_jingle_id: null, active_jingle_started_at: null, playback_started_at: null, request_author: null, request_author_track_id: null };
+  const settings = settingsRows[0] || { custom_mode: false, selected_track_id: null, jingles_enabled: false, jingle_interval_minutes: 15, live_enabled: false, youtube_video_url: null, active_jingle_id: null, active_jingle_started_at: null, playback_started_at: null, request_author: null, request_author_track_id: null, playlist_track_ids: [], playlist_enabled: false };
   let track: RadioTrack | null = null;
   if (settings.selected_track_id) {
     const tracks = await request<RadioTrack[]>(
@@ -158,7 +160,16 @@ export async function fetchRadioState(): Promise<{ settings: RadioSettings; trac
     );
     track = tracks[0] || null;
   }
-  return { settings, track };
+  const playlistIds = Array.isArray(settings.playlist_track_ids) ? settings.playlist_track_ids : [];
+  let playlistTracks: RadioTrack[] = [];
+  if (playlistIds.length) {
+    const rows = await request<RadioTrack[]>(
+      `rest/v1/radio_tracks?select=id,title,storage_path,created_at&id=in.(${playlistIds.join(",")})`,
+    );
+    const byId = new Map(rows.map((item) => [item.id, item]));
+    playlistTracks = playlistIds.map((id) => byId.get(id)).filter((item): item is RadioTrack => Boolean(item));
+  }
+  return { settings, track, playlistTracks };
 }
 
 export async function fetchTracks(token: string): Promise<RadioTrack[]> {
