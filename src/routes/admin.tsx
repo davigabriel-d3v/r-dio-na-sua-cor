@@ -1691,7 +1691,7 @@ function AdminPage() {
                           <details className="rounded-xl border p-3">
                             <summary className="cursor-pointer text-sm font-semibold">Adicionar músicas da biblioteca</summary>
                             <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
-                              {tracks.filter((track) => !playlistTrackIds.includes(track.id)).map((track) => <label key={track.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-2 text-sm hover:bg-muted"><input type="checkbox" checked={false} onChange={() => togglePlaylistTrack(track.id)} className="h-4 w-4 accent-primary" /><span>{track.title}</span></label>)}
+                              {tracks.filter((track) => !playlistTrackIds.includes(track.id)).map((track) => <label key={track.id} className="grid w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)] items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"><input type="checkbox" checked={false} onChange={() => togglePlaylistTrack(track.id)} className="!static !m-0 !block h-4 w-4 shrink-0 justify-self-start accent-primary" style={{ position: "static", inset: "auto", margin: 0, transform: "none", alignSelf: "center" }} /><span className="min-w-0 break-words text-left leading-5">{track.title}</span></label>)}
                               {tracks.every((track) => playlistTrackIds.includes(track.id)) && <p className="text-xs text-muted-foreground">Todas as músicas já foram adicionadas.</p>}
                             </div>
                           </details>
