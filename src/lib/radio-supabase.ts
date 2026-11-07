@@ -688,6 +688,7 @@ export type RadioManagedUser = {
   role: "admin" | "user";
   created_at?: string;
   last_sign_in_at?: string | null;
+  avatar_url?: string | null;
 };
 
 export async function fetchRadioUsers(token: string): Promise<RadioManagedUser[]> {
