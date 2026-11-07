@@ -38,9 +38,33 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  const isChunkLoadError = /failed to fetch dynamically imported module|importing a module script failed|loading chunk [\\w-]+ failed/i.test(errorMessage);
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+
+  // Após uma publicação, uma aba pode manter o HTML antigo apontando para
+  // um arquivo JS que já não existe. Faz uma única recarga automática para
+  // buscar o HTML e os nomes de arquivos da versão atual, sem criar loop.
+  useEffect(() => {
+    if (!isChunkLoadError || typeof window === "undefined") return;
+    const retryKey = "radio-admin-chunk-reload";
+    try {
+      if (window.sessionStorage.getItem(retryKey) !== "1") {
+        window.sessionStorage.setItem(retryKey, "1");
+        window.location.reload();
+      }
+    } catch {
+      // Se o armazenamento estiver bloqueado, mantém a tela de erro e permite recarga manual.
+    }
+  }, [isChunkLoadError]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try { window.sessionStorage.removeItem("radio-admin-chunk-reload"); } catch {}
+  }, []);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
