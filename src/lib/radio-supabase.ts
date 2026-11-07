@@ -419,6 +419,13 @@ export function trackUrl(path: string): string {
   return `${SUPABASE_URL}/storage/v1/object/public/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+export async function advanceRadioPlaylist(expectedTrackId: string): Promise<boolean> {
+  return request<boolean>("rest/v1/rpc/advance_radio_playlist", {
+    method: "POST",
+    body: JSON.stringify({ p_expected_track_id: expectedTrackId }),
+  });
+}
+
 export async function updateRadioSettings(
   values: Partial<RadioSettings>,
   token: string,
