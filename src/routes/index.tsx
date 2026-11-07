@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import RadioPublicationsFeed from "@/components/RadioPublicationsFeed";
 import Reveal from "@/components/Reveal";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, type RadioProgram } from "@/lib/radio-supabase";
+import { fetchJingles, fetchRadioState, fetchSponsors, fetchRadioUpdates, requestLiveKitToken, submitMusicRequest, trackUrl, getRadioSession, isRadioAdmin, type RadioJingle, type RadioSponsor, type RadioUpdate, fetchYouTubeVideos, type RadioYouTubeVideo, fetchRadioPrograms, advanceRadioPlaylist, type RadioProgram } from "@/lib/radio-supabase";
 import { resolvePlaybackTarget, sameMediaSource, mediaPlaybackErrorMessage } from "@/lib/radio-playback-core";
 import { Play, Pause, Radio, Clock, Heart, MessageCircle, Music2, Home, ListMusic, Info, Download, Newspaper, Youtube, Share2, Volume2, VolumeX, ExternalLink } from "lucide-react";
 
@@ -226,6 +226,9 @@ function Index() {
   const playlistEnabledRef = useRef(false);
   const playlistCompletedRef = useRef(false);
   const playlistOrderKeyRef = useRef("");
+  const playlistTrackIdRef = useRef<string | null>(null);
+  const playlistStartedAtRef = useRef<string | null>(null);
+  const playlistAdvancePendingRef = useRef(false);
 
   // O player principal vive na rota raiz. Os listeners são instalados uma única
   // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
@@ -267,34 +270,25 @@ function Index() {
         }
       }, delay);
     };
-    // Avança a playlist tanto ao terminar normalmente quanto quando um
-    // arquivo não puder ser carregado/decodificado. Assim uma faixa defeituosa
-    // não deixa o player parado no meio da programação.
-    const advancePlaylist = () => {
-      if (playlistEnabledRef.current && playlistTracksRef.current.length && !playlistCompletedRef.current) {
-        const nextIndex = playlistIndexRef.current + 1;
-        const nextTrack = playlistTracksRef.current[nextIndex];
-        if (nextTrack) {
-          playlistIndexRef.current = nextIndex;
-          activeTrackId.current = nextTrack.id;
-          endedTrackId.current = null;
-          const nextUrl = trackUrl(nextTrack.storage_path);
-          audioSourceRef.current = nextUrl;
-          setAudioSource(nextUrl);
-          setTrackTitle(nextTrack.title);
-          return true;
-        }
-        playlistCompletedRef.current = true;
-      }
-      endedTrackId.current = activeTrackId.current;
-      audioSourceRef.current = STREAM_URL;
-      setAudioSource(STREAM_URL);
-      setTrackTitle("Rádio ao vivo");
-      return false;
-    };
+    // O banco é a fonte única da faixa atual. Um único RPC transacional
+    // avança a playlist; todos os ouvintes recebem a mesma faixa e horário.
     const onEnded = () => {
+      const expectedTrackId = playlistTrackIdRef.current || activeTrackId.current;
+      if (audioSourceRef.current !== STREAM_URL && playlistEnabledRef.current && expectedTrackId && !playlistAdvancePendingRef.current) {
+        playlistAdvancePendingRef.current = true;
+        void advanceRadioPlaylist(expectedTrackId).catch((error) => {
+          console.error("[radio-playback] Não foi possível sincronizar o avanço da playlist:", error);
+          setAviso("Não foi possível sincronizar a próxima música. Verifique sua conexão.");
+        }).finally(() => {
+          playlistAdvancePendingRef.current = false;
+        });
+        return;
+      }
       if (audioSourceRef.current !== STREAM_URL) {
-        advancePlaylist();
+        endedTrackId.current = activeTrackId.current;
+        audioSourceRef.current = STREAM_URL;
+        setAudioSource(STREAM_URL);
+        setTrackTitle("Rádio ao vivo");
       } else {
         recoverStream();
       }
@@ -406,13 +400,24 @@ function Index() {
         const playlistKey = (settings.playlist_track_ids || []).join("|");
         if (playlistKey !== playlistOrderKeyRef.current) {
           playlistOrderKeyRef.current = playlistKey;
-          const currentIndex = playlistTracks.findIndex((item) => item.id === activeTrackId.current);
-          const selectedIndex = playlistTracks.findIndex((item) => item.id === settings.selected_track_id);
-          playlistIndexRef.current = currentIndex >= 0 ? currentIndex : Math.max(0, selectedIndex);
           playlistCompletedRef.current = false;
         }
         playlistTracksRef.current = playlistTracks;
         playlistEnabledRef.current = Boolean(settings.playlist_enabled && playlistTracks.length);
+        const serverTrackIndex = playlistTracks.findIndex((item) => item.id === settings.selected_track_id);
+        if (playlistEnabledRef.current && serverTrackIndex >= 0) {
+          playlistIndexRef.current = serverTrackIndex;
+          if (playlistTrackIdRef.current !== settings.selected_track_id) {
+            playlistTrackIdRef.current = settings.selected_track_id;
+            endedTrackId.current = null;
+            playlistCompletedRef.current = false;
+          }
+          playlistStartedAtRef.current = settings.playback_started_at || null;
+        } else if (!playlistEnabledRef.current) {
+          playlistTrackIdRef.current = null;
+          playlistStartedAtRef.current = null;
+          playlistAdvancePendingRef.current = false;
+        }
         const orderedJingles = jingles.filter((item) => item.enabled !== false).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id));
         const orderKey = orderedJingles.map((item) => item.id).join("|");
         if (orderKey !== autoJingleOrderKey.current) {
@@ -496,13 +501,27 @@ function Index() {
           }
         }
         const queuedTrack = settings.playlist_enabled && playlistTracks.length
-          ? playlistTracks[playlistIndexRef.current] || playlistTracks[0]
+          ? playlistTracks.find((item) => item.id === settings.selected_track_id) || null
           : null;
         const effectiveTrack = queuedTrack || track;
         const playbackSettings = queuedTrack ? { ...settings, selected_track_id: queuedTrack.id } : settings;
         const target = playlistCompletedRef.current && settings.playlist_enabled
           ? { mode: "live" as const, title: "Rádio ao vivo", trackId: null, youtubeId: null, storagePath: null, cacheKey: null }
           : resolvePlaybackTarget(playbackSettings, effectiveTrack);
+        // Corrige diferenças de relógio/buffer entre ouvintes enquanto a faixa
+        // é a mesma. O relógio do servidor determina o ponto correto da música.
+        if (playlistEnabledRef.current && playlistStartedAtRef.current && target.mode === "library" && audio.current) {
+          const startedAt = Date.parse(playlistStartedAtRef.current);
+          const player = audio.current;
+          if (Number.isFinite(startedAt) && sameMediaSource(player.currentSrc || player.src, trackUrl(effectiveTrack?.storage_path || "")) && player.readyState >= 1) {
+            const elapsed = Math.max(0, (Date.now() - startedAt) / 1000);
+            const duration = Number.isFinite(player.duration) ? player.duration : 0;
+            const desired = duration > 0 ? Math.min(elapsed, Math.max(0, duration - 0.5)) : elapsed;
+            if (Math.abs(player.currentTime - desired) > 2.5) {
+              try { player.currentTime = desired; } catch {}
+            }
+          }
+        }
         if (target.mode === "youtube" && target.youtubeId) {
           // Só reinicializa o modo quando o ID do vídeo realmente muda.
           if (youtubeMusicIdRef.current !== target.youtubeId) {
@@ -656,6 +675,17 @@ function Index() {
       restored = true;
       player.removeEventListener("loadedmetadata", restoreSavedPosition);
       try {
+        // Em playlist, a posição vem do relógio compartilhado do servidor,
+        // nunca do localStorage individual deste aparelho.
+        if (playlistEnabledRef.current && playlistStartedAtRef.current) {
+          const startedAt = Date.parse(playlistStartedAtRef.current);
+          if (Number.isFinite(startedAt)) {
+            const elapsed = Math.max(0, (Date.now() - startedAt) / 1000);
+            const duration = Number.isFinite(player.duration) ? player.duration : 0;
+            player.currentTime = duration > 0 ? Math.min(elapsed, Math.max(0, duration - 0.5)) : elapsed;
+          }
+          return;
+        }
         const raw = window.localStorage.getItem("radio_custom_playback_state");
         const saved = raw ? JSON.parse(raw) as { source?: string; currentTime?: number; wasPlaying?: boolean; savedAt?: number } : null;
         if (!saved?.source || !sameMediaSource(saved.source, nextSource)) return;
