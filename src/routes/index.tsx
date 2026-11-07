@@ -311,12 +311,19 @@ function Index() {
         readyState: persistentAudio.readyState,
         networkState: persistentAudio.networkState,
       });
-      if (playlistEnabledRef.current && playlistTracksRef.current.length) {
+      if (playlistEnabledRef.current && playlistTrackIdRef.current && !playlistAdvancePendingRef.current) {
         const skipped = playlistTracksRef.current[playlistIndexRef.current];
-        const advanced = advancePlaylist();
-        setAviso(advanced
-          ? `Não foi possível reproduzir "${skipped?.title || "esta música"}". Pulando para a próxima faixa.`
-          : `A última música da playlist não pôde ser reproduzida. Voltando à transmissão ao vivo.`);
+        playlistAdvancePendingRef.current = true;
+        void advanceRadioPlaylist(playlistTrackIdRef.current).then((advanced) => {
+          setAviso(advanced
+            ? `Não foi possível reproduzir "${skipped?.title || "esta música"}". Pulando para a próxima faixa para todos os ouvintes.`
+            : "A playlist já foi atualizada por outro ouvinte. Sincronizando a reprodução.");
+        }).catch((error) => {
+          console.error("[radio-playback] Falha ao pular faixa com erro:", error);
+          setAviso("Não foi possível avançar a playlist sincronizada. Verifique sua conexão.");
+        }).finally(() => {
+          playlistAdvancePendingRef.current = false;
+        });
         return;
       }
       playingRef.current = false;
