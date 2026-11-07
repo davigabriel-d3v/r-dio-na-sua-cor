@@ -61,11 +61,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     }
   }, [isChunkLoadError]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try { window.sessionStorage.removeItem("radio-admin-chunk-reload"); } catch {}
-  }, []);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -117,6 +112,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // A aplicação chegou a montar com sucesso; limpa a trava da tentativa de recuperação.
+  useEffect(() => {
+    try { window.sessionStorage.removeItem("radio-admin-chunk-reload"); } catch {}
+  }, []);
   const [persistentYouTubeId, setPersistentYouTubeId] = useState("");
   const [radioIsPlaying, setRadioIsPlaying] = useState(false);
   const [radioHasSource, setRadioHasSource] = useState(false);
