@@ -1436,7 +1436,7 @@ function AdminPage() {
                           <tbody>
                             {managedUsers.map((managedUser) => (
                               <tr key={managedUser.id} className="border-b last:border-0">
-                                <td className="px-3 py-4 font-medium">{managedUser.email || "E-mail não informado"}</td>
+                                <td className="px-3 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted text-sm font-bold text-muted-foreground">{managedUser.avatar_url ? <img src={managedUser.avatar_url} alt="Foto de perfil" className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" /> : <span>{(managedUser.email || "?").trim().charAt(0).toUpperCase()}</span>}</div><span className="font-medium">{managedUser.email || "E-mail não informado"}</span></div></td>
                                 <td className="px-3 py-4 text-muted-foreground">{managedUser.created_at ? new Date(managedUser.created_at).toLocaleDateString("pt-BR") : "—"}</td>
                                 <td className="px-3 py-4">
                                   {editingUserId === managedUser.id ? (
