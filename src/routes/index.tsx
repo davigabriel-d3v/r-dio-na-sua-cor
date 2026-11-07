@@ -563,7 +563,7 @@ function Index() {
           setYoutubeMusicId("");
           if (target.mode === "live") endedTrackId.current = null;
           if (!sameMediaSource(audio.current?.src, STREAM_URL)) setAudioSource(STREAM_URL);
-          setTrackTitle(target.mode === "library" ? "Rádio ao vivo" : target.title);
+          setTrackTitle(target.mode === "live" ? (settings.main_text?.trim() || "AO VIVO") : target.mode === "library" ? "Rádio ao vivo" : target.title);
         }
       } catch {
         // Se o Supabase estiver indisponível, a transmissão ao vivo continua como alternativa.
