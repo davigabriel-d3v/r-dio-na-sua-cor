@@ -149,7 +149,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "site">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "content" | "site">("overview");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
@@ -213,6 +213,7 @@ function AdminPage() {
   const [programDays, setProgramDays] = useState("Todos os dias");
   const [programPublished, setProgramPublished] = useState(true);
   const [siteFrameVersion, setSiteFrameVersion] = useState(0);
+  const [mainText, setMainText] = useState("AO VIVO");
 
   useEffect(() => {
     const savedSection = readAdminPreference("radio-admin-active-section");
@@ -323,6 +324,7 @@ function AdminPage() {
     setPlaybackSource(savedSource);
     setActivePlaybackSource(savedSource);
     setLiveBroadcasting(radioState.settings.live_enabled);
+    setMainText(radioState.settings.main_text?.trim() || "AO VIVO");
     setRequestAuthor(radioState.settings.request_author || "");
     try { const renewal = await fetchRadioRenewalInfo(); setSiteStatus(renewal.status); setRenewalDate(renewal.expires_at || ""); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar o status do site."); }
   };
@@ -1070,6 +1072,19 @@ function AdminPage() {
     }
   };
 
+  const saveMainText = async () => {
+    if (!session || loading) return;
+    const cleanText = mainText.trim();
+    if (!cleanText) { setError("Informe o texto principal."); return; }
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({ main_text: cleanText }, session.access_token);
+      setMainText(cleanText);
+      setMessage("Texto principal atualizado no site.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível salvar o texto principal."); }
+    finally { setLoading(false); }
+  };
+
   const logout = () => {
     saveRadioSession(null);
     setSession(null);
@@ -1140,6 +1155,7 @@ function AdminPage() {
                   { id: "visitors", label: "Pessoas conectadas", detail: `${radioVisitors.length + simulatedListeners.length} online`, icon: Users },
                   { id: "access", label: "Acesso +", detail: "Criar contas e permissões", icon: UserPlus },
                   { id: "sharing", label: "Compartilhamento", detail: "Link da rádio e aplicativo", icon: Globe },
+                  { id: "content", label: "Conteúdo do site", detail: "Texto principal do player", icon: Pencil },
                   { id: "site", label: "Site dentro do painel", detail: "Navegue pelo site sem sair do admin", icon: Globe },
                 ] as const).map((item) => {
                   const Icon = item.icon;
@@ -1183,6 +1199,20 @@ function AdminPage() {
 
             <div className="min-w-0 space-y-6">
 
+
+              {activeSection === "content" && (
+                <section className="max-w-3xl rounded-2xl border bg-card p-6 shadow-sm md:p-8">
+                  <div className="mb-6 flex items-start gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Pencil className="h-6 w-6" /></div>
+                    <div><h2 className="text-xl font-bold">Conteúdo do site</h2><p className="mt-1 text-sm text-muted-foreground">Personalize o texto principal exibido no player da página pública quando a rádio estiver ao vivo.</p></div>
+                  </div>
+                  <label className="block text-sm font-semibold">Texto principal
+                    <input type="text" maxLength={80} value={mainText} onChange={event => setMainText(event.target.value)} placeholder="AO VIVO" className="mt-2 w-full rounded-xl border bg-background px-4 py-3 font-normal" />
+                  </label>
+                  <p className="mt-2 text-xs text-muted-foreground">Padrão: AO VIVO. O texto aparece para todos os visitantes.</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={loading} onClick={() => void saveMainText()} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{loading ? "Salvando..." : "Salvar texto principal"}</button><span className="text-sm text-muted-foreground">Prévia: <strong className="text-foreground">{mainText.trim() || "AO VIVO"}</strong></span></div>
+                </section>
+              )}
 
               {activeSection === "site" && (
                 <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
