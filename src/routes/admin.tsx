@@ -217,7 +217,7 @@ function AdminPage() {
 
   useEffect(() => {
     const savedSection = readAdminPreference("radio-admin-active-section");
-    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "site"];
+    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "content", "site"];
     if (validSections.includes(savedSection || "")) setActiveSection(savedSection as typeof activeSection);
     setLibraryDefault(readAdminPreference("radio-playback-library-default") === "true");
     setUseLibrarySections(readAdminPreference("radio-playback-use-library-sections") !== "false");
