@@ -229,6 +229,7 @@ function Index() {
   const playlistTrackIdRef = useRef<string | null>(null);
   const playlistStartedAtRef = useRef<string | null>(null);
   const playlistAdvancePendingRef = useRef(false);
+  const playlistContinueAfterAdvanceRef = useRef(false);
 
   // O player principal vive na rota raiz. Os listeners são instalados uma única
   // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
@@ -276,7 +277,9 @@ function Index() {
       const expectedTrackId = playlistTrackIdRef.current || activeTrackId.current;
       if (audioSourceRef.current !== STREAM_URL && playlistEnabledRef.current && expectedTrackId && !playlistAdvancePendingRef.current) {
         playlistAdvancePendingRef.current = true;
+        playlistContinueAfterAdvanceRef.current = true;
         void advanceRadioPlaylist(expectedTrackId).catch((error) => {
+          playlistContinueAfterAdvanceRef.current = false;
           console.error("[radio-playback] Não foi possível sincronizar o avanço da playlist:", error);
           setAviso("Não foi possível sincronizar a próxima música. Verifique sua conexão.");
         }).finally(() => {
@@ -314,11 +317,13 @@ function Index() {
       if (playlistEnabledRef.current && playlistTrackIdRef.current && !playlistAdvancePendingRef.current) {
         const skipped = playlistTracksRef.current[playlistIndexRef.current];
         playlistAdvancePendingRef.current = true;
+        playlistContinueAfterAdvanceRef.current = true;
         void advanceRadioPlaylist(playlistTrackIdRef.current).then((advanced) => {
           setAviso(advanced
             ? `Não foi possível reproduzir "${skipped?.title || "esta música"}". Pulando para a próxima faixa para todos os ouvintes.`
             : "A playlist já foi atualizada por outro ouvinte. Sincronizando a reprodução.");
         }).catch((error) => {
+          playlistContinueAfterAdvanceRef.current = false;
           console.error("[radio-playback] Falha ao pular faixa com erro:", error);
           setAviso("Não foi possível avançar a playlist sincronizada. Verifique sua conexão.");
         }).finally(() => {
@@ -656,14 +661,16 @@ function Index() {
       // Troca de volta para a transmissão ao vivo sem interromper a navegação.
       const currentLiveSource = player.getAttribute("src") || player.src;
       if (!sameMediaSource(currentLiveSource, STREAM_URL)) {
-        const shouldResumeLive = playingRef.current && !liveEnabledRef.current;
+        const shouldResumeLive = (playingRef.current || playlistContinueAfterAdvanceRef.current) && !liveEnabledRef.current;
         player.src = STREAM_URL;
         player.load();
         if (shouldResumeLive) {
           void player.play().then(() => {
+            playlistContinueAfterAdvanceRef.current = false;
             playingRef.current = true;
             setPlaying(true);
           }).catch(() => {
+            playlistContinueAfterAdvanceRef.current = false;
             playingRef.current = false;
             setPlaying(false);
           });
@@ -672,7 +679,7 @@ function Index() {
       return;
     }
     if (sameMediaSource(currentSource, nextSource)) return;
-    const shouldResume = playingRef.current && !youtubeMusicIdRef.current && !liveEnabledRef.current;
+    const shouldResume = (playingRef.current || playlistContinueAfterAdvanceRef.current) && !youtubeMusicIdRef.current && !liveEnabledRef.current;
 
     // Registra o listener antes de trocar a fonte/carregar. Em arquivos já em
     // cache, loadedmetadata pode chegar muito rápido e não pode ser perdido.
@@ -719,9 +726,11 @@ function Index() {
 
     if (shouldResume) {
       void player.play().then(() => {
+        playlistContinueAfterAdvanceRef.current = false;
         playingRef.current = true;
         setPlaying(true);
       }).catch((error) => {
+        playlistContinueAfterAdvanceRef.current = false;
         if (error instanceof DOMException && error.name === "AbortError") return;
         playingRef.current = false;
         setPlaying(false);
