@@ -63,6 +63,7 @@ Deno.serve(async (req: Request) => {
           role: String(user.email || "").toLowerCase() === "admin@gmail.com" || adminIds.has(user.id) ? "admin" : "user",
           created_at: user.created_at,
           last_sign_in_at: user.last_sign_in_at || null,
+          avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || user.user_metadata?.photo_url || null,
         })).sort((a, b) => a.email.localeCompare(b.email)),
       }, { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
