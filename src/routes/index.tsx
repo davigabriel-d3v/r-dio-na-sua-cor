@@ -350,6 +350,12 @@ function Index() {
     };
     const onPause = () => {
       if (persistentAudio.paused) setIsConnecting(false);
+      // Ao terminar uma faixa, alguns navegadores disparam "pause" antes de
+      // "ended". Não podemos interpretar essa pausa técnica como clique do ouvinte.
+      if (playlistEnabledRef.current && (persistentAudio.ended || playlistAdvancePendingRef.current || playlistContinueAfterAdvanceRef.current)) {
+        playlistContinueAfterAdvanceRef.current = true;
+        return;
+      }
       // Ignora o evento pause atrasado que o navegador emite ao trocar de fonte.
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
       if (!liveEnabledRef.current && persistentAudio.readyState > 0 && sameMediaSource(actualSource, audioSourceRef.current)) {
@@ -730,8 +736,26 @@ function Index() {
         playingRef.current = true;
         setPlaying(true);
       }).catch((error) => {
+        // load()/troca rápida de fonte pode abortar a primeira tentativa de play().
+        // Mantém a intenção de tocar e tenta novamente quando o novo áudio estiver pronto.
+        if (error instanceof DOMException && error.name === "AbortError") {
+          const retryWhenReady = () => {
+            if (!playlistContinueAfterAdvanceRef.current || !sameMediaSource(player.currentSrc || player.src, nextSource)) return;
+            void player.play().then(() => {
+              playlistContinueAfterAdvanceRef.current = false;
+              playingRef.current = true;
+              setPlaying(true);
+            }).catch((retryError) => {
+              if (retryError instanceof DOMException && retryError.name === "AbortError") return;
+              playlistContinueAfterAdvanceRef.current = false;
+              playingRef.current = false;
+              setPlaying(false);
+            });
+          };
+          player.addEventListener("canplay", retryWhenReady, { once: true });
+          return;
+        }
         playlistContinueAfterAdvanceRef.current = false;
-        if (error instanceof DOMException && error.name === "AbortError") return;
         playingRef.current = false;
         setPlaying(false);
       });
