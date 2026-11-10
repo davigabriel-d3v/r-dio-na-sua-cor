@@ -175,6 +175,7 @@ function AdminPage() {
   const [savingUserRole, setSavingUserRole] = useState(false);
   const [radioVisitors, setRadioVisitors] = useState<RadioVisitorPresence[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
+  const [visitorClock, setVisitorClock] = useState(() => new Date());
   const [simulatedListeners, setSimulatedListeners] = useState<RadioSimulatedListener[]>([]);
   const [fakeListenersOpen, setFakeListenersOpen] = useState(false);
   const [siteStatusSectionOpen, setSiteStatusSectionOpen] = useState(false);
@@ -251,6 +252,11 @@ function AdminPage() {
     }, 20000);
     return () => window.clearInterval(interval);
   }, [session?.access_token, activeSection]);
+  useEffect(() => {
+    const interval = window.setInterval(() => setVisitorClock(new Date()), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     if (!session || (activeSection !== "visitors" && activeSection !== "overview")) return;
     let mounted = true;
@@ -1355,7 +1361,7 @@ function AdminPage() {
                       <div className="mt-5 rounded-xl border border-dashed p-8 text-center"><Globe className="mx-auto h-8 w-8 text-muted-foreground" /><h3 className="mt-3 font-bold">Nenhum visitante ativo encontrado</h3><p className="mt-1 text-sm text-muted-foreground">Quando alguém abrir o site, aparecerá aqui em alguns segundos.</p></div>
                     ) : (
                       <div className="mt-5 space-y-3">
-                        {simulatedListeners.map((simulated) => (<article key={simulated.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {simulated.code.replace(/^OUV-/, "")}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">/</span></p></div></div><div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Ativo agora</p></div></article>))}
+                        {simulatedListeners.map((simulated) => (<article key={simulated.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {simulated.code.replace(/^OUV-/, "")}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">/</span></p></div></div><div className="text-sm text-muted-foreground"><span className="font-semibold text-emerald-600">● Online</span><p className="mt-1">Visto por último: {visitorClock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</p></div></article>))}
                         {radioVisitors.map((visitor) => (
                           <article key={visitor.visitor_id} className="flex flex-col gap-3 rounded-xl border border p-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /></div><div><p className="font-bold">Visitante · {visitor.visitor_id.slice(0, 8).toUpperCase()}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Globe className="h-3.5 w-3.5" />Página: <span className="font-medium text-foreground">{visitor.page_path}</span></p></div></div>
