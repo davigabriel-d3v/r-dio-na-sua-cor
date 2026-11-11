@@ -1472,7 +1472,7 @@ function AdminPage() {
                                       }} className="rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-50">{savingUserRole ? "Salvando..." : "Salvar"}</button>
                                     </> : <>
                                       <button type="button" onClick={() => { setEditingUserId(managedUser.id); setEditingUserRole(managedUser.role); }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold hover:bg-muted"><Pencil className="h-4 w-4" />Editar</button>
-                                      {managedUser.id !== session?.user.id && <button type="button" disabled={deletingUserId !== null} onClick={async () => {
+                                      {managedUser.id !== session?.user.id && managedUser.email.trim().toLowerCase() !== "admin@gmail.com" && <button type="button" disabled={deletingUserId !== null} onClick={async () => {
                                         if (!session) return;
                                         const deletePassword = managedUser.role === "admin" ? window.prompt(`Digite a senha de segurança para excluir o administrador ${managedUser.email}:`) : "";
                                         if (managedUser.role === "admin" && deletePassword === null) return;
