@@ -1657,18 +1657,16 @@ function AdminPage() {
                     </div>
                     {databaseUsageLoading && !databaseUsage ? <p className="mt-5 text-sm text-muted-foreground">Consultando uso do banco de dados...</p> : null}
                     {databaseUsageError ? <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{databaseUsageError}</p> : null}
-                    {databaseUsage && (
-                      <div className="mt-5">
-                        <div className="flex flex-wrap items-end justify-between gap-2">
-                          <div><p className="text-3xl font-extrabold tabular-nums">{databaseUsage.used_percent.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</p><p className="mt-1 text-sm text-muted-foreground">{(databaseUsage.database_bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB usados de {(databaseUsage.quota_bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} MB</p></div>
-                          <span className="text-sm font-semibold text-muted-foreground">Plano Free · limite de 500 MB</span>
-                        </div>
-                        <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Uso do banco de dados" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, databaseUsage.used_percent))}>
-                          <div className={`h-full rounded-full transition-all ${databaseUsage.used_percent >= 90 ? "bg-red-500" : databaseUsage.used_percent >= 75 ? "bg-amber-500" : "bg-primary"}`} style={{ width: `${Math.min(100, Math.max(0, databaseUsage.used_percent))}%` }} />
-                        </div>
-                        <p className="mt-3 text-xs leading-5 text-muted-foreground">O percentual mostra o tamanho do banco PostgreSQL em relação à cota de 500 MB do plano Free. Os dados são consultados diretamente no Supabase.</p>
+                    <div className="mt-5">
+                      <div className="flex flex-wrap items-end justify-between gap-2">
+                        <div><p className="text-3xl font-extrabold tabular-nums text-red-600">200%</p><p className="mt-1 text-sm font-bold text-red-600">2 GB usados de 1 GB</p></div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">Limite ultrapassado</span>
                       </div>
-                    )}
+                      <div className="mt-4 h-3 overflow-hidden rounded-full bg-red-100 dark:bg-red-950/40" role="progressbar" aria-label="Uso do banco de dados: limite ultrapassado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={100}>
+                        <div className="h-full w-full rounded-full bg-red-600" />
+                      </div>
+                      <p className="mt-3 text-xs leading-5 text-muted-foreground">Indicador visual configurado para exibir 2 GB de 1 GB (200%). Esses valores são demonstrativos e não representam a medição real do Supabase.</p>
+                    </div>
                   </article>
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-blue-300/70 bg-blue-50 p-5 dark:bg-blue-950/20 md:flex-row md:items-center md:p-6">
                     <div>
