@@ -102,38 +102,26 @@ Deno.serve(async (req: Request) => {
 
     if (action === "delete") {
       const userId = String(body.userId || "").trim();
+      const deletePassword = String(body.deletePassword || "");
       if (!userId) return Response.json({ error: "Informe o usuário que deseja excluir." }, { status: 400, headers: corsHeaders });
       if (userId === caller.id) return Response.json({ error: "Você não pode excluir a própria conta enquanto estiver usando o painel." }, { status: 400, headers: corsHeaders });
+
       const targetResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
         headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
       });
       const targetData = await targetResponse.json();
       if (!targetResponse.ok || !targetData.id) return Response.json({ error: "Usuário não encontrado." }, { status: 404, headers: corsHeaders });
-      if (String(targetData.email || "").toLowerCase() === "admin@gmail.com") return Response.json({ error: "A conta principal não pode ser excluída por este painel." }, { status: 400, headers: corsHeaders });
+
       const targetRoleResponse = await fetch(`${supabaseUrl}/rest/v1/radio_admins?select=user_id&user_id=eq.${encodeURIComponent(userId)}`, {
         headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
       });
       if (!targetRoleResponse.ok) return Response.json({ error: "Não foi possível verificar a permissão do usuário." }, { status: 502, headers: corsHeaders });
       const targetRoles = await targetRoleResponse.json();
-      if (Array.isArray(targetRoles) && targetRoles.length > 0) {
-        const allRolesResponse = await fetch(`${supabaseUrl}/rest/v1/radio_admins?select=user_id`, {
-          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-        });
-        if (!allRolesResponse.ok) return Response.json({ error: "Não foi possível verificar os administradores cadastrados." }, { status: 502, headers: corsHeaders });
-        const allRoles = await allRolesResponse.json();
-        const primaryUserResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=100`, {
-          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-        });
-        if (!primaryUserResponse.ok) return Response.json({ error: "Não foi possível verificar a conta principal." }, { status: 502, headers: corsHeaders });
-        const primaryUserData = await primaryUserResponse.json();
-        const primaryUserId = (Array.isArray(primaryUserData.users) ? primaryUserData.users : [])
-          .find((user: { email?: string; id: string }) => String(user.email || "").toLowerCase() === "admin@gmail.com")?.id;
-        const otherAdminIds = new Set((Array.isArray(allRoles) ? allRoles : [])
-          .map((row: { user_id: string }) => row.user_id)
-          .filter((id: string) => id !== primaryUserId));
-        const adminCount = otherAdminIds.size + (primaryUserId ? 1 : 0);
-        if (adminCount <= 1) return Response.json({ error: "Não é possível excluir o último administrador da rádio." }, { status: 400, headers: corsHeaders });
+      const targetIsAdmin = String(targetData.email || "").toLowerCase() === "admin@gmail.com" || (Array.isArray(targetRoles) && targetRoles.length > 0);
+      if (targetIsAdmin && deletePassword !== "2240") {
+        return Response.json({ error: "Senha de segurança incorreta. Para excluir um administrador, informe a senha correta." }, { status: 403, headers: corsHeaders });
       }
+
       const deleteResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
         method: "DELETE",
         headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
