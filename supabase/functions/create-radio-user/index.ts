@@ -111,6 +111,9 @@ Deno.serve(async (req: Request) => {
       });
       const targetData = await targetResponse.json();
       if (!targetResponse.ok || !targetData.id) return Response.json({ error: "Usuário não encontrado." }, { status: 404, headers: corsHeaders });
+      if (String(targetData.email || "").toLowerCase() === "admin@gmail.com") {
+        return Response.json({ error: "A conta principal admin@gmail.com é protegida e não pode ser excluída." }, { status: 403, headers: corsHeaders });
+      }
 
       const targetRoleResponse = await fetch(`${supabaseUrl}/rest/v1/radio_admins?select=user_id&user_id=eq.${encodeURIComponent(userId)}`, {
         headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
