@@ -40,6 +40,27 @@ export type RadioJingle = {
 export type RadioSiteStatus = "lancado" | "vencido";
 export type RadioRenewalInfo = { status: RadioSiteStatus; expires_at: string | null; renewal_url: string };
 
+export type RadioDatabaseUsage = {
+  database_bytes: number;
+  quota_bytes: number;
+  used_percent: number;
+};
+
+export async function fetchRadioDatabaseUsage(token: string): Promise<RadioDatabaseUsage> {
+  const rows = await request<RadioDatabaseUsage[]>(
+    "rest/v1/rpc/radio_admin_database_usage",
+    { method: "POST", body: JSON.stringify({}) },
+    token,
+  );
+  if (!Array.isArray(rows) || !rows[0]) throw new Error("Não foi possível consultar o uso do banco de dados.");
+  return {
+    database_bytes: Number(rows[0].database_bytes),
+    quota_bytes: Number(rows[0].quota_bytes),
+    used_percent: Number(rows[0].used_percent),
+  };
+}
+
+
 export async function fetchRadioRenewalInfo(): Promise<RadioRenewalInfo> {
   const rows = await request<RadioRenewalInfo[]>("rest/v1/radio_site_status?select=status,expires_at,renewal_url&id=eq.1");
   return { status: rows[0]?.status === "vencido" ? "vencido" : "lancado", expires_at: rows[0]?.expires_at ?? null, renewal_url: rows[0]?.renewal_url || "https://pay.lowify.com.br/checkout?product_id=VxjFnE" };
