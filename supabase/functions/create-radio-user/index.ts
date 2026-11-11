@@ -121,8 +121,17 @@ Deno.serve(async (req: Request) => {
         });
         if (!allRolesResponse.ok) return Response.json({ error: "Não foi possível verificar os administradores cadastrados." }, { status: 502, headers: corsHeaders });
         const allRoles = await allRolesResponse.json();
-        const primaryListed = Array.isArray(allRoles) && allRoles.some((row: { user_id: string }) => row.user_id === caller.id);
-        const adminCount = (Array.isArray(allRoles) ? allRoles.length : 0) + (primaryListed ? 0 : 1);
+        const primaryUserResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=100`, {
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+        });
+        if (!primaryUserResponse.ok) return Response.json({ error: "Não foi possível verificar a conta principal." }, { status: 502, headers: corsHeaders });
+        const primaryUserData = await primaryUserResponse.json();
+        const primaryUserId = (Array.isArray(primaryUserData.users) ? primaryUserData.users : [])
+          .find((user: { email?: string; id: string }) => String(user.email || "").toLowerCase() === "admin@gmail.com")?.id;
+        const otherAdminIds = new Set((Array.isArray(allRoles) ? allRoles : [])
+          .map((row: { user_id: string }) => row.user_id)
+          .filter((id: string) => id !== primaryUserId));
+        const adminCount = otherAdminIds.size + (primaryUserId ? 1 : 0);
         if (adminCount <= 1) return Response.json({ error: "Não é possível excluir o último administrador da rádio." }, { status: 400, headers: corsHeaders });
       }
       const deleteResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
