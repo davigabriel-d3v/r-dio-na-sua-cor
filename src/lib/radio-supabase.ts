@@ -712,11 +712,11 @@ export async function updateRadioUserRole(userId: string, role: "admin" | "user"
   if (!response.ok) throw new Error(data.error || "Não foi possível alterar a permissão.");
 }
 
-export async function deleteRadioUser(userId: string, token: string): Promise<void> {
+export async function deleteRadioUser(userId: string, token: string, deletePassword = ""): Promise<void> {
   const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "delete", userId }),
+    body: JSON.stringify({ action: "delete", userId, deletePassword }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Não foi possível excluir o usuário.");
