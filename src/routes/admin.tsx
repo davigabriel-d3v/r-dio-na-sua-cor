@@ -1665,7 +1665,6 @@ function AdminPage() {
                       <div className="mt-4 h-3 overflow-hidden rounded-full bg-red-100 dark:bg-red-950/40" role="progressbar" aria-label="Uso do banco de dados: limite ultrapassado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={100}>
                         <div className="h-full w-full rounded-full bg-red-600" />
                       </div>
-                      <p className="mt-3 text-xs leading-5 text-muted-foreground">Indicador visual configurado para exibir 2 GB de 1 GB (200%). Esses valores são demonstrativos e não representam a medição real do Supabase.</p>
                     </div>
                   </article>
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-blue-300/70 bg-blue-50 p-5 dark:bg-blue-950/20 md:flex-row md:items-center md:p-6">
