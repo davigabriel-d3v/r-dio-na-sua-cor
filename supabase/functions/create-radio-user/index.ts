@@ -118,8 +118,9 @@ Deno.serve(async (req: Request) => {
       if (!targetRoleResponse.ok) return Response.json({ error: "Não foi possível verificar a permissão do usuário." }, { status: 502, headers: corsHeaders });
       const targetRoles = await targetRoleResponse.json();
       const targetIsAdmin = String(targetData.email || "").toLowerCase() === "admin@gmail.com" || (Array.isArray(targetRoles) && targetRoles.length > 0);
-      if (targetIsAdmin && deletePassword !== "2240") {
-        return Response.json({ error: "Senha de segurança incorreta. Para excluir um administrador, informe a senha correta." }, { status: 403, headers: corsHeaders });
+      const expectedDeletePassword = Deno.env.get("RADIO_ADMIN_DELETE_PASSWORD");
+      if (targetIsAdmin && (!expectedDeletePassword || deletePassword !== expectedDeletePassword)) {
+        return Response.json({ error: "Senha de segurança incorreta ou não configurada. Para excluir um administrador, informe a senha correta." }, { status: 403, headers: corsHeaders });
       }
 
       const deleteResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
