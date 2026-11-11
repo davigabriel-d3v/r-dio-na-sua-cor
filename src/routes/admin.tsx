@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import PlaybackModeSelector from "@/components/PlaybackModeSelector";
-import { Component, useEffect, useRef, useState, type ErrorInfo, type FormEvent, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock, Database } from "lucide-react";
 import {
   deleteTrack,
@@ -264,7 +264,7 @@ function AdminPage() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const refreshDatabaseUsage = async () => {
+  const refreshDatabaseUsage = useCallback(async () => {
     if (!session) return;
     setDatabaseUsageLoading(true);
     setDatabaseUsageError("");
@@ -275,12 +275,12 @@ function AdminPage() {
     } finally {
       setDatabaseUsageLoading(false);
     }
-  };
+  }, [session?.access_token]);
 
   useEffect(() => {
     if (activeSection !== "renewal" || !session) return;
     void refreshDatabaseUsage();
-  }, [activeSection, session?.access_token]);
+  }, [activeSection, refreshDatabaseUsage, session]);
 
   useEffect(() => {
     if (!session || (activeSection !== "visitors" && activeSection !== "overview")) return;
