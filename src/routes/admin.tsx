@@ -1472,11 +1472,14 @@ function AdminPage() {
                                       }} className="rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-50">{savingUserRole ? "Salvando..." : "Salvar"}</button>
                                     </> : <>
                                       <button type="button" onClick={() => { setEditingUserId(managedUser.id); setEditingUserRole(managedUser.role); }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold hover:bg-muted"><Pencil className="h-4 w-4" />Editar</button>
-                                      {managedUser.email?.toLowerCase() !== "admin@gmail.com" && managedUser.id !== session?.user.id && <button type="button" disabled={deletingUserId !== null} onClick={async () => {
-                                        if (!session || !window.confirm(`Tem certeza que deseja excluir permanentemente a conta ${managedUser.email}? Essa pessoa perderá o acesso à rádio.`)) return;
+                                      {managedUser.id !== session?.user.id && <button type="button" disabled={deletingUserId !== null} onClick={async () => {
+                                        if (!session) return;
+                                        const deletePassword = managedUser.role === "admin" ? window.prompt(`Digite a senha de segurança para excluir o administrador ${managedUser.email}:`) : "";
+                                        if (managedUser.role === "admin" && deletePassword === null) return;
+                                        if (!window.confirm(`Tem certeza que deseja excluir permanentemente a conta ${managedUser.email}? Essa pessoa perderá o acesso à rádio.`)) return;
                                         setDeletingUserId(managedUser.id); setError(""); setMessage("");
                                         try {
-                                          await deleteRadioUser(managedUser.id, session.access_token);
+                                          await deleteRadioUser(managedUser.id, session.access_token, deletePassword || "");
                                           setManagedUsers((current) => current.filter((user) => user.id !== managedUser.id));
                                           setMessage(`A conta ${managedUser.email} foi excluída com sucesso.`);
                                         } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir a conta."); }
