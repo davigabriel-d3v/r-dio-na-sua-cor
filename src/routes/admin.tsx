@@ -40,6 +40,7 @@ import {
   createRadioUser,
   fetchRadioUsers,
   updateRadioUserRole,
+  deleteRadioUser,
   type RadioManagedUser,
   fetchRadioVisitors,
   type RadioVisitorPresence,
@@ -173,6 +174,7 @@ function AdminPage() {
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editingUserRole, setEditingUserRole] = useState<"admin" | "user">("user");
   const [savingUserRole, setSavingUserRole] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [radioVisitors, setRadioVisitors] = useState<RadioVisitorPresence[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
   const [visitorClock, setVisitorClock] = useState(() => new Date());
@@ -1468,7 +1470,19 @@ function AdminPage() {
                                         } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível alterar a permissão."); }
                                         finally { setSavingUserRole(false); }
                                       }} className="rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground disabled:opacity-50">{savingUserRole ? "Salvando..." : "Salvar"}</button>
-                                    </> : <button type="button" onClick={() => { setEditingUserId(managedUser.id); setEditingUserRole(managedUser.role); }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold hover:bg-muted"><Pencil className="h-4 w-4" />Editar</button>}
+                                    </> : <>
+                                      <button type="button" onClick={() => { setEditingUserId(managedUser.id); setEditingUserRole(managedUser.role); }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold hover:bg-muted"><Pencil className="h-4 w-4" />Editar</button>
+                                      {managedUser.email?.toLowerCase() !== "admin@gmail.com" && managedUser.id !== session?.user.id && <button type="button" disabled={deletingUserId !== null} onClick={async () => {
+                                        if (!session || !window.confirm(`Tem certeza que deseja excluir permanentemente a conta ${managedUser.email}? Essa pessoa perderá o acesso à rádio.`)) return;
+                                        setDeletingUserId(managedUser.id); setError(""); setMessage("");
+                                        try {
+                                          await deleteRadioUser(managedUser.id, session.access_token);
+                                          setManagedUsers((current) => current.filter((user) => user.id !== managedUser.id));
+                                          setMessage(`A conta ${managedUser.email} foi excluída com sucesso.`);
+                                        } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível excluir a conta."); }
+                                        finally { setDeletingUserId(null); }
+                                      }} className="inline-flex items-center gap-2 rounded-lg border border-destructive/40 px-3 py-2 font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-50"><Trash2 className="h-4 w-4" />{deletingUserId === managedUser.id ? "Excluindo..." : "Excluir"}</button>}
+                                    </>}
                                   </div>
                                 </td>
                               </tr>
