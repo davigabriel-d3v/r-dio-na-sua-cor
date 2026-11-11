@@ -712,6 +712,16 @@ export async function updateRadioUserRole(userId: string, role: "admin" | "user"
   if (!response.ok) throw new Error(data.error || "Não foi possível alterar a permissão.");
 }
 
+export async function deleteRadioUser(userId: string, token: string): Promise<void> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "delete", userId }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Não foi possível excluir o usuário.");
+}
+
 export async function isRadioAdmin(userId: string, token: string): Promise<boolean> {
   const session = getRadioSession();
   if (session?.user.id === userId && session.user.email?.toLowerCase() === "admin@gmail.com") return true;
