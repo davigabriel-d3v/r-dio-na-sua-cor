@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
 import PlaybackModeSelector from "@/components/PlaybackModeSelector";
 import { Component, useEffect, useRef, useState, type ErrorInfo, type FormEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock, Database } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -60,6 +60,8 @@ import {
   fetchRadioLibrarySections,
   fetchRadioSiteStatus,
   fetchRadioRenewalInfo,
+  fetchRadioDatabaseUsage,
+  type RadioDatabaseUsage,
   saveRadioRenewalDate,
   saveRadioSiteStatus,
   createRadioLibrarySection,
@@ -184,6 +186,9 @@ function AdminPage() {
   const [siteStatus, setSiteStatus] = useState<"lancado" | "vencido">("lancado");
   const [renewalDate, setRenewalDate] = useState("");
   const [renewalSaving, setRenewalSaving] = useState(false);
+  const [databaseUsage, setDatabaseUsage] = useState<RadioDatabaseUsage | null>(null);
+  const [databaseUsageLoading, setDatabaseUsageLoading] = useState(false);
+  const [databaseUsageError, setDatabaseUsageError] = useState("");
   const [fakeListenersPin, setFakeListenersPin] = useState("");
   const [fakeListenersUnlocked, setFakeListenersUnlocked] = useState(false);
   const [fakeListenersPinError, setFakeListenersPinError] = useState("");
@@ -258,6 +263,24 @@ function AdminPage() {
     const interval = window.setInterval(() => setVisitorClock(new Date()), 1000);
     return () => window.clearInterval(interval);
   }, []);
+
+  const refreshDatabaseUsage = async () => {
+    if (!session) return;
+    setDatabaseUsageLoading(true);
+    setDatabaseUsageError("");
+    try {
+      setDatabaseUsage(await fetchRadioDatabaseUsage(session.access_token));
+    } catch (e) {
+      setDatabaseUsageError(e instanceof Error ? e.message : "Não foi possível consultar o banco de dados.");
+    } finally {
+      setDatabaseUsageLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeSection !== "renewal" || !session) return;
+    void refreshDatabaseUsage();
+  }, [activeSection, session?.access_token]);
 
   useEffect(() => {
     if (!session || (activeSection !== "visitors" && activeSection !== "overview")) return;
@@ -1624,6 +1647,29 @@ function AdminPage() {
                       {renewalDate && <p className="mt-1 text-sm text-muted-foreground">{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
                     </article>
                   </div>
+                  <article className="rounded-2xl border bg-card p-5 md:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Database className="h-5 w-5" /></div>
+                        <div><h3 className="text-lg font-extrabold">Banco de dados</h3><p className="text-sm text-muted-foreground">Acompanhe o espaço utilizado no Supabase.</p></div>
+                      </div>
+                      <button type="button" onClick={() => void refreshDatabaseUsage()} disabled={databaseUsageLoading || !session} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${databaseUsageLoading ? "animate-spin" : ""}`} />Atualizar</button>
+                    </div>
+                    {databaseUsageLoading && !databaseUsage ? <p className="mt-5 text-sm text-muted-foreground">Consultando uso do banco de dados...</p> : null}
+                    {databaseUsageError ? <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{databaseUsageError}</p> : null}
+                    {databaseUsage && (
+                      <div className="mt-5">
+                        <div className="flex flex-wrap items-end justify-between gap-2">
+                          <div><p className="text-3xl font-extrabold tabular-nums">{databaseUsage.used_percent.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</p><p className="mt-1 text-sm text-muted-foreground">{(databaseUsage.database_bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB usados de {(databaseUsage.quota_bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} MB</p></div>
+                          <span className="text-sm font-semibold text-muted-foreground">Plano Free · limite de 500 MB</span>
+                        </div>
+                        <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Uso do banco de dados" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, databaseUsage.used_percent))}>
+                          <div className={`h-full rounded-full transition-all ${databaseUsage.used_percent >= 90 ? "bg-red-500" : databaseUsage.used_percent >= 75 ? "bg-amber-500" : "bg-primary"}`} style={{ width: `${Math.min(100, Math.max(0, databaseUsage.used_percent))}%` }} />
+                        </div>
+                        <p className="mt-3 text-xs leading-5 text-muted-foreground">O percentual mostra o tamanho do banco PostgreSQL em relação à cota de 500 MB do plano Free. Os dados são consultados diretamente no Supabase.</p>
+                      </div>
+                    )}
+                  </article>
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-blue-300/70 bg-blue-50 p-5 dark:bg-blue-950/20 md:flex-row md:items-center md:p-6">
                     <div>
                       <h3 className="text-lg font-extrabold">Reprodução da Rádio</h3>
