@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AtalhoRouteImport } from './routes/atalho'
 import { Route as BioRouteImport } from './routes/bio'
 import { Route as CompartilharRouteImport } from './routes/compartilhar'
 import { Route as PatrocinarRouteImport } from './routes/patrocinar'
@@ -22,6 +23,11 @@ import { Route as VideosRouteImport } from './routes/videos'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtalhoRoute = AtalhoRouteImport.update({
+  id: '/atalho',
+  path: '/atalho',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -68,6 +74,9 @@ const VideosRoute = VideosRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/atalho': typeof AtalhoRoute
+  '/atalho': typeof AtalhoRoute
+  '/atalho': typeof AtalhoRoute
   '/bio': typeof BioRoute
   '/compartilhar': typeof CompartilharRoute
   '/patrocinar': typeof PatrocinarRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/atalho'
     | '/bio'
     | '/compartilhar'
     | '/patrocinar'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AtalhoRoute: typeof AtalhoRoute
   BioRoute: typeof BioRoute
   CompartilharRoute: typeof CompartilharRoute
   PatrocinarRoute: typeof PatrocinarRoute
@@ -154,6 +165,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atalho': {
+      id: '/atalho'
+      path: '/atalho'
+      fullPath: '/atalho'
+      preLoaderRoute: typeof AtalhoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -218,6 +236,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AtalhoRoute: AtalhoRoute,
   BioRoute: BioRoute,
   CompartilharRoute: CompartilharRoute,
   PatrocinarRoute: PatrocinarRoute,
