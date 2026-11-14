@@ -14,6 +14,7 @@ import { Moon, Sun, Play, Pause, Radio, Heart } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { PushNotificationOptIn } from "@/components/RadioPushNotifications";
 import { recordRadioPresence, fetchRadioSiteStatus } from "@/lib/radio-supabase";
 
 function NotFoundComponent() {
@@ -268,6 +269,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <audio id="radio-main-audio" preload="auto" playsInline />
+      <PushNotificationOptIn />
       <button
         type="button"
         onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
