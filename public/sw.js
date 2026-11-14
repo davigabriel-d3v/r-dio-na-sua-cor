@@ -10,6 +10,8 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/" },
     tag: "radio-assembleia-" + Date.now(),
     renotify: true,
+    silent: false,
+    vibrate: [200, 100, 200],
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
