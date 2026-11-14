@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RadioPublicationsAdmin } from "@/components/RadioPublicationsAdmin";
+import { RadioPushAdmin } from "@/components/RadioPushNotifications";
 import PlaybackModeSelector from "@/components/PlaybackModeSelector";
 import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type FormEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock, Database } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, AudioLines, Bell, CheckCircle2, Clock, CloudUpload, LayoutDashboard, LogOut, Mic, MicOff, Music2, Pencil, Play, Radio, Settings2, Trash2, MessageCircle, RefreshCw, Volume2, Handshake, ImagePlus, UserPlus, ShieldCheck, Newspaper, Users, Globe, Youtube, CalendarClock, Database } from "lucide-react";
 import {
   deleteTrack,
   deleteJingle,
@@ -152,7 +153,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "content" | "site">("overview");
+  const [activeSection, setActiveSection] = useState<"overview" | "renewal" | "playback" | "library" | "jingles" | "vozpraja" | "live" | "requests" | "sponsors" | "updates" | "publications" | "visitors" | "access" | "videos" | "sharing" | "programming" | "content" | "site" | "notifications">("overview");
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [liveBroadcasting, setLiveBroadcasting] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
@@ -225,7 +226,7 @@ function AdminPage() {
 
   useEffect(() => {
     const savedSection = readAdminPreference("radio-admin-active-section");
-    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "content", "site"];
+    const validSections = ["overview", "renewal", "playback", "library", "jingles", "vozpraja", "live", "requests", "sponsors", "updates", "publications", "visitors", "access", "videos", "sharing", "programming", "content", "site", "notifications"];
     if (validSections.includes(savedSection || "")) setActiveSection(savedSection as typeof activeSection);
     setLibraryDefault(readAdminPreference("radio-playback-library-default") === "true");
     setUseLibrarySections(readAdminPreference("radio-playback-use-library-sections") !== "false");
@@ -1177,6 +1178,7 @@ function AdminPage() {
                                     { id: "jingles", label: "Vinhetas", detail: "Chamadas automáticas", icon: AudioLines },
                   { id: "vozpraja", label: "VozPraJá", detail: "VozEstudio Essencial", icon: Volume2 },
                   { id: "live", label: "Ao vivo", detail: "Falar com ouvintes", icon: Mic },
+                  { id: "notifications", label: "Notificações", detail: "Avisos nos dispositivos", icon: Bell },
                   { id: "requests", label: "Pedidos de música", detail: `${musicRequests.filter((request) => !request.is_read).length} não lido(s)`, icon: MessageCircle },
                   { id: "sponsors", label: "Patrocinadores", detail: `${sponsors.length} cadastrado(s)`, icon: Handshake },
                   { id: "updates", label: "Novidades/Atualizações", detail: `${radioUpdates.length} publicada(s)`, icon: Newspaper },
@@ -1230,6 +1232,8 @@ function AdminPage() {
 
             <div className="min-w-0 space-y-6">
 
+
+              {activeSection === "notifications" && session && <RadioPushAdmin accessToken={session.access_token} />}
 
               {activeSection === "content" && (
                 <section className="max-w-3xl rounded-2xl border bg-card p-6 shadow-sm md:p-8">
