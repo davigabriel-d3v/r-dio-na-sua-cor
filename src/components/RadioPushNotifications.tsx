@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Bell, BellOff, Send, RefreshCw, Smartphone, CheckCircle2 } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Bell, Send, RefreshCw, Smartphone, CheckCircle2 } from "lucide-react";
 
 const PUSH_URL = "https://cirtlwptslnyzymzdurs.supabase.co/functions/v1/radio-push";
 const PUSH_ANON_KEY = "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8";
@@ -136,7 +136,7 @@ export function RadioPushAdmin({ accessToken }: { accessToken: string }) {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const result = await pushRequest({ action: "stats" }, accessToken);
@@ -145,9 +145,9 @@ export function RadioPushAdmin({ accessToken }: { accessToken: string }) {
     } catch (e) {
       setFeedback(e instanceof Error ? e.message : "Não foi possível carregar as notificações.");
     } finally { setLoading(false); }
-  };
+  }, [accessToken]);
 
-  useEffect(() => { void refresh(); }, [accessToken]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
