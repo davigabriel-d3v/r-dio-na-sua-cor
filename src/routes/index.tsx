@@ -382,7 +382,7 @@ function Index() {
     const mainAudio = audio.current;
     if (!mainAudio || radioDuckRef.current) return;
     radioDuckRef.current = true;
-    mainAudio.volume = Math.min(mainAudio.volume, 0.12);
+    mainAudio.volume = Math.min(volumeRef.current / 100, 0.06);
   };
   const restoreRadioAfterJingle = () => {
     const mainAudio = audio.current;
@@ -393,7 +393,7 @@ function Index() {
 
   useEffect(() => {
     if (audio.current) audio.current.volume = radioDuckRef.current ? Math.min(volume / 100, 0.12) : volume / 100;
-    if (jingleAudio.current) jingleAudio.current.volume = volume / 100;
+    if (jingleAudio.current) jingleAudio.current.volume = 1;
     liveAudioElementsRef.current.forEach((element) => { element.volume = volume / 100; });
   }, [volume]);
   const activeTrackId = useRef<string | null>(null);
