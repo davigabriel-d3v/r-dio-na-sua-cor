@@ -198,7 +198,9 @@ function AdminPage() {
   const [fakeListenersPin, setFakeListenersPin] = useState("");
   const [fakeListenersUnlocked, setFakeListenersUnlocked] = useState(false);
   const [fakeListenersPinError, setFakeListenersPinError] = useState("");
+  const [fakeListenersRefreshSpinning, setFakeListenersRefreshSpinning] = useState(false);
   const openFakeListeners = () => { setFakeListenersOpen(true); setFakeListenersUnlocked(false); setFakeListenersTab("listeners"); setFakeListenersPin(""); setFakeListenersPinError(""); };
+  const handleOpenFakeListeners = () => { openFakeListeners(); setFakeListenersRefreshSpinning(true); window.setTimeout(() => setFakeListenersRefreshSpinning(false), 700); };
   const closeFakeListeners = () => { setFakeListenersOpen(false); setFakeListenersUnlocked(false); setFakeListenersPin(""); setFakeListenersPinError(""); };
   const unlockFakeListeners = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (fakeListenersPin === "2240") { setFakeListenersUnlocked(true); setFakeListenersPinError(""); } else { setFakeListenersPinError("PIN incorreto. Tente novamente."); setFakeListenersPin(""); } };
   const fakeListeners = simulatedListeners.length;
@@ -1723,7 +1725,7 @@ function AdminPage() {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4">
                       <p className="text-xs text-muted-foreground">O número online representa navegadores ativos no site, não uma medição exata do player de áudio.</p>
-                      <div className="flex flex-wrap gap-2"><button type="button" onClick={openFakeListeners} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className="h-4 w-4 animate-spin" />Atualizar</button></div>
+                      <div className="flex flex-wrap gap-2"><button type="button" onClick={handleOpenFakeListeners} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${fakeListenersRefreshSpinning ? "animate-spin" : ""}`} />Atualizar</button></div>
                     </div>
                   </section>
                   <section className="rounded-2xl border border bg-card p-5 md:p-6">
