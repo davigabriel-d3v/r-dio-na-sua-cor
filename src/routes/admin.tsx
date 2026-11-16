@@ -212,6 +212,7 @@ function AdminPage() {
   const [liveMessage, setLiveMessage] = useState("");
   const [musicRequests, setMusicRequests] = useState<MusicRequest[]>([]);
   const [requestAuthor, setRequestAuthor] = useState("");
+  const [requestShortcutSong, setRequestShortcutSong] = useState("");
   const [sponsors, setSponsors] = useState<RadioSponsor[]>([]);
   const [sponsorName, setSponsorName] = useState("");
   const [sponsorLink, setSponsorLink] = useState("");
@@ -739,7 +740,7 @@ function AdminPage() {
     setMessage("");
     try {
       const currentState = await fetchRadioState();
-      setRequestAuthor(!clearingSelection && currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
+      if (!requestShortcutSong) setRequestAuthor(!clearingSelection && currentState.settings.request_author_track_id === trackId ? (currentState.settings.request_author || "") : "");
       await updateRadioSettings({
         selected_track_id: trackId || null,
         ...(customMode && playbackSource === "uploaded" ? { playback_started_at: clearingSelection ? null : new Date().toISOString() } : {}),
@@ -765,6 +766,7 @@ function AdminPage() {
         request_author_track_id: requestAuthor.trim() ? selectedTrack : null,
       }, session.access_token);
       setMessage(requestAuthor.trim() ? "Autor do pedido salvo e vinculado à música selecionada." : "Autor do pedido removido.");
+      setRequestShortcutSong("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar o autor do pedido.");
     } finally { setLoading(false); }
@@ -1829,7 +1831,7 @@ function AdminPage() {
                               <p className="mt-3 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
                             </div>
                             <div className="flex shrink-0 flex-wrap gap-2">
-                              <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.song_name)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground transition hover:opacity-90">Fazer pedido</a>
+                              <button type="button" onClick={() => { setRequestAuthor(item.person_name); setRequestShortcutSong(item.song_name); setActiveSection("playback"); setError(""); setMessage(`Atendendo o pedido de ${item.person_name}: ${item.song_name}. Escolha a faixa na Biblioteca ou use Música pelo YouTube.`); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground transition hover:opacity-90">Fazer pedido</button>
                               <button type="button" disabled={loading} onClick={() => void toggleMusicRequestRead(item)} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{item.is_read ? "Marcar como novo" : "Marcar como lido"}</button>
                               <button type="button" disabled={loading} onClick={() => void removeMusicRequest(item)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50">Excluir</button>
                             </div>
@@ -2027,6 +2029,8 @@ function AdminPage() {
                       onToggleMode={() => void toggleMode()}
                     />
                   </section>
+
+                  {requestShortcutSong && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><p className="text-sm font-bold text-primary">Pedido selecionado para atendimento</p><p className="mt-1 text-sm"><strong>Música solicitada:</strong> {requestShortcutSong}</p><p className="text-sm"><strong>Quem pediu:</strong> {requestAuthor || "Não informado"}</p><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(requestShortcutSong)}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-bold text-primary hover:bg-muted"><Youtube className="h-4 w-4" />Pesquisar no YouTube</a><p className="mt-2 text-xs text-muted-foreground">Agora escolha uma música na Biblioteca ou cadastre o link do vídeo na seção “Música pelo YouTube”. As configurações normais de reprodução continuam valendo.</p></section>}
 
                   <section className="rounded-2xl border border bg-card p-6 md:p-8">
                     <div className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Quem pediu a música?</h2></div>
