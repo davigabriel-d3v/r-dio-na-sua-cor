@@ -68,6 +68,15 @@ export async function fetchRadioRenewalInfo(): Promise<RadioRenewalInfo> {
 export async function fetchRadioSiteStatus(): Promise<RadioSiteStatus> {
   return (await fetchRadioRenewalInfo()).status;
 }
+export async function fetchFakeBugStatus(): Promise<boolean> {
+  const rows = await request<Array<{ fake_bug_enabled: boolean }>>("rest/v1/radio_site_status?select=fake_bug_enabled&id=eq.1");
+  return rows[0]?.fake_bug_enabled === true;
+}
+export async function saveFakeBugStatus(enabled: boolean, token: string): Promise<void> {
+  await request<Array<{ id: number }>>("rest/v1/radio_site_status?id=eq.1", {
+    method: "PATCH", body: JSON.stringify({ fake_bug_enabled: enabled, updated_at: new Date().toISOString() }),
+  }, token);
+}
 export async function saveRadioSiteStatus(status: RadioSiteStatus, token: string): Promise<void> {
   await request<Array<{ id: number }>>("rest/v1/radio_site_status?id=eq.1", {
     method: "PATCH", body: JSON.stringify({ status, updated_at: new Date().toISOString() }),
