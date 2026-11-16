@@ -220,7 +220,7 @@ function RootComponent() {
         if (!active) return;
         const currentPath = window.location.pathname;
         if (fakeBugEnabled && currentPath !== "/admin") {
-          window.location.replace("/404");
+          window.location.replace("/__bug-fake-404");
           return;
         }
         if (status === "vencido" && currentPath !== "/admin" && currentPath !== "/renovar") {
