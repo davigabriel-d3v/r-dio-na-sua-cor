@@ -38,7 +38,9 @@ export function PushNotificationOptIn() {
     const setup = async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
       try {
-        const registration = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        const registration = await navigator.serviceWorker.ready;
+        if (!registration.pushManager) return;
         const current = await registration.pushManager.getSubscription();
         if (!active) return;
         setSubscribed(Boolean(current));
@@ -79,7 +81,19 @@ export function PushNotificationOptIn() {
           });
         } catch (subscribeError) {
           const message = subscribeError instanceof Error ? subscribeError.message : "";
+          const braveNavigator = navigator as Navigator & {
+            brave?: { isBrave?: () => Promise<boolean> };
+          };
+          let isBrave = Boolean(braveNavigator.brave);
+          try {
+            if (braveNavigator.brave?.isBrave) isBrave = await braveNavigator.brave.isBrave();
+          } catch {
+            // Se a detecção falhar, mantém o resultado disponível.
+          }
           if (/push service|registration failed|service unavailable/i.test(message)) {
+            if (isBrave) {
+              throw new Error("O Brave está bloqueando o serviço de notificações push. Abra brave://settings/privacy, ative “Use Google services for push messaging”, reinicie o Brave e tente ativar as notificações novamente. Depois, confira se as notificações deste site estão como “Permitir” nas configurações do site.");
+            }
             throw new Error("O serviço de notificações deste navegador não respondeu. Verifique sua conexão, desative VPN/bloqueadores que possam impedir o serviço push e tente novamente. Em alguns navegadores ou modos privados, notificações push não estão disponíveis.");
           }
           throw subscribeError;
