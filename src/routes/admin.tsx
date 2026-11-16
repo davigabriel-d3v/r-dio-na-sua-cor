@@ -174,6 +174,8 @@ function AdminPage() {
   const [activeLibrarySection, setActiveLibrarySection] = useState<string>("all");
   const [jingles, setJingles] = useState<RadioJingle[]>([]);
   const [jinglesLoading, setJinglesLoading] = useState(false);
+  const [downloadingJingles, setDownloadingJingles] = useState(false);
+  const [jingleDownloadProgress, setJingleDownloadProgress] = useState({ current: 0, total: 0 });
   const [jingleProgress, setJingleProgress] = useState<Record<string, { current: number; duration: number }>>({});
   const [jingleTitle, setJingleTitle] = useState("");
   const [jingleFile, setJingleFile] = useState<File | null>(null);
@@ -357,6 +359,73 @@ function AdminPage() {
     return () => { mounted = false; window.clearInterval(interval); };
   }, [session?.access_token, activeSection]);
 
+
+  const downloadAllJingles = async () => {
+    if (downloadingJingles || jingles.length === 0) return;
+    setDownloadingJingles(true);
+    setJingleDownloadProgress({ current: 0, total: jingles.length });
+    setError("");
+    setMessage("Preparando o download das vinhetas...");
+    try {
+      const usedNames = new Set<string>();
+      const entries = jingles.map((jingle, index) => {
+        const originalExtension = jingle.storage_path.split(".").pop()?.toLowerCase();
+        const extension = originalExtension && /^[a-z0-9]{2,5}$/.test(originalExtension) ? originalExtension : "mp3";
+        const base = (jingle.title || `Vinheta-${index + 1}`)
+          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\\s+/g, "-").slice(0, 100) || `Vinheta-${index + 1}`;
+        let filename = `${base}.${extension}`;
+        let duplicate = 2;
+        while (usedNames.has(filename.toLowerCase())) filename = `${base}-${duplicate++}.${extension}`;
+        usedNames.add(filename.toLowerCase());
+        return { jingle, name: `Vinhetas/${filename}` };
+      });
+
+      const files: { name: string; data: Uint8Array }[] = new Array(entries.length);
+      let nextIndex = 0;
+      let completed = 0;
+      let firstError: Error | null = null;
+      const worker = async () => {
+        while (true) {
+          const index = nextIndex++;
+          if (index >= entries.length || firstError) return;
+          const { jingle, name } = entries[index]!;
+          try {
+            const response = await fetch(trackUrl(jingle.storage_path));
+            if (!response.ok) throw new Error(`Não foi possível baixar “${jingle.title}” (HTTP ${response.status}).`);
+            files[index] = { name, data: new Uint8Array(await response.arrayBuffer()) };
+            completed++;
+            setJingleDownloadProgress({ current: completed, total: entries.length });
+            setMessage(`Baixando vinhetas: ${completed} de ${entries.length}...`);
+          } catch (error) {
+            firstError = error instanceof Error ? error : new Error(`Falha ao baixar “${jingle.title}”.`);
+            return;
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: Math.min(5, entries.length) }, () => worker()));
+      if (firstError) throw firstError;
+
+      setMessage("Downloads concluídos. Montando o arquivo ZIP...");
+      const zip = createStoredZip(files);
+      const url = URL.createObjectURL(zip);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Vinhetas-da-radio.zip";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      setMessage(`Arquivo pronto! ${files.length} vinheta(s) reunidas em Vinhetas-da-radio.zip.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível baixar todas as vinhetas.");
+      setMessage("");
+    } finally {
+      setDownloadingJingles(false);
+    }
+  };
 
   const downloadAllLibraryTracks = async () => {
     if (downloadingLibrary || tracks.length === 0) return;
@@ -2127,6 +2196,9 @@ function AdminPage() {
                         finally { setJinglesLoading(false); }
                       }} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">
                         <RefreshCw className={`h-4 w-4 ${jinglesLoading ? "animate-spin" : ""}`} /> {jinglesLoading ? "Atualizando..." : "Atualizar lista"}
+                      </button>
+                      <button type="button" onClick={() => void downloadAllJingles()} disabled={downloadingJingles || jingles.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">
+                        <ArrowDown className="h-4 w-4" />{downloadingJingles ? `Baixando ${jingleDownloadProgress.current}/${jingleDownloadProgress.total}...` : "Baixar todas as vinhetas"}
                       </button>
                     </div>
                     <div className="mt-5 flex flex-col gap-4 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-end sm:justify-between">
