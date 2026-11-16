@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Bell, Send, RefreshCw, Smartphone, CheckCircle2 } from "lucide-react";
+import { Bell, Send, RefreshCw, Smartphone } from "lucide-react";
 
 const PUSH_URL = "https://cirtlwptslnyzymzdurs.supabase.co/functions/v1/radio-push";
 const PUSH_ANON_KEY = "sb_publishable_gszOA2_-DKhvitsBDrO4aQ_nv3u7Hm8";
@@ -129,13 +129,8 @@ export function PushNotificationOptIn() {
     }
   };
 
-  if (subscribed) return (
-    <div className="fixed bottom-24 left-3 z-[70] flex max-w-[calc(100vw-1.5rem)] items-center gap-3 rounded-2xl border bg-card/95 p-3 text-card-foreground shadow-xl backdrop-blur sm:bottom-5 sm:left-5">
-      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
-      <span className="text-xs font-semibold">Notificações ativadas</span>
-      <button type="button" onClick={() => void disable()} disabled={busy} className="text-xs font-bold text-muted-foreground underline underline-offset-2 disabled:opacity-50">{busy ? "Aguarde..." : "Desativar"}</button>
-    </div>
-  );
+  // Depois de autorizado, não mantém nenhum aviso flutuante sobre o player/faixa.
+  if (subscribed) return null;
 
   if (!visible) return null;
   return (
