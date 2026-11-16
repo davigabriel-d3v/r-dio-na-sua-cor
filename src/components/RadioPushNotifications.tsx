@@ -62,14 +62,28 @@ export function PushNotificationOptIn() {
       }
       const permission = await Notification.requestPermission();
       if (permission !== "granted") throw new Error("Permissão de notificações não concedida.");
-      const registration = await navigator.serviceWorker.register("/sw.js");
+      // Aguarda o Service Worker ficar ativo antes de solicitar a inscrição push.
+      await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.pushManager) {
+        throw new Error("Este navegador não oferece suporte ao serviço de notificações push.");
+      }
+
       const { publicKey } = await pushRequest({ action: "publicKey" });
       let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: decodeKey(publicKey),
-        });
+        try {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: decodeKey(publicKey),
+          });
+        } catch (subscribeError) {
+          const message = subscribeError instanceof Error ? subscribeError.message : "";
+          if (/push service|registration failed|service unavailable/i.test(message)) {
+            throw new Error("O serviço de notificações deste navegador não respondeu. Verifique sua conexão, desative VPN/bloqueadores que possam impedir o serviço push e tente novamente. Em alguns navegadores ou modos privados, notificações push não estão disponíveis.");
+          }
+          throw subscribeError;
+        }
       }
       await pushRequest({ action: "subscribe", subscription: subscription.toJSON() });
       setSubscribed(true);
