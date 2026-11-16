@@ -372,8 +372,8 @@ function AdminPage() {
         const originalExtension = jingle.storage_path.split(".").pop()?.toLowerCase();
         const extension = originalExtension && /^[a-z0-9]{2,5}$/.test(originalExtension) ? originalExtension : "mp3";
         const base = (jingle.title || `Vinheta-${index + 1}`)
-          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\\s+/g, "-").slice(0, 100) || `Vinheta-${index + 1}`;
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\s+/g, "-").slice(0, 100) || `Vinheta-${index + 1}`;
         let filename = `${base}.${extension}`;
         let duplicate = 2;
         while (usedNames.has(filename.toLowerCase())) filename = `${base}-${duplicate++}.${extension}`;
