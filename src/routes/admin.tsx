@@ -1829,6 +1829,7 @@ function AdminPage() {
                               <p className="mt-3 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p>
                             </div>
                             <div className="flex shrink-0 flex-wrap gap-2">
+                              <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.song_name)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-bold text-primary-foreground transition hover:opacity-90">Fazer pedido</a>
                               <button type="button" disabled={loading} onClick={() => void toggleMusicRequestRead(item)} className="rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50">{item.is_read ? "Marcar como novo" : "Marcar como lido"}</button>
                               <button type="button" disabled={loading} onClick={() => void removeMusicRequest(item)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:opacity-50">Excluir</button>
                             </div>
