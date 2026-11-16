@@ -1723,7 +1723,7 @@ function AdminPage() {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4">
                       <p className="text-xs text-muted-foreground">O número online representa navegadores ativos no site, não uma medição exata do player de áudio.</p>
-                      <div className="flex flex-wrap gap-2"><button type="button" onClick={openFakeListeners} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className={`h-4 w-4 ${visitorsLoading ? "animate-spin" : ""}`} />Atualizar</button></div>
+                      <div className="flex flex-wrap gap-2"><button type="button" onClick={openFakeListeners} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold hover:bg-muted"><RefreshCw className="h-4 w-4 animate-spin" />Atualizar</button></div>
                     </div>
                   </section>
                   <section className="rounded-2xl border border bg-card p-5 md:p-6">
