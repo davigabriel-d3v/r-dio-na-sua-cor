@@ -164,6 +164,7 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [tracks, setTracks] = useState<RadioTrack[]>([]);
   const [downloadingLibrary, setDownloadingLibrary] = useState(false);
+  const [libraryDownloadProgress, setLibraryDownloadProgress] = useState({ current: 0, total: 0 });
   const [librarySections, setLibrarySections] = useState<RadioLibrarySection[]>([]);
   const [newLibrarySectionName, setNewLibrarySectionName] = useState("");
   const [editingLibrarySectionId, setEditingLibrarySectionId] = useState<string | null>(null);
@@ -360,39 +361,67 @@ function AdminPage() {
   const downloadAllLibraryTracks = async () => {
     if (downloadingLibrary || tracks.length === 0) return;
     setDownloadingLibrary(true);
+    setLibraryDownloadProgress({ current: 0, total: tracks.length });
     setError("");
-    setMessage("");
+    setMessage("Preparando o download da biblioteca...");
     try {
-      const files: { name: string; data: Uint8Array }[] = [];
+      // Reserva os nomes antes das requisições para manter a ordem e evitar duplicados.
       const usedNames = new Set<string>();
-      for (let index = 0; index < tracks.length; index++) {
-        const track = tracks[index]!;
-        const response = await fetch(trackUrl(track.storage_path));
-        if (!response.ok) throw new Error(`Não foi possível baixar “${track.title}” (HTTP ${response.status}).`);
-        const data = new Uint8Array(await response.arrayBuffer());
+      const entries = tracks.map((track, index) => {
         const originalExtension = track.storage_path.split(".").pop()?.toLowerCase();
         const extension = originalExtension && /^[a-z0-9]{2,5}$/.test(originalExtension) ? originalExtension : "mp3";
         const base = (track.title || `Musica-${index + 1}`)
-          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\\s+/g, "-").slice(0, 100) || `Musica-${index + 1}`;
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\s+/g, "-").slice(0, 100) || `Musica-${index + 1}`;
         let filename = `${base}.${extension}`;
         let duplicate = 2;
         while (usedNames.has(filename.toLowerCase())) filename = `${base}-${duplicate++}.${extension}`;
         usedNames.add(filename.toLowerCase());
-        files.push({ name: `Biblioteca/${filename}`, data });
-      }
+        return { track, name: `Biblioteca/${filename}` };
+      });
+
+      const files: { name: string; data: Uint8Array }[] = new Array(entries.length);
+      let nextIndex = 0;
+      let completed = 0;
+      let firstError: Error | null = null;
+      const worker = async () => {
+        while (true) {
+          const index = nextIndex++;
+          if (index >= entries.length || firstError) return;
+          const { track, name } = entries[index]!;
+          try {
+            const response = await fetch(trackUrl(track.storage_path));
+            if (!response.ok) throw new Error(`Não foi possível baixar “${track.title}” (HTTP ${response.status}).`);
+            files[index] = { name, data: new Uint8Array(await response.arrayBuffer()) };
+            completed++;
+            setLibraryDownloadProgress({ current: completed, total: entries.length });
+            setMessage(`Baixando músicas: ${completed} de ${entries.length}...`);
+          } catch (error) {
+            firstError = error instanceof Error ? error : new Error(`Falha ao baixar “${track.title}”.`);
+            return;
+          }
+        }
+      };
+
+      // Baixa vários arquivos ao mesmo tempo, em vez de esperar um por um.
+      await Promise.all(Array.from({ length: Math.min(5, entries.length) }, () => worker()));
+      if (firstError) throw firstError;
+
+      setMessage("Downloads concluídos. Montando o arquivo ZIP...");
       const zip = createStoredZip(files);
       const url = URL.createObjectURL(zip);
       const link = document.createElement("a");
       link.href = url;
       link.download = "Biblioteca-de-musicas.zip";
+      link.style.display = "none";
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setMessage(`${files.length} música(s) preparadas para download em uma pasta compactada.`);
+      window.setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      setMessage(`Arquivo pronto! ${files.length} música(s) reunidas em Biblioteca-de-musicas.zip.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível baixar todas as músicas.");
+      setMessage("");
     } finally {
       setDownloadingLibrary(false);
     }
@@ -2212,7 +2241,7 @@ function AdminPage() {
                 <section className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 md:p-8">
                     <div><p className="text-sm font-semibold uppercase tracking-wider text-primary">Organização da biblioteca</p><h2 className="mt-1 text-2xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">Gerencie seus arquivos por seções, como em um CRM. As seções ficam salvas para todos os administradores.</p></div>
-                    <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-muted px-4 py-3 text-center"><p className="text-2xl font-extrabold">{tracks.length}</p><p className="text-xs text-muted-foreground">arquivos</p></div><button type="button" onClick={() => void downloadAllLibraryTracks()} disabled={downloadingLibrary || tracks.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><ArrowDown className="h-4 w-4" />{downloadingLibrary ? "Preparando músicas..." : "Baixar todas as músicas"}</button></div>
+                    <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-muted px-4 py-3 text-center"><p className="text-2xl font-extrabold">{tracks.length}</p><p className="text-xs text-muted-foreground">arquivos</p></div><button type="button" onClick={() => void downloadAllLibraryTracks()} disabled={downloadingLibrary || tracks.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><ArrowDown className="h-4 w-4" />{downloadingLibrary ? `Baixando ${libraryDownloadProgress.current}/${libraryDownloadProgress.total}...` : "Baixar todas as músicas"}</button></div>
                   </div>
                   <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
                     <form onSubmit={handleUpload} className="rounded-2xl border bg-card p-5 md:p-6">
