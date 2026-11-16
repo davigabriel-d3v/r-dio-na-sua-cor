@@ -731,6 +731,20 @@ function AdminPage() {
     setPlaylistTrackIds((current) => current.includes(trackId) ? current.filter((id) => id !== trackId) : [...current, trackId]);
   };
 
+  const clearPlaylistSelection = async () => {
+    if (!session || loading || playlistTrackIds.length === 0) return;
+    setLoading(true); setError(""); setMessage("");
+    try {
+      await updateRadioSettings({ playlist_track_ids: [], playlist_enabled: false }, session.access_token);
+      setPlaylistTrackIds([]);
+      setMessage("Todas as músicas foram removidas da seleção da playlist.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível limpar a seleção da playlist.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const chooseTrack = async (trackId: string) => {
     if (trackId && youtubeMusicUrl.trim()) { setShowYoutubeListWarning(true); return; }
     if (!session) return;
@@ -1985,7 +1999,10 @@ function AdminPage() {
                     <section className="mt-6 rounded-2xl border bg-card p-5 md:p-6">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div><h3 className="text-lg font-bold">Playlist automática</h3><p className="mt-1 text-sm text-muted-foreground">Marque várias músicas e arraste para definir a ordem em que serão tocadas.</p></div>
-                        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{playlistTrackIds.length} selecionada(s)</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{playlistTrackIds.length} selecionada(s)</span>
+                          <button type="button" disabled={loading || playlistTrackIds.length === 0} onClick={() => void clearPlaylistSelection()} className="rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"><Trash2 className="mr-1 inline h-3.5 w-3.5" />Limpar todas</button>
+                        </div>
                       </div>
                       {tracks.length === 0 ? <p className="mt-4 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Envie músicas para a Biblioteca antes de criar uma playlist.</p> : (
                         <div className="mt-4 space-y-2">
