@@ -48,7 +48,7 @@ function SobrePage() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Info className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Versão</h2></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Versão 1.0.0 — edição inicial da plataforma de rádio online.</p>
+              <p className="mt-3 text-sm leading-6 opacity-90">Versão 3.0.1 — Rádio Assembleia De Deus Tucumã.</p>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Code2 className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Desenvolvimento</h2></div>
