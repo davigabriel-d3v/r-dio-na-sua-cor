@@ -110,25 +110,6 @@ export function PushNotificationOptIn() {
     }
   };
 
-  const disable = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        await pushRequest({ action: "unsubscribe", endpoint: subscription.endpoint });
-        await subscription.unsubscribe();
-      }
-      setSubscribed(false);
-      setVisible(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Não foi possível cancelar a inscrição.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   // Depois de autorizado, não mantém nenhum aviso flutuante sobre o player/faixa.
   if (subscribed) return null;
 
