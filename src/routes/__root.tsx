@@ -15,7 +15,7 @@ import { Moon, Sun, Play, Pause, Radio, Heart } from "lucide-react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PushNotificationOptIn } from "@/components/RadioPushNotifications";
-import { recordRadioPresence, fetchRadioSiteStatus } from "@/lib/radio-supabase";
+import { recordRadioPresence, fetchRadioSiteStatus, fetchFakeBugStatus } from "@/lib/radio-supabase";
 
 function NotFoundComponent() {
   return (
@@ -210,15 +210,19 @@ function RootComponent() {
   };
 
   // O status é consultado no Supabase para que a regra valha para todos os visitantes.
-  // /admin e /renovar permanecem acessíveis mesmo quando o site está vencido.
+  // O modo Bug fake bloqueia todas as rotas públicas, preservando somente /admin.
   useEffect(() => {
     if (typeof window === "undefined") return;
     let active = true;
     const enforceSiteStatus = async () => {
       try {
-        const status = await fetchRadioSiteStatus();
+        const [fakeBugEnabled, status] = await Promise.all([fetchFakeBugStatus(), fetchRadioSiteStatus()]);
         if (!active) return;
         const currentPath = window.location.pathname;
+        if (fakeBugEnabled && currentPath !== "/admin") {
+          window.location.replace("/404");
+          return;
+        }
         if (status === "vencido" && currentPath !== "/admin" && currentPath !== "/renovar") {
           window.location.replace("/renovar");
         } else if (status === "lancado" && currentPath === "/renovar") {
