@@ -112,11 +112,58 @@ function writeAdminPreference(key: string, value: string): void {
   }
 }
 
+
+function createStoredZip(files: { name: string; data: Uint8Array }[]): Blob {
+  const encoder = new TextEncoder();
+  const crc32 = (bytes: Uint8Array) => {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (-(crc & 1) & 0xedb88320);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  const localParts: Uint8Array[] = [];
+  const centralParts: Uint8Array[] = [];
+  let offset = 0;
+  const u16 = (view: DataView, at: number, value: number) => view.setUint16(at, value, true);
+  const u32 = (view: DataView, at: number, value: number) => view.setUint32(at, value, true);
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const crc = crc32(file.data);
+    const local = new Uint8Array(30 + name.length + file.data.length);
+    const lv = new DataView(local.buffer);
+    u32(lv, 0, 0x04034b50); u16(lv, 4, 20); u16(lv, 6, 0x0800);
+    u16(lv, 8, 0); u16(lv, 10, 0); u16(lv, 12, 0);
+    u32(lv, 14, crc); u32(lv, 18, file.data.length); u32(lv, 22, file.data.length);
+    u16(lv, 26, name.length); u16(lv, 28, 0);
+    local.set(name, 30); local.set(file.data, 30 + name.length);
+    localParts.push(local);
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    u32(cv, 0, 0x02014b50); u16(cv, 4, 20); u16(cv, 6, 20); u16(cv, 8, 0x0800);
+    u16(cv, 10, 0); u16(cv, 12, 0); u16(cv, 14, 0);
+    u32(cv, 16, crc); u32(cv, 20, file.data.length); u32(cv, 24, file.data.length);
+    u16(cv, 28, name.length); u16(cv, 30, 0); u16(cv, 32, 0);
+    u16(cv, 34, 0); u16(cv, 36, 0); u32(cv, 38, 0); u32(cv, 42, offset);
+    central.set(name, 46); centralParts.push(central);
+    offset += local.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  u32(ev, 0, 0x06054b50); u16(ev, 4, 0); u16(ev, 6, 0);
+  u16(ev, 8, files.length); u16(ev, 10, files.length);
+  u32(ev, 12, centralSize); u32(ev, 16, offset); u16(ev, 20, 0);
+  return new Blob([...localParts, ...centralParts, end], { type: "application/zip" });
+}
+
 function AdminPage() {
   const [session, setSession] = useState<RadioSession | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tracks, setTracks] = useState<RadioTrack[]>([]);
+  const [downloadingLibrary, setDownloadingLibrary] = useState(false);
   const [librarySections, setLibrarySections] = useState<RadioLibrarySection[]>([]);
   const [newLibrarySectionName, setNewLibrarySectionName] = useState("");
   const [editingLibrarySectionId, setEditingLibrarySectionId] = useState<string | null>(null);
@@ -308,6 +355,48 @@ function AdminPage() {
     const interval = window.setInterval(() => void refreshVisitors(), 15000);
     return () => { mounted = false; window.clearInterval(interval); };
   }, [session?.access_token, activeSection]);
+
+
+  const downloadAllLibraryTracks = async () => {
+    if (downloadingLibrary || tracks.length === 0) return;
+    setDownloadingLibrary(true);
+    setError("");
+    setMessage("");
+    try {
+      const files: { name: string; data: Uint8Array }[] = [];
+      const usedNames = new Set<string>();
+      for (let index = 0; index < tracks.length; index++) {
+        const track = tracks[index]!;
+        const response = await fetch(trackUrl(track.storage_path));
+        if (!response.ok) throw new Error(`Não foi possível baixar “${track.title}” (HTTP ${response.status}).`);
+        const data = new Uint8Array(await response.arrayBuffer());
+        const originalExtension = track.storage_path.split(".").pop()?.toLowerCase();
+        const extension = originalExtension && /^[a-z0-9]{2,5}$/.test(originalExtension) ? originalExtension : "mp3";
+        const base = (track.title || `Musica-${index + 1}`)
+          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9 _-]/g, "").trim().replace(/\\s+/g, "-").slice(0, 100) || `Musica-${index + 1}`;
+        let filename = `${base}.${extension}`;
+        let duplicate = 2;
+        while (usedNames.has(filename.toLowerCase())) filename = `${base}-${duplicate++}.${extension}`;
+        usedNames.add(filename.toLowerCase());
+        files.push({ name: `Biblioteca/${filename}`, data });
+      }
+      const zip = createStoredZip(files);
+      const url = URL.createObjectURL(zip);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Biblioteca-de-musicas.zip";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setMessage(`${files.length} música(s) preparadas para download em uma pasta compactada.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível baixar todas as músicas.");
+    } finally {
+      setDownloadingLibrary(false);
+    }
+  };
 
   const liveRoomRef = useRef<any>(null);
   const liveTrackRef = useRef<any>(null);
@@ -2123,7 +2212,7 @@ function AdminPage() {
                 <section className="space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-6 md:p-8">
                     <div><p className="text-sm font-semibold uppercase tracking-wider text-primary">Organização da biblioteca</p><h2 className="mt-1 text-2xl font-bold">Biblioteca de áudios</h2><p className="mt-1 text-sm text-muted-foreground">Gerencie seus arquivos por seções, como em um CRM. As seções ficam salvas para todos os administradores.</p></div>
-                    <div className="rounded-xl bg-muted px-4 py-3 text-center"><p className="text-2xl font-extrabold">{tracks.length}</p><p className="text-xs text-muted-foreground">arquivos</p></div>
+                    <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-muted px-4 py-3 text-center"><p className="text-2xl font-extrabold">{tracks.length}</p><p className="text-xs text-muted-foreground">arquivos</p></div><button type="button" onClick={() => void downloadAllLibraryTracks()} disabled={downloadingLibrary || tracks.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><ArrowDown className="h-4 w-4" />{downloadingLibrary ? "Preparando músicas..." : "Baixar todas as músicas"}</button></div>
                   </div>
                   <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
                     <form onSubmit={handleUpload} className="rounded-2xl border bg-card p-5 md:p-6">
