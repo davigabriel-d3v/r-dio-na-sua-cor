@@ -230,6 +230,10 @@ function Index() {
   const playlistStartedAtRef = useRef<string | null>(null);
   const playlistAdvancePendingRef = useRef(false);
   const playlistContinueAfterAdvanceRef = useRef(false);
+  // Mantém a intenção de reprodução separada do estado "paused" do navegador.
+  // Assim, pausas técnicas/interrupções de rede não encerram a playlist.
+  const playlistShouldPlayRef = useRef(false);
+  const playlistRecoveryInFlightRef = useRef(false);
 
   // O player principal vive na rota raiz. Os listeners são instalados uma única
   // vez; mudanças de estado não removem/recriam handlers durante a reprodução.
@@ -341,6 +345,7 @@ function Index() {
     };
     const onPlaying = () => {
       retryCount = 0;
+      if (playlistEnabledRef.current) playlistShouldPlayRef.current = true;
       clearRetry();
       setIsConnecting(false);
       if (!liveEnabledRef.current) {
@@ -356,6 +361,11 @@ function Index() {
         playlistContinueAfterAdvanceRef.current = true;
         return;
       }
+      // Uma pausa inesperada durante a playlist não deve ser confundida com
+      // uma ação do ouvinte. O watchdog abaixo tenta retomar o mesmo arquivo.
+      if (playlistEnabledRef.current && playlistShouldPlayRef.current && !liveEnabledRef.current) {
+        return;
+      }
       // Ignora o evento pause atrasado que o navegador emite ao trocar de fonte.
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
       if (!liveEnabledRef.current && persistentAudio.readyState > 0 && sameMediaSource(actualSource, audioSourceRef.current)) {
@@ -368,7 +378,27 @@ function Index() {
     persistentAudio.addEventListener("stalled", onStalled);
     persistentAudio.addEventListener("playing", onPlaying);
     persistentAudio.addEventListener("pause", onPause);
+    // Recupera pausas inesperadas e travamentos de rede sem exigir novo clique.
+    // A intenção só é ativada pelo botão Ouvir e desligada por pausa manual.
+    const playlistWatchdog = window.setInterval(() => {
+      if (!playlistEnabledRef.current || !playlistShouldPlayRef.current || liveEnabledRef.current) return;
+      if (playlistAdvancePendingRef.current || playlistContinueAfterAdvanceRef.current || playlistRecoveryInFlightRef.current) return;
+      if (!persistentAudio.paused || persistentAudio.ended || document.visibilityState === "prerender") return;
+      if (!sameMediaSource(persistentAudio.currentSrc || persistentAudio.src, audioSourceRef.current)) return;
+      playlistRecoveryInFlightRef.current = true;
+      void persistentAudio.play().then(() => {
+        playingRef.current = true;
+        setPlaying(true);
+        setIsConnecting(false);
+        setAviso("");
+      }).catch((error) => {
+        console.warn("[radio-playback] Não foi possível retomar a playlist automaticamente:", error);
+      }).finally(() => {
+        playlistRecoveryInFlightRef.current = false;
+      });
+    }, 4000);
     return () => {
+      window.clearInterval(playlistWatchdog);
       clearRetry();
       persistentAudio.removeEventListener("ended", onEnded);
       persistentAudio.removeEventListener("error", onStreamError);
@@ -827,6 +857,8 @@ function Index() {
       ? liveAudioElementsRef.current.some((element) => !element.paused && !element.ended)
       : !player.paused && !player.ended;
     if (isActuallyPlaying) {
+      playlistShouldPlayRef.current = false;
+      playlistContinueAfterAdvanceRef.current = false;
       setIsConnecting(false);
       player.pause();
       if (jingleAudio.current) jingleAudio.current.pause();
@@ -836,6 +868,7 @@ function Index() {
     }
 
     setAviso("");
+    if (playlistEnabledRef.current) playlistShouldPlayRef.current = true;
     setIsConnecting(true);
     try {
       if (liveEnabledRef.current) {
