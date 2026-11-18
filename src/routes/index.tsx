@@ -431,11 +431,23 @@ function Index() {
   useEffect(() => {
     let active = true;
     let syncing = false;
+    let cachedJingles: RadioJingle[] = [];
+    let lastJinglesFetchAt = 0;
     const syncRadio = async () => {
       if (syncing) return;
       syncing = true;
       try {
-        const [{ settings, track, playlistTracks }, jingles] = await Promise.all([fetchRadioState(), fetchJingles()]);
+        const refreshJingles = Date.now() - lastJinglesFetchAt >= 60_000;
+        const [radioState, fetchedJingles] = await Promise.all([
+          fetchRadioState(),
+          refreshJingles ? fetchJingles() : Promise.resolve(cachedJingles),
+        ]);
+        if (refreshJingles) {
+          cachedJingles = fetchedJingles;
+          lastJinglesFetchAt = Date.now();
+        }
+        const { settings, track, playlistTracks } = radioState;
+        const jingles = cachedJingles;
         if (!active) return;
         // A nova ativação no Admin deve permitir tocar novamente a mesma faixa,
         // inclusive quando ela já havia terminado neste navegador.
@@ -609,7 +621,7 @@ function Index() {
     };
     void syncRadio();
     // Detecta o início/fim da transmissão mais rapidamente sem sobrepor consultas.
-    const interval = window.setInterval(() => void syncRadio(), 2000);
+    const interval = window.setInterval(() => void syncRadio(), 5000);
     const jingleScheduler = window.setInterval(() => {
       const mainAudio = audio.current;
       const overlay = jingleAudio.current;
