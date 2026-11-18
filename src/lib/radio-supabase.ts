@@ -136,14 +136,28 @@ async function refreshRadioSession(): Promise<RadioSession | null> {
   return refreshPromise;
 }
 
+function isRadioAccessTokenExpiringSoon(token: string): boolean {
+  try {
+    const payloadPart = token.split(".")[1];
+    if (!payloadPart) return true;
+    const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const claims = JSON.parse(atob(padded)) as { exp?: number };
+    return !Number.isFinite(claims.exp) || Number(claims.exp) * 1000 <= Date.now() + 60_000;
+  } catch {
+    return true;
+  }
+}
+
 async function getFreshRadioAccessToken(fallbackToken: string): Promise<string> {
   const current = getRadioSession();
+  const activeToken = current?.access_token || fallbackToken;
+  if (!isRadioAccessTokenExpiringSoon(activeToken)) return activeToken;
   if (current?.refresh_token) {
     const refreshed = await refreshRadioSession();
     if (refreshed?.access_token) return refreshed.access_token;
-    throw new Error("Sua sessão administrativa expirou. Entre novamente no painel.");
   }
-  return fallbackToken;
+  throw new Error("Sua sessão administrativa expirou. Entre novamente no painel.");
 }
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string, retry = true): Promise<T> {
