@@ -283,7 +283,7 @@ function RootComponent() {
       >
         {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
       </button>
-      {persistentYouTubeId && <div className="fixed bottom-20 right-3 z-[80] w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
+      {persistentYouTubeId && <div className="fixed bottom-[11rem] right-3 z-[80] sm:bottom-40 w-44 overflow-hidden rounded-xl border border-white/20 bg-[#071438] p-1.5 shadow-2xl sm:bottom-4 sm:right-4 sm:w-64">
         <div className="flex items-center justify-between gap-2 px-1 pb-1 text-[10px] font-bold text-white"><span>RÁDIO · YOUTUBE</span>
           <button type="button" aria-label="Fechar player do YouTube" onClick={() => { try { window.localStorage.removeItem("radio_persistent_youtube_id"); } catch {} setPersistentYouTubeId(""); }} className="rounded px-1 hover:bg-white/10">Fechar ×</button></div>
         <div className="aspect-video overflow-hidden rounded-lg"><iframe key={persistentYouTubeId} src={"https://www.youtube-nocookie.com/embed/" + persistentYouTubeId + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1"} title="Player persistente da rádio" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" /></div></div>}
@@ -292,7 +292,7 @@ function RootComponent() {
         <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-wider text-white/60">Rádio Assembleia</p><p className="max-w-[42vw] truncate text-sm font-extrabold sm:max-w-52">{persistentTrackTitle}</p></div>
         <button type="button" onClick={togglePersistentRadio} aria-label={radioIsPlaying ? "Pausar rádio" : "Ouvir rádio"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg">{radioIsPlaying ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}</button>
       </div>}
-      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-24 right-4 z-[95] inline-flex min-h-14 items-center gap-2 rounded-full bg-rose-300 px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
+      <Link to="/doacoes" aria-label="Faça uma doação via Pix" title="Faça uma doação" className="fixed bottom-4 right-4 z-[95] sm:bottom-24 inline-flex min-h-14 items-center gap-2 rounded-full bg-rose-300 px-5 py-3 font-extrabold text-[#071438] shadow-xl transition hover:scale-105 hover:bg-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"><Heart className="h-6 w-6" fill="currentColor" /><span>DOAR</span></Link>
       <Outlet />
     </QueryClientProvider>
   );
