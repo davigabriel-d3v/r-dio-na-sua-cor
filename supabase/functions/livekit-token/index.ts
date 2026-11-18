@@ -21,6 +21,7 @@ Deno.serve(async (req: Request) => {
     const apiSecret = Deno.env.get("LIVEKIT_API_SECRET");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!livekitUrl || !apiKey || !apiSecret || !supabaseUrl || !supabaseAnonKey) {
       return Response.json({ error: "A transmissão ao vivo ainda não foi configurada no servidor. Configure as chaves do LiveKit nos secrets do Supabase." }, { status: 503, headers: corsHeaders });
     }
@@ -33,8 +34,18 @@ Deno.serve(async (req: Request) => {
       });
       if (!userResponse.ok) return Response.json({ error: "Sessão inválida" }, { status: 401, headers: corsHeaders });
       const user = await userResponse.json();
-      if (String(user.email || "").toLowerCase() !== "admin@gmail.com") {
-        return Response.json({ error: "Somente o administrador autorizado pode entrar ao vivo." }, { status: 403, headers: corsHeaders });
+      let authorized = String(user.email || "").toLowerCase() === "admin@gmail.com";
+      if (!authorized && supabaseServiceKey) {
+        const roleResponse = await fetch(`${supabaseUrl}/rest/v1/radio_admins?select=user_id&user_id=eq.${encodeURIComponent(user.id)}`, {
+          headers: { apikey: supabaseServiceKey, Authorization: `Bearer ${supabaseServiceKey}` },
+        });
+        if (roleResponse.ok) {
+          const roles = await roleResponse.json();
+          authorized = Array.isArray(roles) && roles.length > 0;
+        }
+      }
+      if (!authorized) {
+        return Response.json({ error: "Somente administradores autorizados podem entrar ao vivo." }, { status: 403, headers: corsHeaders });
       }
     }
 
