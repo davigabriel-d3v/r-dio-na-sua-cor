@@ -284,20 +284,52 @@ export async function saveTrackOrder(tracks: RadioTrack[], token: string): Promi
   }
 }
 
+function radioAudioMimeType(file: File): string {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  const allowed = new Set(["audio/mpeg", "audio/mp3", "audio/ogg", "audio/wav", "audio/x-m4a", "audio/aac", "audio/mp4", "audio/webm"]);
+  const byExtension: Record<string, string> = {
+    mp3: "audio/mpeg",
+    m4a: "audio/x-m4a",
+    aac: "audio/aac",
+    wav: "audio/wav",
+    ogg: "audio/ogg",
+    oga: "audio/ogg",
+    opus: "audio/ogg",
+    webm: "audio/webm",
+  };
+  const detected = file.type.toLowerCase();
+  if (allowed.has(detected)) return detected;
+  const fallback = byExtension[extension];
+  if (fallback) return fallback;
+  throw new Error("Formato de áudio não suportado. Envie MP3, M4A, AAC, WAV, OGG ou WEBM.");
+}
+
 export async function uploadTrack(file: File, title: string, token: string, userId: string): Promise<RadioTrack> {
+  if (file.size > 500 * 1024 * 1024) throw new Error("O áudio deve ter no máximo 500 MB.");
+  const contentType = radioAudioMimeType(file);
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "audio";
   const path = `${crypto.randomUUID()}-${safeName}`;
-  const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path}`, {
+  const objectUrl = `${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const upload = await fetch(objectUrl, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "audio/mpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar áudio.");
-  const rows = await request<RadioTrack[]>("rest/v1/radio_tracks", {
-    method: "POST",
-    body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
-  }, token);
-  return rows[0]!;
+  try {
+    const rows = await request<RadioTrack[]>("rest/v1/radio_tracks", {
+      method: "POST",
+      body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
+    }, token);
+    if (!rows[0]) throw new Error("O áudio foi enviado, mas não foi possível cadastrar a faixa.");
+    return rows[0];
+  } catch (error) {
+    await fetch(objectUrl, {
+      method: "DELETE",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    }).catch(() => {});
+    throw error;
+  }
 }
 
 
@@ -308,12 +340,14 @@ export async function fetchJingles(token?: string): Promise<RadioJingle[]> {
 
 export async function uploadJingle(file: File, title: string, token: string, userId: string): Promise<RadioJingle> {
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "vinheta";
+  if (file.size > 500 * 1024 * 1024) throw new Error("A vinheta deve ter no máximo 500 MB.");
+  const contentType = radioAudioMimeType(file);
   const path = `jingles/${crypto.randomUUID()}-${safeName}`;
   const url = `${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
   const expiredTokenError = (detail: string) => /"exp".*timestamp check failed|exp.*claim|JWT expired|token is expired/i.test(detail);
   const sendUpload = (accessToken: string) => fetch(url, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": file.type || "audio/mpeg", "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
 
