@@ -136,6 +136,16 @@ async function refreshRadioSession(): Promise<RadioSession | null> {
   return refreshPromise;
 }
 
+async function getFreshRadioAccessToken(fallbackToken: string): Promise<string> {
+  const current = getRadioSession();
+  if (current?.refresh_token) {
+    const refreshed = await refreshRadioSession();
+    if (refreshed?.access_token) return refreshed.access_token;
+    throw new Error("Sua sessão administrativa expirou. Entre novamente no painel.");
+  }
+  return fallbackToken;
+}
+
 async function request<T>(path: string, init: RequestInit = {}, token?: string, retry = true): Promise<T> {
   // Não substituir a chave pública por uma sessão salva. Para operações administrativas,
   // sempre usar o access_token mais recente, pois telas abertas podem guardar um JWT antigo.
@@ -644,6 +654,7 @@ export async function fetchAdminSponsors(token: string): Promise<RadioSponsor[]>
 }
 
 export async function uploadSponsor(file: File, name: string, linkUrl: string, token: string, userId: string): Promise<RadioSponsor> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "banner";
   const extension = safeName.split(".").pop()?.toLowerCase() || "";
   const imageMimeByExtension: Record<string, string> = {
@@ -657,7 +668,7 @@ export async function uploadSponsor(file: File, name: string, linkUrl: string, t
   const path = `sponsors/${crypto.randomUUID()}-${safeName}`;
   const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar o banner.");
@@ -665,19 +676,20 @@ export async function uploadSponsor(file: File, name: string, linkUrl: string, t
     const rows = await request<RadioSponsor[]>("rest/v1/radio_sponsors", {
       method: "POST",
       body: JSON.stringify({ name: name.trim(), image_path: path, link_url: linkUrl.trim() || null, created_by: userId }),
-    }, token);
+    }, accessToken);
     if (!rows[0]) throw new Error("O banner foi enviado, mas não foi possível cadastrar os dados.");
     return rows[0];
   } catch (error) {
-    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }).catch(() => {});
+    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` } }).catch(() => {});
     throw error;
   }
 }
 
 export async function deleteSponsor(sponsor: RadioSponsor, token: string): Promise<void> {
-  await request(`rest/v1/radio_sponsors?id=eq.${encodeURIComponent(sponsor.id)}`, { method: "DELETE" }, token);
+  const accessToken = await getFreshRadioAccessToken(token);
+  await request(`rest/v1/radio_sponsors?id=eq.${encodeURIComponent(sponsor.id)}`, { method: "DELETE" }, accessToken);
   const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${sponsor.image_path.split("/").map(encodeURIComponent).join("/")}`, {
-    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok && response.status !== 404) throw new Error("Patrocinador removido, mas não foi possível apagar o arquivo de imagem.");
 }
@@ -708,6 +720,7 @@ export async function fetchAdminRadioUpdates(token: string): Promise<RadioUpdate
 }
 
 export async function uploadRadioUpdate(file: File, title: string, description: string, linkUrl: string, token: string, userId: string): Promise<RadioUpdate> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "novidade";
   const extension = safeName.split(".").pop()?.toLowerCase() || "";
   const imageMimeByExtension: Record<string, string> = {
@@ -721,7 +734,7 @@ export async function uploadRadioUpdate(file: File, title: string, description: 
   const path = `updates/${crypto.randomUUID()}-${safeName}`;
   const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar a imagem da novidade.");
@@ -729,19 +742,20 @@ export async function uploadRadioUpdate(file: File, title: string, description: 
     const rows = await request<RadioUpdate[]>("rest/v1/radio_updates", {
       method: "POST",
       body: JSON.stringify({ title: title.trim(), description: description.trim(), image_path: path, link_url: linkUrl.trim() || null, created_by: userId }),
-    }, token);
+    }, accessToken);
     if (!rows[0]) throw new Error("A imagem foi enviada, mas não foi possível cadastrar a novidade.");
     return rows[0];
   } catch (error) {
-    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }).catch(() => {});
+    await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` } }).catch(() => {});
     throw error;
   }
 }
 
 export async function deleteRadioUpdate(update: RadioUpdate, token: string): Promise<void> {
-  await request(`rest/v1/radio_updates?id=eq.${encodeURIComponent(update.id)}`, { method: "DELETE" }, token);
+  const accessToken = await getFreshRadioAccessToken(token);
+  await request(`rest/v1/radio_updates?id=eq.${encodeURIComponent(update.id)}`, { method: "DELETE" }, accessToken);
   const response = await fetch(`${SUPABASE_URL}/storage/v1/object/radio-audio/${update.image_path.split("/").map(encodeURIComponent).join("/")}`, {
-    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok && response.status !== 404) throw new Error("Novidade removida, mas não foi possível apagar o arquivo de imagem.");
 }
@@ -757,9 +771,10 @@ export type RadioManagedUser = {
 };
 
 export async function fetchRadioUsers(token: string): Promise<RadioManagedUser[]> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ action: "list" }),
   });
   const data = await response.json().catch(() => ({}));
@@ -768,9 +783,10 @@ export async function fetchRadioUsers(token: string): Promise<RadioManagedUser[]
 }
 
 export async function updateRadioUserRole(userId: string, role: "admin" | "user", token: string): Promise<void> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ action: "update-role", userId, role }),
   });
   const data = await response.json().catch(() => ({}));
@@ -778,9 +794,10 @@ export async function updateRadioUserRole(userId: string, role: "admin" | "user"
 }
 
 export async function deleteRadioUser(userId: string, token: string, deletePassword = ""): Promise<void> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ action: "delete", userId, deletePassword }),
   });
   const data = await response.json().catch(() => ({}));
@@ -799,11 +816,12 @@ export async function isRadioAdmin(userId: string, token: string): Promise<boole
 }
 
 export async function createRadioUser(email: string, password: string, role: "admin" | "user", token: string): Promise<RadioManagedUser> {
+  const accessToken = await getFreshRadioAccessToken(token);
   const response = await fetch(`${SUPABASE_URL}/functions/v1/create-radio-user`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ email: email.trim().toLowerCase(), password, role }),
@@ -965,6 +983,7 @@ export async function saveYouTubeVideo(
 }
 
 export async function uploadRadioVideo(file: File, title: string, description: string, sortOrder: number, token: string): Promise<RadioYouTubeVideo> {
+  const accessToken = await getFreshRadioAccessToken(token);
   if (!file.type.startsWith("video/")) throw new Error("Selecione um arquivo de vídeo válido.");
   if (file.size > 500 * 1024 * 1024) throw new Error("O vídeo deve ter no máximo 500 MB.");
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-") || "video.mp4";
@@ -977,7 +996,7 @@ export async function uploadRadioVideo(file: File, title: string, description: s
   const uploadMime = detectedMime === "video/mpeg" ? "application/octet-stream" : detectedMime;
   const upload = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": uploadMime, "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + accessToken, "Content-Type": uploadMime, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Não foi possível enviar o vídeo.");
@@ -985,11 +1004,11 @@ export async function uploadRadioVideo(file: File, title: string, description: s
     const rows = await request<RadioYouTubeVideo[]>("rest/v1/radio_youtube_videos", {
       method: "POST",
       body: JSON.stringify({ youtube_id: null, source_url: null, title: title.trim(), description: description.trim(), is_published: true, sort_order: sortOrder, video_type: "upload", storage_path: path, mime_type: file.type || "video/mp4", file_size: file.size, updated_at: new Date().toISOString() }),
-    }, token);
+    }, accessToken);
     if (!rows[0]) throw new Error("Não foi possível registrar o vídeo enviado.");
     return rows[0];
   } catch (error) {
-    await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } }).catch(() => {});
+    await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + encodedPath, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + accessToken } }).catch(() => {});
     throw error;
   }
 }
@@ -1008,10 +1027,11 @@ export function radioVideoUrl(path: string): string {
 }
 
 export async function deleteYouTubeVideo(video: RadioYouTubeVideo, token: string): Promise<void> {
-  await request("rest/v1/radio_youtube_videos?id=eq." + encodeURIComponent(video.id), { method: "DELETE" }, token);
+  const accessToken = await getFreshRadioAccessToken(token);
+  await request("rest/v1/radio_youtube_videos?id=eq." + encodeURIComponent(video.id), { method: "DELETE" }, accessToken);
   if (video.video_type === "upload" && video.storage_path) {
     const path = video.storage_path.split("/").map(encodeURIComponent).join("/");
-    const response = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + path, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } });
+    const response = await fetch(SUPABASE_URL + "/storage/v1/object/radio-audio/" + path, { method: "DELETE", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + accessToken } });
     if (!response.ok && response.status !== 404) throw new Error("Vídeo removido da lista, mas não foi possível apagar o arquivo.");
   }
 }
