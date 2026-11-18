@@ -426,7 +426,7 @@ function Index() {
       if (audioSourceRef.current !== STREAM_URL) schedulePlaylistStallRecovery();
     };
     const onTimeUpdate = () => {
-      if (!persistentAudio.paused && Math.abs(persistentAudio.currentTime) >= 0) clearPlaylistStallRecovery();
+      if (!persistentAudio.paused) clearPlaylistStallRecovery();
     };
     const onPlaying = () => {
       clearPlaylistStallRecovery();
