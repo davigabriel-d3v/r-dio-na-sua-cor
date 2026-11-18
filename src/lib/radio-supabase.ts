@@ -307,12 +307,13 @@ function radioAudioMimeType(file: File): string {
 export async function uploadTrack(file: File, title: string, token: string, userId: string): Promise<RadioTrack> {
   if (file.size > 500 * 1024 * 1024) throw new Error("O áudio deve ter no máximo 500 MB.");
   const contentType = radioAudioMimeType(file);
+  const accessToken = await getFreshRadioAccessToken(token);
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "audio";
   const path = `${crypto.randomUUID()}-${safeName}`;
   const objectUrl = `${SUPABASE_URL}/storage/v1/object/radio-audio/${path.split("/").map(encodeURIComponent).join("/")}`;
   const upload = await fetch(objectUrl, {
     method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": contentType, "x-upsert": "false" },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": contentType, "x-upsert": "false" },
     body: file,
   });
   if (!upload.ok) throw new Error(await upload.text() || "Falha ao enviar áudio.");
@@ -320,13 +321,13 @@ export async function uploadTrack(file: File, title: string, token: string, user
     const rows = await request<RadioTrack[]>("rest/v1/radio_tracks", {
       method: "POST",
       body: JSON.stringify({ title: title.trim() || file.name, storage_path: path, created_by: userId }),
-    }, token);
+    }, accessToken);
     if (!rows[0]) throw new Error("O áudio foi enviado, mas não foi possível cadastrar a faixa.");
     return rows[0];
   } catch (error) {
     await fetch(objectUrl, {
       method: "DELETE",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` },
     }).catch(() => {});
     throw error;
   }
