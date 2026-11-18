@@ -2,6 +2,9 @@
 drop policy if exists "Authenticated users can add simulated listeners" on public.radio_simulated_listeners;
 drop policy if exists "Authenticated users can remove simulated listeners" on public.radio_simulated_listeners;
 drop policy if exists "Authenticated users can view simulated listeners" on public.radio_simulated_listeners;
+drop policy if exists "Radio admins can add simulated listeners" on public.radio_simulated_listeners;
+drop policy if exists "Radio admins can remove simulated listeners" on public.radio_simulated_listeners;
+drop policy if exists "Radio admins can view simulated listeners" on public.radio_simulated_listeners;
 
 create policy "Radio admins can add simulated listeners"
 on public.radio_simulated_listeners
