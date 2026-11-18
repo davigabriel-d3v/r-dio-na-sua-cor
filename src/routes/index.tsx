@@ -250,9 +250,85 @@ function Index() {
 
     let retryTimer: number | null = null;
     let retryCount = 0;
+    let playlistStallTimer: number | null = null;
+    let playlistStallFallbackTimer: number | null = null;
+    let playlistStallResumeHandler: (() => void) | null = null;
     const clearRetry = () => {
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       retryTimer = null;
+    };
+    const clearPlaylistStallRecovery = () => {
+      if (playlistStallTimer !== null) window.clearTimeout(playlistStallTimer);
+      if (playlistStallFallbackTimer !== null) window.clearTimeout(playlistStallFallbackTimer);
+      if (playlistStallResumeHandler) persistentAudio.removeEventListener("loadedmetadata", playlistStallResumeHandler);
+      playlistStallTimer = null;
+      playlistStallFallbackTimer = null;
+      playlistStallResumeHandler = null;
+      playlistRecoveryInFlightRef.current = false;
+    };
+    const schedulePlaylistStallRecovery = () => {
+      if (!playlistEnabledRef.current || !playlistShouldPlayRef.current || liveEnabledRef.current
+        || playlistAdvancePendingRef.current || playlistContinueAfterAdvanceRef.current
+        || !playlistTrackIdRef.current || playlistRecoveryInFlightRef.current || playlistStallTimer !== null) return;
+      const stalledTrackId = playlistTrackIdRef.current;
+      const stalledSource = audioSourceRef.current;
+      const stalledPosition = persistentAudio.currentTime;
+      playlistStallTimer = window.setTimeout(() => {
+        playlistStallTimer = null;
+        const currentSource = persistentAudio.currentSrc || persistentAudio.src;
+        if (!playlistEnabledRef.current || !playlistShouldPlayRef.current || liveEnabledRef.current
+          || playlistTrackIdRef.current !== stalledTrackId || !sameMediaSource(currentSource, stalledSource)
+          || persistentAudio.ended) return;
+        const progressed = Math.abs(persistentAudio.currentTime - stalledPosition) > 0.75;
+        if (progressed && !persistentAudio.paused) return;
+        if (!persistentAudio.paused && persistentAudio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+
+        playlistRecoveryInFlightRef.current = true;
+        const startedAt = Date.parse(playlistStartedAtRef.current || "");
+        const elapsed = Number.isFinite(startedAt)
+          ? Math.max(0, (Date.now() - startedAt) / 1000)
+          : Math.max(0, persistentAudio.currentTime);
+        const duration = Number.isFinite(persistentAudio.duration) ? persistentAudio.duration : 0;
+        const resumeAt = duration > 0 ? Math.min(elapsed, Math.max(0, duration - 1)) : elapsed;
+        const resumeAfterLoad = () => {
+          playlistStallResumeHandler = null;
+          if (playlistStallFallbackTimer !== null) window.clearTimeout(playlistStallFallbackTimer);
+          playlistStallFallbackTimer = null;
+          if (!playlistEnabledRef.current || !playlistShouldPlayRef.current || liveEnabledRef.current
+            || playlistTrackIdRef.current !== stalledTrackId || !sameMediaSource(audioSourceRef.current, stalledSource)) {
+            playlistRecoveryInFlightRef.current = false;
+            return;
+          }
+          try {
+            if (resumeAt > 0) persistentAudio.currentTime = resumeAt;
+          } catch {
+            // O navegador pode ainda não permitir o seek; a sincronização periódica ajustará a posição.
+          }
+          void persistentAudio.play().then(() => {
+            playingRef.current = true;
+            setPlaying(true);
+            setIsConnecting(false);
+            setAviso("");
+          }).catch((error) => {
+            console.warn("[radio-playback] Falha ao recuperar faixa após travamento:", error);
+            setAviso("A conexão com esta música está instável. Tentando recuperar a reprodução.");
+          }).finally(() => {
+            playlistRecoveryInFlightRef.current = false;
+          });
+        };
+        playlistStallResumeHandler = resumeAfterLoad;
+        persistentAudio.addEventListener("loadedmetadata", resumeAfterLoad, { once: true });
+        persistentAudio.pause();
+        persistentAudio.src = stalledSource;
+        persistentAudio.load();
+        playlistStallFallbackTimer = window.setTimeout(() => {
+          if (playlistStallResumeHandler) persistentAudio.removeEventListener("loadedmetadata", playlistStallResumeHandler);
+          playlistStallResumeHandler = null;
+          playlistStallFallbackTimer = null;
+          playlistRecoveryInFlightRef.current = false;
+          setAviso("A conexão com esta música está instável. Tentando recuperar a reprodução.");
+        }, 15000);
+      }, 12000);
     };
     const recoverStream = () => {
       if (audioSourceRef.current !== STREAM_URL || !playingRef.current || liveEnabledRef.current || document.visibilityState === "prerender") return;
@@ -278,6 +354,7 @@ function Index() {
     // O banco é a fonte única da faixa atual. Um único RPC transacional
     // avança a playlist; todos os ouvintes recebem a mesma faixa e horário.
     const onEnded = () => {
+      clearPlaylistStallRecovery();
       const expectedTrackId = playlistTrackIdRef.current || activeTrackId.current;
       if (audioSourceRef.current !== STREAM_URL && playlistEnabledRef.current && expectedTrackId && !playlistAdvancePendingRef.current) {
         playlistAdvancePendingRef.current = true;
@@ -301,6 +378,7 @@ function Index() {
       }
     };
     const onStreamError = () => {
+      clearPlaylistStallRecovery();
       const source = audioSourceRef.current;
       const mediaError = persistentAudio.error;
       const actualSource = persistentAudio.currentSrc || persistentAudio.src;
@@ -342,8 +420,16 @@ function Index() {
     };
     const onStalled = () => {
       if (audioSourceRef.current === STREAM_URL) recoverStream();
+      else schedulePlaylistStallRecovery();
+    };
+    const onWaiting = () => {
+      if (audioSourceRef.current !== STREAM_URL) schedulePlaylistStallRecovery();
+    };
+    const onTimeUpdate = () => {
+      if (!persistentAudio.paused && Math.abs(persistentAudio.currentTime) >= 0) clearPlaylistStallRecovery();
     };
     const onPlaying = () => {
+      clearPlaylistStallRecovery();
       retryCount = 0;
       if (playlistEnabledRef.current) playlistShouldPlayRef.current = true;
       clearRetry();
@@ -376,6 +462,8 @@ function Index() {
     persistentAudio.addEventListener("ended", onEnded);
     persistentAudio.addEventListener("error", onStreamError);
     persistentAudio.addEventListener("stalled", onStalled);
+    persistentAudio.addEventListener("waiting", onWaiting);
+    persistentAudio.addEventListener("timeupdate", onTimeUpdate);
     persistentAudio.addEventListener("playing", onPlaying);
     persistentAudio.addEventListener("pause", onPause);
     // Recupera pausas inesperadas e travamentos de rede sem exigir novo clique.
@@ -400,9 +488,12 @@ function Index() {
     return () => {
       window.clearInterval(playlistWatchdog);
       clearRetry();
+      clearPlaylistStallRecovery();
       persistentAudio.removeEventListener("ended", onEnded);
       persistentAudio.removeEventListener("error", onStreamError);
       persistentAudio.removeEventListener("stalled", onStalled);
+      persistentAudio.removeEventListener("waiting", onWaiting);
+      persistentAudio.removeEventListener("timeupdate", onTimeUpdate);
       persistentAudio.removeEventListener("playing", onPlaying);
       persistentAudio.removeEventListener("pause", onPause);
     };
