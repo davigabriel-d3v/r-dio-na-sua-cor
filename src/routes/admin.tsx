@@ -1871,9 +1871,9 @@ function AdminPage() {
                       <p className="mt-2 text-sm text-muted-foreground">O status controla se os visitantes acessam a rádio normalmente ou veem a página de renovação.</p>
                     </article>
                     <article className="rounded-2xl border bg-card p-5 md:p-6">
-                      <p className="text-sm text-muted-foreground">Data de vencimento</p>
-                      <p className="mt-2 text-2xl font-extrabold">{renewalDate ? new Date(`${renewalDate}T12:00:00`).toLocaleDateString("pt-BR") : "Data não configurada"}</p>
-                      {renewalDate && <p className="mt-1 text-sm text-muted-foreground">{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
+                      <p className={`text-sm font-semibold ${renewalDate && renewalDate <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "text-red-600" : "text-muted-foreground"}`}>Data de vencimento</p>
+                      <p className={`mt-2 text-2xl font-extrabold ${renewalDate && renewalDate <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "text-red-600" : "text-foreground"}`}>{renewalDate ? new Date(`${renewalDate}T12:00:00`).toLocaleDateString("pt-BR") : "Data não configurada"}</p>
+                      {renewalDate && <p className={`mt-1 text-sm ${renewalDate <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "font-semibold text-red-600" : "text-muted-foreground"}`}>{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
                     </article>
                   </div>
                   <article className="rounded-2xl border bg-card p-5 md:p-6">
