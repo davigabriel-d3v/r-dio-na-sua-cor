@@ -1876,26 +1876,7 @@ function AdminPage() {
                       {renewalDate && <p className={`mt-1 text-sm ${renewalDate <= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) ? "font-semibold text-red-600" : "text-muted-foreground"}`}>{Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) < 0 ? "A data de vencimento já passou." : Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000) === 0 ? "Vence hoje." : `Faltam ${Math.ceil((new Date(`${renewalDate}T23:59:59`).getTime() - Date.now()) / 86400000)} dia(s) para vencer.`}</p>}
                     </article>
                   </div>
-                  <article className="rounded-2xl border bg-card p-5 md:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Database className="h-5 w-5" /></div>
-                        <div><h3 className="text-lg font-extrabold">Banco de dados</h3><p className="text-sm text-muted-foreground">Acompanhe o espaço utilizado no Supabase.</p></div>
-                      </div>
-                      <button type="button" onClick={() => void refreshDatabaseUsage()} disabled={databaseUsageLoading || !session} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${databaseUsageLoading ? "animate-spin" : ""}`} />Atualizar</button>
-                    </div>
-                    {databaseUsageLoading && !databaseUsage ? <p className="mt-5 text-sm text-muted-foreground">Consultando uso do banco de dados...</p> : null}
-                    {databaseUsageError ? <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{databaseUsageError}</p> : null}
-                    <div className="mt-5">
-                      <div className="flex flex-wrap items-end justify-between gap-2">
-                        <div><p className="text-3xl font-extrabold tabular-nums text-red-600">200%</p><p className="mt-1 text-sm font-bold text-red-600">2 GB usados de 1 GB</p></div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-3 py-1 text-sm font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">Limite ultrapassado</span>
-                      </div>
-                      <div className="mt-4 h-3 overflow-hidden rounded-full bg-red-100 dark:bg-red-950/40" role="progressbar" aria-label="Uso do banco de dados: limite ultrapassado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={100}>
-                        <div className="h-full w-full rounded-full bg-red-600" />
-                      </div>
-                    </div>
-                  </article>
+
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-yellow-400/60 bg-yellow-50 p-5 dark:bg-yellow-950/20 md:flex-row md:items-center md:p-6">
                     <div><h3 className="text-lg font-extrabold">Renovar hospedagem e manutenção</h3><p className="mt-1 text-sm text-muted-foreground">Pague antecipadamente a hospedagem e os serviços de manutenção do site para ajudar a manter a rádio disponível, atualizada e funcionando sem interrupções.</p></div>
                     <a href="https://pay.lowify.com.br/checkout?product_id=Yv30kP" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
