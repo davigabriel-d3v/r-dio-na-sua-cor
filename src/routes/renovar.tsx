@@ -79,44 +79,56 @@ function RenewPage() {
 
         <div className="mx-auto w-full max-w-md">
           <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-2 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur-xl">
-            <div className="rounded-[1.55rem] border border-white/[0.07] bg-[#0d1b3b]/95 p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffd400]/10 text-[#ffe66d]">
-                  <CreditCard className="h-6 w-6" />
+            <div className="relative overflow-hidden rounded-[1.55rem] border border-white/[0.09] bg-gradient-to-b from-[#13264b] to-[#0b1834] p-6 sm:p-8">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ffd400]/10 blur-3xl" />
+              <div aria-hidden="true" className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#ffd400]/80 to-transparent" />
+
+              <div className="relative flex items-center justify-between gap-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#ffd400]/20 bg-[#ffd400]/10 text-[#ffd400] shadow-lg shadow-[#ffd400]/5">
+                  <CreditCard className="h-7 w-7" />
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[11px] font-bold text-emerald-200">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200 sm:text-[11px]">
                   <LockKeyhole className="h-3.5 w-3.5" />
-                  Checkout online
+                  Pagamento seguro
                 </span>
               </div>
 
-              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-[#ffe66d]">Próximo passo</p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white">Renove agora</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Você será direcionado para finalizar o pagamento na plataforma Lowify.
-              </p>
+              <div className="relative mt-8">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#ffd400]">Próximo passo · 01</p>
+                <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">Renove agora</h2>
+                <p className="mt-3 max-w-sm text-sm leading-6 text-slate-300">
+                  Seu site da rádio merece continuar no ar. Finalize a renovação em poucos passos pela plataforma de pagamento Lowify.
+                </p>
+              </div>
 
               <a
                 href={PAYMENT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#ffd400] to-[#f59e0b] px-5 py-4 text-base font-extrabold text-[#172033] shadow-lg shadow-[#ffd400]/15 transition duration-200 hover:-translate-y-0.5 hover:from-[#ffe66d] hover:to-amber-300 hover:shadow-[#ffd400]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe66d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1b3b] active:translate-y-0"
+                className="group relative mt-8 flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#ffd400] via-[#ffe66d] to-[#f59e0b] px-5 py-4 text-base font-black text-[#071438] shadow-[0_12px_35px_rgba(255,212,0,0.18)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(255,212,0,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe66d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1b3b] active:translate-y-0"
               >
                 <CreditCard className="h-5 w-5" />
-                Renovar agora
-                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <span>Renovar agora</span>
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
               </a>
 
-              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
-                <p className="text-xs leading-5 text-slate-400">
-                  Após concluir o pagamento, aguarde a confirmação e a atualização do status do seu site.
-                </p>
+              <div className="relative mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.045] p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+                    <ShieldCheck className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-white">E depois do pagamento?</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                      Aguarde a confirmação. Assim que o pagamento for identificado, o status do seu site será atualizado.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
-                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                Você será levado ao ambiente de pagamento
+              <div className="relative mt-5 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-400">
+                <LockKeyhole className="h-3.5 w-3.5 text-emerald-300" />
+                Você continuará em um ambiente externo e protegido de pagamento
               </div>
             </div>
           </div>
