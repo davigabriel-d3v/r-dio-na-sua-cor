@@ -1,5 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  CreditCard,
+  Headphones,
+  LockKeyhole,
+  Radio,
+  ShieldCheck,
+} from "lucide-react";
 
 const PAYMENT_URL = "https://pay.lowify.com.br/checkout?product_id=Yv30kP";
 
@@ -9,28 +19,120 @@ export const Route = createFileRoute("/renovar")({
 
 function RenewPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-blue-950 px-4 py-12 text-white">
-      <section className="w-full max-w-xl rounded-3xl border border-white/10 bg-white/[0.06] p-7 shadow-2xl sm:p-10">
-        <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-400/15 text-yellow-300">
-          <CreditCard className="h-7 w-7" />
-        </div>
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-yellow-300">Renovação do site</p>
-        <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">Mantenha seu site ativo</h1>
-        <p className="mt-4 leading-7 text-slate-300">
-          Para renovar o acesso e manter seu site funcionando normalmente, continue pelo link seguro de pagamento abaixo.
-        </p>
-        <a href={PAYMENT_URL} target="_blank" rel="noopener noreferrer"
-          className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-4 font-bold text-blue-950 transition hover:bg-yellow-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
-          <CreditCard className="h-5 w-5" /> Renovar agora
-        </a>
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-slate-300">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
-          <p>Após realizar o pagamento, aguarde a confirmação e a atualização do status do site.</p>
-        </div>
-        <Link to="/admin" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-yellow-300 hover:text-white">
-          <CheckCircle2 className="h-4 w-4" /> Acesso administrativo
+    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#071326] px-4 py-6 text-white sm:px-6 sm:py-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/15 blur-3xl" />
+        <div className="absolute -bottom-48 -right-24 h-[28rem] w-[28rem] rounded-full bg-yellow-400/10 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.07),transparent_42%)]" />
+      </div>
+
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between">
+        <Link to="/" className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-yellow-300">
+            <Radio className="h-5 w-5" />
+          </span>
+          <span className="text-sm font-extrabold tracking-wide sm:text-base">Rádio Assembleia de Deus</span>
         </Link>
+        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white sm:px-4 sm:text-sm">
+          <ArrowLeft className="h-4 w-4" />
+          Voltar ao site
+        </Link>
+      </header>
+
+      <section className="mx-auto my-auto grid w-full max-w-6xl items-center gap-10 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-16">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-yellow-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-yellow-300 shadow-[0_0_12px_rgba(253,224,71,0.9)]" />
+            Renovação do site
+          </div>
+          <h1 className="mt-6 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Continue conectado.
+            <span className="mt-2 block bg-gradient-to-r from-yellow-200 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+              Renove seu site.
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
+            Faça a renovação de forma simples e continue mantendo o site da rádio disponível para seus ouvintes.
+          </p>
+
+          <div className="mt-9 grid gap-4 sm:grid-cols-2">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+                <Check className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-white">Pagamento online</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Conclua a renovação pela página de pagamento.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-400/10 text-blue-200">
+                <Headphones className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-white">Sua rádio continua</p>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Mantenha seu espaço online para a audiência.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mx-auto w-full max-w-md">
+          <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-2 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+            <div className="rounded-[1.55rem] border border-white/[0.07] bg-[#0b1b31]/95 p-6 sm:p-8">
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-300/10 text-yellow-200">
+                  <CreditCard className="h-6 w-6" />
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[11px] font-bold text-emerald-200">
+                  <LockKeyhole className="h-3.5 w-3.5" />
+                  Checkout online
+                </span>
+              </div>
+
+              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-yellow-200">Próximo passo</p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white">Renove agora</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Você será direcionado para finalizar o pagamento na plataforma Lowify.
+              </p>
+
+              <a
+                href={PAYMENT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-yellow-300 to-amber-400 px-5 py-4 text-base font-extrabold text-[#172033] shadow-lg shadow-yellow-500/15 transition duration-200 hover:-translate-y-0.5 hover:from-yellow-200 hover:to-amber-300 hover:shadow-yellow-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1b31] active:translate-y-0"
+              >
+                <CreditCard className="h-5 w-5" />
+                Renovar agora
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+
+              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                <p className="text-xs leading-5 text-slate-400">
+                  Após concluir o pagamento, aguarde a confirmação e a atualização do status do seu site.
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500">
+                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                Você será levado ao ambiente de pagamento
+              </div>
+            </div>
+          </div>
+          <p className="mt-5 text-center text-xs leading-5 text-slate-500">
+            Precisa de ajuda? Entre em contato com a equipe responsável pela rádio.
+          </p>
+        </div>
       </section>
+
+      <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-slate-500 sm:flex-row">
+        <span>Rádio Assembleia de Deus · Tucumã</span>
+        <Link to="/admin" className="inline-flex items-center gap-2 font-semibold text-slate-400 transition hover:text-yellow-200">
+          <CheckCircle2 className="h-4 w-4" />
+          Acesso administrativo
+        </Link>
+      </footer>
     </main>
   );
 }
