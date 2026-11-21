@@ -19,16 +19,16 @@ export const Route = createFileRoute("/renovar")({
 
 function RenewPage() {
   return (
-    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#071326] px-4 py-6 text-white sm:px-6 sm:py-8">
+    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#071438] px-4 py-6 text-white sm:px-6 sm:py-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/15 blur-3xl" />
-        <div className="absolute -bottom-48 -right-24 h-[28rem] w-[28rem] rounded-full bg-yellow-400/10 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.07),transparent_42%)]" />
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -bottom-48 -right-24 h-[28rem] w-[28rem] rounded-full bg-[#ffd400]/10 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(59,130,246,0.12),transparent_32%),radial-gradient(circle_at_85%_80%,rgba(244,114,182,0.09),transparent_28%),radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.07),transparent_42%)]" />
       </div>
 
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between">
-        <Link to="/" className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-yellow-300">
+        <Link to="/" className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd400]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-[#ffd400]">
             <Radio className="h-5 w-5" />
           </span>
           <span className="text-sm font-extrabold tracking-wide sm:text-base">Rádio Assembleia de Deus</span>
@@ -41,13 +41,13 @@ function RenewPage() {
 
       <section className="mx-auto my-auto grid w-full max-w-6xl items-center gap-10 py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-16">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-yellow-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-yellow-300 shadow-[0_0_12px_rgba(253,224,71,0.9)]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#ffd400]/20 bg-[#ffd400]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#ffe66d]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ffd400] shadow-[0_0_12px_rgba(253,224,71,0.9)]" />
             Renovação do site
           </div>
           <h1 className="mt-6 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
             Continue conectado.
-            <span className="mt-2 block bg-gradient-to-r from-yellow-200 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+            <span className="mt-2 block bg-gradient-to-r from-[#ffe66d] via-[#ffd400] to-amber-500 bg-clip-text text-transparent">
               Renove seu site.
             </span>
           </h1>
@@ -79,9 +79,9 @@ function RenewPage() {
 
         <div className="mx-auto w-full max-w-md">
           <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-2 shadow-[0_30px_100px_rgba(0,0,0,0.35)] backdrop-blur-xl">
-            <div className="rounded-[1.55rem] border border-white/[0.07] bg-[#0b1b31]/95 p-6 sm:p-8">
+            <div className="rounded-[1.55rem] border border-white/[0.07] bg-[#0d1b3b]/95 p-6 sm:p-8">
               <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-300/10 text-yellow-200">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffd400]/10 text-[#ffe66d]">
                   <CreditCard className="h-6 w-6" />
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[11px] font-bold text-emerald-200">
@@ -90,7 +90,7 @@ function RenewPage() {
                 </span>
               </div>
 
-              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-yellow-200">Próximo passo</p>
+              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-[#ffe66d]">Próximo passo</p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white">Renove agora</h2>
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 Você será direcionado para finalizar o pagamento na plataforma Lowify.
@@ -100,7 +100,7 @@ function RenewPage() {
                 href={PAYMENT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-yellow-300 to-amber-400 px-5 py-4 text-base font-extrabold text-[#172033] shadow-lg shadow-yellow-500/15 transition duration-200 hover:-translate-y-0.5 hover:from-yellow-200 hover:to-amber-300 hover:shadow-yellow-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1b31] active:translate-y-0"
+                className="group mt-7 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#ffd400] to-[#f59e0b] px-5 py-4 text-base font-extrabold text-[#172033] shadow-lg shadow-[#ffd400]/15 transition duration-200 hover:-translate-y-0.5 hover:from-[#ffe66d] hover:to-amber-300 hover:shadow-[#ffd400]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe66d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1b3b] active:translate-y-0"
               >
                 <CreditCard className="h-5 w-5" />
                 Renovar agora
@@ -128,7 +128,7 @@ function RenewPage() {
 
       <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-slate-500 sm:flex-row">
         <span>Rádio Assembleia de Deus · Tucumã</span>
-        <Link to="/admin" className="inline-flex items-center gap-2 font-semibold text-slate-400 transition hover:text-yellow-200">
+        <Link to="/admin" className="inline-flex items-center gap-2 font-semibold text-slate-400 transition hover:text-[#ffe66d]">
           <CheckCircle2 className="h-4 w-4" />
           Acesso administrativo
         </Link>
