@@ -1879,7 +1879,7 @@ function AdminPage() {
 
                   <article className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-yellow-400/60 bg-yellow-50 p-5 dark:bg-yellow-950/20 md:flex-row md:items-center md:p-6">
                     <div><h3 className="text-lg font-extrabold">Renovar hospedagem e manutenção</h3><p className="mt-1 text-sm text-muted-foreground">Pague antecipadamente a hospedagem e os serviços de manutenção do site para ajudar a manter a rádio disponível, atualizada e funcionando sem interrupções.</p></div>
-                    <a href="https://pay.lowify.com.br/checkout?product_id=XnjCHE" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
+                    <a href="https://pay.lowify.com.br/checkout?product_id=zih6X6" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-extrabold text-slate-950 hover:bg-yellow-300">Renovar agora <ArrowLeft className="h-4 w-4 rotate-180" /></a>
                   </article>
                 </section>
               )}
