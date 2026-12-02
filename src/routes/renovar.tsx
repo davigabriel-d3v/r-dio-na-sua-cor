@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-const PAYMENT_URL = "https://pay.lowify.com.br/checkout?product_id=XnjCHE";
+const PAYMENT_URL = "https://pay.lowify.com.br/checkout?product_id=zih6X6";
 
 export const Route = createFileRoute("/renovar")({
   component: RenewPage,
