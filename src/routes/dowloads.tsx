@@ -5,8 +5,8 @@ import { radioAppDownloadUrl } from "@/lib/radio-supabase";
 export const Route = createFileRoute("/dowloads")({
   head: () => ({
     meta: [
-      { title: "Baixar aplicativo | Rádio Assembleia de Deus Tucumã" },
-      { name: "description", content: "Baixe o aplicativo oficial da Rádio Assembleia de Deus Tucumã para Android." },
+      { title: "Baixar aplicativo | Rádio Assembleia de Deus Marabá" },
+      { name: "description", content: "Baixe o aplicativo oficial da Rádio Assembleia de Deus Marabá para Android." },
     ],
   }),
   component: DownloadsPage,
@@ -27,7 +27,7 @@ function DownloadsPage() {
           <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.25em] text-amber-300">Aplicativo oficial</p>
           <h1 className="mt-2 text-3xl font-black sm:text-4xl">Baixe nosso aplicativo</h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/75 sm:text-base">
-            Leve a Rádio Assembleia de Deus Tucumã com você e acompanhe louvores, pregações e nossa programação pelo celular.
+            Leve a Rádio Assembleia de Deus Marabá com você e acompanhe louvores, pregações e nossa programação pelo celular.
           </p>
         </header>
 
@@ -44,7 +44,7 @@ function DownloadsPage() {
           <p className="mt-5 text-sm leading-6 text-white/75">
             Toque no botão abaixo para baixar o arquivo de instalação. Após o download, abra o arquivo APK no seu aparelho Android e siga as instruções exibidas.
           </p>
-          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-4 font-extrabold text-slate-950 transition hover:bg-amber-300">
+          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Maraba.apk" className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-4 font-extrabold text-slate-950 transition hover:bg-amber-300">
             <Download className="h-5 w-5" /> Baixar aplicativo da rádio
           </a>
           <p className="mt-4 text-xs leading-5 text-white/55">
@@ -81,10 +81,10 @@ function DownloadsPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/dowloads").then(() => window.alert("Link da página de downloads copiado!"), () => window.alert("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-slate-950">Copiar link</button>
             <a href="https://wa.me/?text=Baixe%20o%20aplicativo%20da%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3%3A%20https%3A%2F%2Fwww.radio-ass-de-deus-tuc.com.br%2Fdowloads" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-green-700"><MessageCircle className="h-4 w-4" /> Mandar pelo WhatsApp</a>
-            <button type="button" onClick={() => { if (navigator.share) void navigator.share({ title: "Aplicativo da Rádio Assembleia de Deus Tucumã", text: "Baixe o aplicativo da nossa rádio.", url: "https://www.radio-ass-de-deus-tuc.com.br/dowloads" }).catch(() => {}); else void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/dowloads"); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white"><Share2 className="h-4 w-4" /> Compartilhar</button>
+            <button type="button" onClick={() => { if (navigator.share) void navigator.share({ title: "Aplicativo da Rádio Assembleia de Deus Marabá", text: "Baixe o aplicativo da nossa rádio.", url: "https://www.radio-ass-de-deus-tuc.com.br/dowloads" }).catch(() => {}); else void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/dowloads"); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white"><Share2 className="h-4 w-4" /> Compartilhar</button>
           </div>
         </section>
-        <p className="mt-8 text-center text-xs text-white/55">© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
+        <p className="mt-8 text-center text-xs text-white/55">© {new Date().getFullYear()} Rádio Assembleia de Deus Marabá</p>
       </div>
     </main>
   );
