@@ -1547,7 +1547,7 @@ function AdminPage() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://www.radio-ass-de-deus-tuc.com.br/").then(() => setMessage("Link da rádio copiado."), () => setError("Não foi possível copiar automaticamente. Selecione e copie o link acima.")); }} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Copiar link</button>
                         <a href="https://www.radio-ass-de-deus-tuc.com.br/" target="_blank" rel="noopener noreferrer" className="rounded-xl border px-4 py-2.5 text-sm font-bold">Abrir site</a>
-                        <a href="https://wa.me/?text=Ou%C3%A7a%20a%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3!%20Acesse%20o%20link%3A%20https%3A%2F%2Fradio-assembleia-de-deus-tucuma.vercel.app%2F" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700"><MessageCircle className="h-4 w-4" /> Mandar pelo WhatsApp</a>
+                        <a href="https://wa.me/?text=Ou%C3%A7a%20a%20R%C3%A1dio%20Assembleia%20de%20Deus%20Tucum%C3%A3!%20Acesse%20o%20link%3A%20https%3A%2F%2Fradio-assembleia-de-deus-maraba.vercel.app%2F" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700"><MessageCircle className="h-4 w-4" /> Mandar pelo WhatsApp</a>
                       </div>
                     </div>
                     <div className="mt-4 rounded-xl border p-4 md:p-5">
@@ -1862,7 +1862,7 @@ function AdminPage() {
                   <div className="rounded-2xl bg-gradient-to-r from-[#071438] via-[#12316b] to-[#1457a6] p-6 text-white md:p-8">
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Hospedagem e manutenção do site</p>
                     <h2 className="mt-2 text-3xl font-extrabold">Renovação da hospedagem e manutenção</h2>
-                    <p className="mt-2 max-w-2xl text-sm text-white/80">Acompanhe o vencimento da hospedagem e dos serviços de manutenção do site da Rádio Assembleia de Deus Tucumã e renove antecipadamente para evitar interrupções.</p>
+                    <p className="mt-2 max-w-2xl text-sm text-white/80">Acompanhe o vencimento da hospedagem e dos serviços de manutenção do site da Rádio Assembleia de Deus Marabá e renove antecipadamente para evitar interrupções.</p>
                   </div>
                   <div className="grid gap-4 md:grid-cols-2">
                     <article className="rounded-2xl border bg-card p-5 md:p-6">
