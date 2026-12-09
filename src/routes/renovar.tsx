@@ -139,7 +139,7 @@ function RenewPage() {
       </section>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-slate-500 sm:flex-row">
-        <span>Rádio Assembleia de Deus · Tucumã</span>
+        <span>Rádio Assembleia de Deus · Marabá</span>
         <Link to="/admin" className="inline-flex items-center gap-2 font-semibold text-slate-400 transition hover:text-[#ffe66d]">
           <CheckCircle2 className="h-4 w-4" />
           Acesso administrativo
