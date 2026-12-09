@@ -14,7 +14,7 @@ export const Route = createFileRoute("/compartilhar")({
 });
 
 function CompartilharPage() {
-  const [siteUrl, setSiteUrl] = useState("https://radio-assembleia-de-deus-tucuma.vercel.app/");
+  const [siteUrl, setSiteUrl] = useState("https://radio-assembleia-de-deus-maraba.vercel.app/");
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
 
@@ -22,7 +22,7 @@ function CompartilharPage() {
     if (typeof window !== "undefined") setSiteUrl(window.location.origin + "/");
   }, []);
 
-  const shareMessage = `🎙️📻 Ouça a Rádio Assembleia de Deus Tucumã!
+  const shareMessage = `🎙️📻 Ouça a Rádio Assembleia de Deus Marabá!
 
 Louvores, pregações e programação para acompanhar você onde estiver. 💛
 
@@ -64,7 +64,7 @@ Acesse e ouça ao vivo: ${siteUrl}`;
             <div><h2 className="text-lg font-extrabold">Aplicativo para Android</h2><p className="text-sm text-white/65">Baixe e instale no seu próprio celular.</p></div>
           </div>
           <p className="mt-4 text-sm leading-6 text-white/75">O download é individual: cada pessoa pode baixar o aplicativo para o próprio aparelho. Somente administradores podem publicar ou substituir o arquivo APK no painel administrativo.</p>
-          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Tucuma.apk" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-slate-950 transition hover:bg-amber-100">
+          <a href={radioAppDownloadUrl()} download="Radio-Assembleia-de-Deus-Maraba.apk" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-slate-950 transition hover:bg-amber-100">
             <Download className="h-5 w-5" /> Baixar aplicativo da rádio
           </a>
           <p className="mt-3 text-xs leading-5 text-white/55">Se o Android pedir autorização para instalar apps baixados, confira se o arquivo veio do site oficial antes de continuar.</p>
@@ -90,7 +90,7 @@ Acesse e ouça ao vivo: ${siteUrl}`;
         </section>
 
         <footer className="mt-8 text-center text-xs text-white/55">
-          © {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã
+          © {new Date().getFullYear()} Rádio Assembleia de Deus Marabá
           <p className="mt-1">Compartilhe com carinho e ajude mais pessoas a ouvir a rádio.</p>
         </footer>
       </div>
