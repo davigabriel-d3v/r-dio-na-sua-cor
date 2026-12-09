@@ -4,8 +4,8 @@ import { ArrowLeft, Check, Copy, Heart, QrCode, ShieldCheck, Sparkles } from "lu
 
 export const Route = createFileRoute("/doacoes")({
   head: () => ({ meta: [
-    { title: "Faça uma Doação | Rádio Assembleia de Deus Tucumã" },
-    { name: "description", content: "Apoie a Rádio Assembleia de Deus Tucumã com uma contribuição via Pix." },
+    { title: "Faça uma Doação | Rádio Assembleia de Deus Marabá" },
+    { name: "description", content: "Apoie a Rádio Assembleia de Deus Marabá com uma contribuição via Pix." },
   ] }),
   component: DonationsPage,
 });
@@ -33,7 +33,7 @@ function DonationsPage() {
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.22em] text-primary">Apoie nosso trabalho</p>
         <h1 className="mt-2 text-3xl font-black text-primary sm:text-5xl">Faça sua doação</h1>
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border-2 border-primary/25 bg-primary/10 p-5 text-left shadow-sm sm:p-6">
-          <p className="text-base font-extrabold leading-7 text-foreground sm:text-lg">A Rádio Assembleia de Deus Tucumã <span className="text-primary underline decoration-2 underline-offset-2">não tem fins lucrativos</span>. Nosso propósito não é ganhar dinheiro, mas cumprir uma missão: evangelizar, anunciar a Palavra de Deus e levar louvores, fé e esperança a todos os lugares.</p>
+          <p className="text-base font-extrabold leading-7 text-foreground sm:text-lg">A Rádio Assembleia de Deus Marabá <span className="text-primary underline decoration-2 underline-offset-2">não tem fins lucrativos</span>. Nosso propósito não é ganhar dinheiro, mas cumprir uma missão: evangelizar, anunciar a Palavra de Deus e levar louvores, fé e esperança a todos os lugares.</p>
           <p className="mt-4 border-t border-primary/20 pt-4 text-base font-semibold leading-7 text-foreground sm:text-lg">Mesmo sem fins lucrativos, existem custos para manter a rádio funcionando e continuar no ar. Sua contribuição voluntária nos ajuda com essas despesas e torna possível seguir levando a mensagem do Evangelho a cada vez mais pessoas. <span className="font-black text-primary">Toda ajuda é bem-vinda, independentemente do valor.</span></p>
         </div>
       </header>
@@ -61,7 +61,7 @@ function DonationsPage() {
         </div>
         <div className="mx-auto w-full max-w-[320px] rounded-3xl border border-border bg-white p-4 text-center shadow-md">
           <div className="flex items-center justify-center gap-2 text-sm font-extrabold text-slate-900"><QrCode className="h-5 w-5" /> QR Code Pix</div>
-          <img src="/doacao-pix.png" alt="QR Code Pix para doar à Rádio Assembleia de Deus Tucumã" width="320" height="320" className="mx-auto mt-3 block h-auto w-full max-w-[280px] shrink-0 aspect-square object-contain" style={{ imageRendering: "pixelated" }} />
+          <img src="/doacao-pix.png" alt="QR Code Pix para doar à Rádio Assembleia de Deus Marabá" width="320" height="320" className="mx-auto mt-3 block h-auto w-full max-w-[280px] shrink-0 aspect-square object-contain" style={{ imageRendering: "pixelated" }} />
           <p className="mt-2 text-xs font-semibold text-slate-600">Aponte a câmera do aplicativo do seu banco</p>
 
         </div>
@@ -70,9 +70,9 @@ function DonationsPage() {
       <section className="mx-auto mt-7 max-w-4xl rounded-3xl bg-[#071f78] px-5 py-8 text-center text-white sm:px-8">
         <Sparkles className="mx-auto h-7 w-7 text-amber-300" />
         <h2 className="mt-3 text-xl font-black sm:text-2xl">Deus abençoe sua vida!</h2>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-blue-100">Muito obrigado por apoiar a Rádio Assembleia de Deus Tucumã. Cada contribuição faz diferença para continuarmos levando essa mensagem mais longe.</p>
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-blue-100">Muito obrigado por apoiar a Rádio Assembleia de Deus Marabá. Cada contribuição faz diferença para continuarmos levando essa mensagem mais longe.</p>
       </section>
-      <footer className="mt-8 pb-24 text-center text-xs text-muted-foreground">Rádio Assembleia de Deus Tucumã · Gratidão por sua contribuição.</footer>
+      <footer className="mt-8 pb-24 text-center text-xs text-muted-foreground">Rádio Assembleia de Deus Marabá · Gratidão por sua contribuição.</footer>
     </div>
   </main>;
 }
