@@ -158,7 +158,7 @@ function RootComponent() {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: persistentTrackTitle || "Rádio ao vivo",
-          artist: "Rádio Assembleia de Deus Tucumã",
+          artist: "Rádio Assembleia de Deus Marabá",
           album: "Biblioteca musical e transmissão ao vivo",
         });
         navigator.mediaSession.playbackState = player.paused ? "paused" : "playing";
