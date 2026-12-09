@@ -6,8 +6,8 @@ const RADIO_LOGO = "/logo-512.png";
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
-      { title: "Sobre o aplicativo — Rádio Assembleia de Deus Tucumã" },
-      { name: "description", content: "Conheça a Rádio Assembleia de Deus Tucumã, seus termos de uso, política de privacidade e canais oficiais." },
+      { title: "Sobre o aplicativo — Rádio Assembleia de Deus Marabá" },
+      { name: "description", content: "Conheça a Rádio Assembleia de Deus Marabá, seus termos de uso, política de privacidade e canais oficiais." },
     ],
   }),
   component: SobrePage,
@@ -19,9 +19,9 @@ function SobrePage() {
       <header className="border-b bg-card/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-11 w-11 object-contain" />
+            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Marabá" className="h-11 w-11 object-contain" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold uppercase tracking-wide text-primary sm:text-base">Assembleia de Deus Tucumã</p>
+              <p className="truncate text-sm font-extrabold uppercase tracking-wide text-primary sm:text-base">Assembleia de Deus Marabá</p>
               <p className="text-xs text-muted-foreground">Sobre o aplicativo</p>
             </div>
           </div>
@@ -38,7 +38,7 @@ function SobrePage() {
             <p className="mt-4 text-sm font-extrabold uppercase tracking-[0.2em] text-flame-yellow">Conheça a plataforma</p>
             <h1 className="mt-2 font-display text-4xl md:text-5xl">Sobre o aplicativo</h1>
             <p className="mt-5 text-base leading-7 opacity-90 md:text-lg">
-              A Rádio Assembleia de Deus Tucumã é uma plataforma criada para aproximar a igreja e os ouvintes,
+              A Rádio Assembleia de Deus Marabá é uma plataforma criada para aproximar a igreja e os ouvintes,
               compartilhando louvores, mensagens bíblicas e programação cristã. Nosso objetivo é levar a Palavra
               de Deus a mais lares, facilitar o acesso à transmissão e permitir que os ouvintes participem enviando
               pedidos de músicas.
@@ -48,11 +48,11 @@ function SobrePage() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Info className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Versão</h2></div>
-              <p className="mt-3 text-sm leading-6 opacity-90">Versão 3.0.1 — Rádio Assembleia De Deus Tucumã.</p>
+              <p className="mt-3 text-sm leading-6 opacity-90">Versão 3.0.1 — Rádio Assembleia De Deus Marabá.</p>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Code2 className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Desenvolvimento</h2></div>
-              <div className="mt-3 text-sm leading-6 opacity-90"><p>Desenvolvido e mantido pela equipe responsável pela Rádio Assembleia de Deus Tucumã.</p><p className="mt-3 text-center font-bold text-flame-yellow">by _davhz.xn</p></div>
+              <div className="mt-3 text-sm leading-6 opacity-90"><p>Desenvolvido e mantido pela equipe responsável pela Rádio Assembleia de Deus Marabá.</p><p className="mt-3 text-center font-bold text-flame-yellow">by _davhz.xn</p></div>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
               <div className="flex items-center gap-3"><Radio className="h-5 w-5 text-flame-yellow" /><h2 className="text-lg font-bold">Atualizações recentes</h2></div>
@@ -80,7 +80,7 @@ function SobrePage() {
             <details className="group rounded-2xl border border-white/15 bg-white/10 p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold"><span>Direitos autorais</span><span className="text-flame-yellow transition group-open:rotate-45">＋</span></summary>
               <div className="mt-4 space-y-3 text-sm leading-6 opacity-90">
-                <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã. Todos os direitos reservados.</p>
+                <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Marabá. Todos os direitos reservados.</p>
                 <p>A marca e os elementos visuais da rádio pertencem aos seus respectivos titulares. Músicas e demais conteúdos permanecem sob os direitos de seus autores e titulares.</p>
               </div>
             </details>
@@ -115,7 +115,7 @@ function SobrePage() {
       </nav>
 
       <footer className="bg-[#071438] px-5 py-8 pb-28 text-center text-sm text-white/70 md:pb-8">
-        <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Tucumã</p>
+        <p>© {new Date().getFullYear()} Rádio Assembleia de Deus Marabá</p>
         <Link to="/" className="mt-2 inline-block font-semibold transition hover:text-[#ffd400]">Voltar para a rádio</Link>
       </footer>
     </main>
