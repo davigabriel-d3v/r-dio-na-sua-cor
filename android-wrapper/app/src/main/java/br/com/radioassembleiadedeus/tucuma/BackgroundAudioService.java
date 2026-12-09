@@ -1,4 +1,4 @@
-package br.com.radioassembleiadedeus.tucuma;
+package br.com.radioassembleiadedeus.maraba;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -13,10 +13,10 @@ import android.os.IBinder;
 import android.util.Log;
 
 public class BackgroundAudioService extends Service {
-    public static final String ACTION_PLAY = "br.com.radioassembleiadedeus.tucuma.PLAY";
-    public static final String ACTION_PAUSE = "br.com.radioassembleiadedeus.tucuma.PAUSE";
-    public static final String ACTION_RESUME = "br.com.radioassembleiadedeus.tucuma.RESUME";
-    public static final String ACTION_STOP = "br.com.radioassembleiadedeus.tucuma.STOP";
+    public static final String ACTION_PLAY = "br.com.radioassembleiadedeus.maraba.PLAY";
+    public static final String ACTION_PAUSE = "br.com.radioassembleiadedeus.maraba.PAUSE";
+    public static final String ACTION_RESUME = "br.com.radioassembleiadedeus.maraba.RESUME";
+    public static final String ACTION_STOP = "br.com.radioassembleiadedeus.maraba.STOP";
     public static final String EXTRA_URL = "audio_url";
     public static final String EXTRA_TITLE = "audio_title";
     private static final String CHANNEL_ID = "radio_background_audio";
@@ -100,7 +100,7 @@ public class BackgroundAudioService extends Service {
             ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
         builder.setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(title)
-            .setContentText("Rádio Assembleia de Deus Tucumã")
+            .setContentText("Rádio Assembleia de Deus Marabá")
             .setContentIntent(content)
             .setOngoing(isPlaying)
             .setOnlyAlertOnce(true)
