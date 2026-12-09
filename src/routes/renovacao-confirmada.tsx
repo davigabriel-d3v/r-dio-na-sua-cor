@@ -124,7 +124,7 @@ function RenewalConfirmedPage() {
       </section>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-xs text-slate-500 sm:flex-row">
-        <span>Rádio Assembleia de Deus · Tucumã</span>
+        <span>Rádio Assembleia de Deus · Marabá</span>
         <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" /> Atendimento e suporte</span>
       </footer>
     </main>
