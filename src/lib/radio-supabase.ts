@@ -439,7 +439,7 @@ export async function deleteJingle(jingle: RadioJingle, token: string): Promise<
 }
 
 export function radioAppDownloadUrl(): string {
-  return `${trackUrl("radio-assembleia.apk")}?download=Radio-Assembleia-de-Deus-Tucuma.apk`;
+  return `${trackUrl("radio-assembleia.apk")}?download=Radio-Assembleia-de-Deus-Maraba.apk`;
 }
 
 export async function deleteRadioApp(token: string): Promise<void> {
