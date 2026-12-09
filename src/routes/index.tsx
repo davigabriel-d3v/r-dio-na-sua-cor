@@ -1038,9 +1038,9 @@ function Index() {
       <header className="sticky top-0 z-20 animate-slide-down border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl min-w-0 items-center justify-between gap-2 px-3 py-3 sm:px-5">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
-            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Tucumã" className="h-9 w-9 shrink-0 object-contain sm:h-12 sm:w-12" />
+            <img src={RADIO_LOGO} alt="Logo da Rádio Assembleia de Deus Marabá" className="h-9 w-9 shrink-0 object-contain sm:h-12 sm:w-12" />
             <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
-              <span className="min-w-0 text-[10px] font-extrabold uppercase leading-tight tracking-normal text-primary sm:truncate sm:text-base sm:tracking-wide">ASSEMBLÉIA DE DEUS <span className="block sm:inline">TUCUMÃ</span></span>
+              <span className="min-w-0 text-[10px] font-extrabold uppercase leading-tight tracking-normal text-primary sm:truncate sm:text-base sm:tracking-wide">ASSEMBLÉIA DE DEUS <span className="block sm:inline">MARABÁ</span></span>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Verificado" className="h-6 w-6 shrink-0">
                 <path fill="#1689ff" stroke="#1689ff" strokeWidth="1.5" strokeLinejoin="round" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
                 <path d="m16 9-5.5 5.5L8 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -1070,7 +1070,7 @@ function Index() {
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> No ar agora
             </span>
             <h1 className="mt-6 animate-fade-up break-words font-display text-4xl leading-tight sm:text-5xl lg:text-6xl" style={{ animationDelay: "120ms" }}>
-              Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Tucumã
+              Rádio <span className="text-flame-gradient">Assembleia</span> de Deus Marabá
             </h1>
             <p className="mt-5 max-w-md animate-fade-up text-lg opacity-80" style={{ animationDelay: "240ms" }}>
               Louvores, pregações e a Palavra de Deus 24 horas por dia, onde você estiver.
@@ -1078,7 +1078,7 @@ function Index() {
           </div>
 
           <div id="radio-player" className="min-w-0 animate-scale-in rounded-3xl bg-card p-4 text-foreground shadow-glow sm:p-8" style={{ animationDelay: "180ms" }}>
-            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Tucumã" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
+            <img src={RADIO_LOGO} alt="Logo oficial da Rádio Assembleia de Deus Marabá" className="mx-auto h-24 w-24 max-w-full animate-float object-contain sm:h-40 sm:w-40" />
             <div className="mt-5 flex min-w-0 flex-col items-stretch gap-3 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
               <button onClick={toggle} aria-label={playing ? "Pausar" : "Ouvir"} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-flame-gradient text-primary-foreground shadow-glow transition hover:scale-105 sm:h-20 sm:w-20">
                 {playing ? <Pause className="h-7 w-7 sm:h-9 sm:w-9" /> : <Play className="ml-1 h-7 w-7 sm:h-9 sm:w-9" />}
@@ -1188,7 +1188,7 @@ function Index() {
 
       <section id="contato" className="mx-auto max-w-6xl px-5 py-20">
         <h2 className="font-display text-4xl text-primary">Fale com a rádio</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Para falar com a equipe da Rádio Assembleia de Deus Tucumã, entre em contato pelo nosso WhatsApp oficial.</p>
+        <p className="mt-3 max-w-2xl text-muted-foreground">Para falar com a equipe da Rádio Assembleia de Deus Marabá, entre em contato pelo nosso WhatsApp oficial.</p>
         <a href="https://wa.me/559491045646" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#1fb95a]">
           <MessageCircle className="h-5 w-5" aria-hidden="true" /> Falar pelo WhatsApp
         </a>
