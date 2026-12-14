@@ -13,7 +13,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Moon, Sun, Play, Pause, Radio, Heart } from "lucide-react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PushNotificationOptIn } from "@/components/RadioPushNotifications";
 import { recordRadioPresence, fetchRadioSiteStatus, fetchFakeBugStatus } from "@/lib/radio-supabase";
 
@@ -41,10 +40,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const errorMessage = error instanceof Error ? error.message : String(error);
   const isChunkLoadError = /failed to fetch dynamically imported module|importing a module script failed|loading chunk [\\w-]+ failed/i.test(errorMessage);
-
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   // Após uma publicação, uma aba pode manter o HTML antigo apontando para
   // um arquivo JS que já não existe. Faz uma única recarga automática para
